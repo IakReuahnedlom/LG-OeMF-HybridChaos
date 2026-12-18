@@ -1040,7 +1040,14 @@ $('start').addEventListener('click',async()=>{
 $('again').addEventListener('click',()=>{$('end').classList.remove('on');boot({S:{started:true}});});
 
 window.claude?.hot?.snapshot?.(()=>({S}));
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+/* Spielstand zusätzlich im Browser speichern (GitHub-Seite, Home-Bildschirm-App) */
+const LS_KEY='hybridchaos-spielstand';
+function lsLaden(){try{const t=localStorage.getItem(LS_KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function lsSichern(){try{if(S&&S.started)localStorage.setItem(LS_KEY,JSON.stringify({S}));}catch(e){}}
+setInterval(lsSichern,2000);addEventListener('pagehide',lsSichern);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lsSichern();});
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(d&&d.S?d:(lsLaden()||d)));
+else{const h=window.claude?.hot?.data;boot(h&&h.S?h:(lsLaden()||h||{}));}
 }
 </script>
 </body>

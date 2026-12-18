@@ -430,11 +430,11 @@ const HS=[
  {id:'muell',sc:'park',n:'Mülleimer',r:[1500,512,46,64],st:[1470,670],
   look:()=>S.f.knot&&!S.f.lappen?['Ein Mülleimer. Ganz oben liegt ein Tuch, das schon bessere Tage und mehrere Fritteusen gesehen hat.']:['Ein Mülleimer. Inhalt: zwölf Eiweißriegelpapiere und die Überreste eines Sixpack-Traums.'],
   use:async()=>S.f.lappen?[['me','Da ist nichts mehr drin, was ich anfassen möchte. Also gar nichts.']]
-   :S.f.knot?(await reachTo(1523,522,true),await bueck(true),S.f.lappen=true,S.inv.push('lappen'),drawInv(),[['me','Ein Tuch. Fettig, schmierig, riecht nach Pommesbude und Kettenöl. Wunderschön.']])
+   :S.f.knot?(await reachTo(1512,522,true),await bueck(true),S.f.lappen=true,S.inv.push('lappen'),drawInv(),[['me','Ein Tuch. Fettig, schmierig, riecht nach Pommesbude und Kettenöl. Wunderschön.']])
    :[['me','Ich wühl nicht im Müll. Das hab ich mir nach der Abschlussfahrt geschworen.']]},
- {id:'pbank',sc:'park',n:'Bank',r:[1548,512,124,118],st:[1580,665],ul:()=>S.f.shaker?'Benutzen':'Nehmen',
+ {id:'pbank',sc:'park',n:'Bank',r:[1548,512,124,118],st:[1495,652],ul:()=>S.f.shaker?'Benutzen':'Nehmen',
   look:()=>S.f.shaker?['Die Bank, jetzt ohne Shaker. Sie wirkt erleichtert.']:['Auf der Bank steht ein Proteinshaker. Der Inhalt ist eingetrocknet und hat vermutlich inzwischen ein eigenes Ökosystem.'],
-  use:()=>S.f.shaker?['Ich setz mich kurz. Ruhepuls 180. Läuft.']:take('shaker',['Ich nehm ihn mit. Nicht weil ich ihn brauche. Sondern damit ihn kein Hund findet.','Er hat sich gerade bewegt. Bild ich mir ein. Ganz bestimmt.'],true,[1561,540,true])()},
+  use:()=>S.f.shaker?['Ich setz mich kurz. Ruhepuls 180. Läuft.']:take('shaker',['Ich nehm ihn mit. Nicht weil ich ihn brauche. Sondern damit ihn kein Hund findet.','Er hat sich gerade bewegt. Bild ich mir ein. Ganz bestimmt.'],true,[1561,566,true])()},
  /* Sportplatz */
  {id:'toplatz',sc:'sport',n:'Zum Mühlenplatz',r:[585,400,95,70],st:()=>S.y<SC.sport.y0-1?[628,452,'back']:[632,535],exit:'up',go:()=>goScene('platz',760,580)},
  {id:'church',sc:'sport',n:'Kirchturm',r:[588,48,64,200],st:[620,540],
@@ -805,6 +805,7 @@ function heroH(y){const c=SC[S.scene];if(c.yb!=null&&y<c.y0)return c.hb+(Math.ma
   if(y<c.y0)return c.h0+(Math.max(c.y0-90,y)-c.y0)/(c.y1-c.y0)*(c.h1-c.h0);return c.h0+(Math.max(c.y0,Math.min(c.y1,y))-c.y0)/(c.y1-c.y0)*(c.h1-c.h0);}
 let bob=0,running=false;const runEl=$('run');new Image().src='lauf.webp';
 function place(){
+  if(amb)ambUpd();
   const h=heroH(S.y),w=h;$('bandeov').style.display=S.scene==='sport'&&S.y<456?'block':'none';$('tafelov').style.display=S.scene==='park'&&S.y<848?'block':'none';$('pfahlov').style.display=S.scene==='platz'&&S.y<536?'block':'none';$('stammov').style.display=S.scene==='platz'&&S.y<514?'block':'none';
   hero.style.height=h+'px';hero.style.width=w+'px';
   hero.style.zIndex=10;
@@ -858,8 +859,35 @@ function loadVoice(id){if(!BUF[id])BUF[id]=fetch('audio/'+id+'.mp3').then(r=>r.a
 Object.values(VO).forEach(loadVoice);
 function playVoice(id,onend){let src=null,stopped=false;
   const p=loadVoice(id).then(buf=>{if(!buf||stopped)return false;if(AC.state!=='running')AC.resume().catch(()=>{});
-    src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.onended=()=>{if(!stopped)onend();};src.start();return true;});
-  return {ready:p,stop(){stopped=true;if(src){src.onended=null;try{src.stop();}catch(e){}}}};}
+    src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.onended=()=>{musikDuck(false);if(!stopped)onend();};musikDuck(true);src.start();return true;});
+  return {ready:p,stop(){stopped=true;musikDuck(false);if(src){src.onended=null;try{src.stop();}catch(e){}}}};}
+/* ---------- Hintergrundmusik (leise, beim Sprechen noch leiser) ---------- */
+const MUS_VOL=.05,MUS_DUCK=.02;let musEl=null,musGain=null;
+function musikStart(){ambStart();if(musEl)return;try{
+  musEl=new Audio('musik.mp3');musEl.loop=true;musEl.preload='auto';
+  musGain=AC.createGain();musGain.gain.value=0;AC.createMediaElementSource(musEl).connect(musGain).connect(AC.destination);
+  musGain.gain.setTargetAtTime(MUS_VOL,AC.currentTime,1.2);const r=musEl.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+function musikDuck(on){if(musGain)musGain.gain.setTargetAtTime(on?MUS_DUCK:MUS_VOL,AC.currentTime,on?.12:.6);if(amb){amb.duck=on;ambUpd();}}
+/* Umgebungsgeräusche je Szene: Brunnen auf dem Mühlenplatz, Vögel im Park */
+const AMB={platz:['brunnen.mp3',.35],park:['voegel.mp3',.15]};/* Brunnen läuft durch, Vögel kommen nur gelegentlich (vogelTick) */
+var amb=null;
+function ambStart(){if(amb)return;amb={duck:false,g:{}};
+  for(const [sc,[f]] of Object.entries(AMB)){const g=AC.createGain();g.gain.value=0;g.connect(AC.destination);amb.g[sc]=g;
+    fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{
+      if(sc==='park'){amb.vogelBuf=buf;vogelTick(4);ambUpd();return;}
+      const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=.03;s.loopEnd=buf.duration-.03;s.connect(g);s.start(0,.03);ambUpd();}).catch(()=>{});}}
+/* Vögel: nur ab und zu ein kurzer Ausschnitt (4–9 s) an zufälliger Stelle, dazwischen 10–30 s Ruhe */
+function vogelTick(wartezeit){setTimeout(()=>{let len=0;const buf=amb.vogelBuf;
+  if(S.scene==='park'&&!document.hidden&&AC.state==='running'){len=4+Math.random()*5;const off=Math.random()*(buf.duration-len-.1),t=AC.currentTime+.05;
+    const vol=.7+Math.random()*.5,g=AC.createGain(),src=AC.createBufferSource();src.buffer=buf;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.2);g.gain.setValueAtTime(vol,t+len-1.5);g.gain.linearRampToValueAtTime(0,t+len);
+    src.connect(g).connect(amb.g.park);src.start(t,off,len);}
+  vogelTick(len+10+Math.random()*20);},wartezeit*1000);}
+function ambUpd(){if(!amb)return;
+  for(const [sc,[,vol]] of Object.entries(AMB))amb.g[sc].gain.setTargetAtTime(S.scene===sc?vol*(amb.duck?.5:1):0,AC.currentTime,.4);}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if(!$('intro').classList.contains('on'))musikStart();},{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){AC.suspend().catch(()=>{});if(musEl)musEl.pause();}else{AC.resume().catch(()=>{});if(musEl){const r=musEl.play();if(r&&r.catch)r.catch(()=>{});}}});
+
 const standEl=$('stand');let mouthLast=0;
 const mouth=i=>{standEl.style.backgroundPosition=`${i/7*100}% 0`;};
 function talkStart(){const id=setInterval(()=>{const pool=[1,2,3,4,5,7,2,1,3,5];let i;
@@ -999,7 +1027,7 @@ function boot(d){
   if(S.done)finish();
 }
 $('start').addEventListener('click',async()=>{
-  $('intro').classList.remove('on');S.started=true;
+  unlock();musikStart();$('intro').classList.remove('on');S.started=true;
   busy=true;await run([['me','Dienstag, acht vor acht. Alles im Plan.'],['me','Bis auf die Kleinigkeit, dass meine Stoppuhr weg ist. Ohne Stoppuhr ist Tabata nur Rumliegen mit Ansage.']]);busy=false;
 });
 $('again').addEventListener('click',()=>{$('end').classList.remove('on');boot({S:{started:true}});});

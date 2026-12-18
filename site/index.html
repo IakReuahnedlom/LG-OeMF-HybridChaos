@@ -60,6 +60,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 .slot.sel{background:var(--o);transform:translateY(-4px) rotate(-3deg)}
 .slot.empty{background:rgba(255,255,255,.35);border-style:dashed;cursor:default;box-shadow:none}
 #top{position:absolute;right:24px;top:20px;display:flex;gap:14px;z-index:30}
+#fs{position:absolute;right:24px;bottom:24px;z-index:70;opacity:.85}#fs:hover{opacity:1}#fs .zu{display:none}#fs.voll .auf{display:none}#fs.voll .zu{display:inline}
 .btn{font:400 30px/1 "Luckiest Guy",sans-serif;letter-spacing:1px;color:var(--ink);background:#fff;border:5px solid var(--ink);border-radius:20px;padding:20px 26px 14px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .btn.o{background:var(--o)}
@@ -119,6 +120,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
     <div id="menu"></div>
     <div id="rep"></div><div id="ctext"></div><div id="later">Wenige Minuten später …</div>
     <div id="fade"></div>
+    <button class="btn rund" id="fs" aria-label="Vollbild" title="Vollbild (F)"><svg class="auf" viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15V5h10M25 5h10v10M35 25v10H25M15 35H5V25"/></svg><svg class="zu" viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5v10H5M35 15H25V5M25 35V25h10M5 25h10v10"/></svg></button>
     <div class="ov on" id="intro">
       <img src="cheetah.webp" alt="">
       <div class="card">
@@ -916,7 +918,7 @@ function showMenu(h,x,y){
 function pt(e){const r=stage.getBoundingClientRect(),s=r.width/W;return [(e.clientX-r.left)/s,(e.clientY-r.top)/s];}
 
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.ov'))return;
+  if(e.target.closest('.ov,#fs'))return;
   if(skip){skip();e.preventDefault();return;}
   if(busy)return;
   const mb=e.target.closest('#menu button');
@@ -967,6 +969,19 @@ function showDots(){
   clearTimeout(showDots.t);showDots.t=setTimeout(()=>lay.innerHTML='',4000);
 }
 $('dots').addEventListener('click',e=>{e.stopPropagation();showDots();});
+/* ---------- Vollbild ---------- */
+(()=>{const b=$('fs'),d=document,el=d.documentElement;
+ const req=el.requestFullscreen||el.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
+ const cur=()=>d.fullscreenElement||d.webkitFullscreenElement;
+ if(!req||!(d.fullscreenEnabled||d.webkitFullscreenEnabled)){b.style.display='none';return;}
+ const tog=()=>{try{const r=cur()?ex.call(d):req.call(el);if(r&&r.catch)r.catch(()=>{});}catch(_){}};
+ const upd=()=>{const v=!!cur();b.classList.toggle('voll',v);b.title=v?'Vollbild beenden (F)':'Vollbild (F)';b.setAttribute('aria-label',v?'Vollbild beenden':'Vollbild');setTimeout(fit,60);};
+ b.addEventListener('pointerdown',e=>e.stopPropagation());
+ b.addEventListener('click',e=>{e.stopPropagation();tog();});
+ d.addEventListener('fullscreenchange',upd);d.addEventListener('webkitfullscreenchange',upd);
+ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();tog();}});
+})();
+
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target===document.body){e.preventDefault();showDots();}});
 
 /* ---------- Start / Ende ---------- */

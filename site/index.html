@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #amb .vg{position:absolute;left:0;top:0;will-change:transform}
 #amb .vg i{position:absolute;display:block;width:32px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9'%3E%3Cpath d='M1 6Q6 0 11 6Q16 0 21 6' fill='none' stroke='%23332a26' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100%;animation:flap var(--f) ease-in-out var(--o) infinite alternate;transform-origin:50% 70%}
 @keyframes flap{to{scale:1 -.55}}
-#amb .ws{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(28,34,70,.26),rgba(28,34,70,.14) 55%,rgba(28,34,70,0));mix-blend-mode:multiply;will-change:transform}
+#amb .ws{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(28,34,70,.26),rgba(28,34,70,.14) 55%,rgba(28,34,70,0));will-change:transform}/* ohne mix-blend-mode: das zwang den Browser, jedes Bild die ganze Szene neu zu mischen */
 #amb .dm{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,0));will-change:transform,opacity}
 #amb .fl{position:absolute;left:0;top:0;width:9px;height:6px;will-change:transform}
 #amb .fl b{position:absolute;left:1px;top:1px;width:7px;height:5px;border-radius:50%;background:#1d1a18}
@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 @keyframes fflap{to{scale:1 .25}}
 #amb .eh{position:absolute;left:0;top:0;height:54px;aspect-ratio:198/120;background:url(eichhorn.webp) 0 0/500% 100% no-repeat;will-change:transform;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 #amb .rf{position:absolute;left:0;top:0;height:86px;aspect-ratio:144/150;background:url(radfahrerin.webp) 0 0/400% 100% no-repeat;will-change:transform}
-#amb .glare{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:glp 7s ease-in-out infinite alternate}
+#amb .glare{position:absolute;border-radius:50%;will-change:opacity;animation:glp 7s ease-in-out infinite alternate}
 @keyframes glp{0%{opacity:.35}100%{opacity:.75}}
 #fridge{position:absolute;left:426px;top:405px;width:63px;height:236px;border-radius:3px;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(215,240,255,.30),rgba(200,235,255,.12) 60%,rgba(200,235,255,.05));box-shadow:0 0 14px 4px rgba(200,235,255,.10);opacity:0;display:none}
 #water{position:absolute;left:1231px;top:468px;width:165px;height:268px;background:url(wasser.webp) 0 0/600% 100% no-repeat;pointer-events:none;display:none;filter:sepia(.22) saturate(1.1) brightness(.97)}
@@ -161,6 +161,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #menu .btn{font-size:28px;padding:18px 22px 12px}
 .ov{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;gap:40px;background:rgba(15,15,15,.72)}
 .ov.on{display:flex}
+.pcard{text-align:center;min-width:560px}.pbtns{display:flex;flex-direction:column;gap:18px;margin-top:26px;align-items:stretch}.pbtns .btn{text-align:center}
 .card{background:#fff;border:6px solid var(--ink);border-radius:40px;padding:40px 54px;max-width:860px;box-shadow:0 14px 0 rgba(0,0,0,.35);color:var(--ink)}
 .card h1{font:400 76px/1 "Luckiest Guy",sans-serif;margin:0 0 6px;color:var(--ink);letter-spacing:1px}
 .card h1 span{color:var(--o);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
@@ -202,7 +203,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
     <div id="hero"><div id="shadow"></div><div id="stand" role="img" aria-label="Der Gepard"></div><div id="idle"></div><div id="standb"></div><img id="gebenI" alt=""><div id="geben"></div><div id="gebenV"></div><div id="walk"></div><div id="run"></div></div>
     <div id="bubble"></div>
     <div id="hud"></div>
-    <div id="top"><button class="btn rund" id="dots" aria-label="Hotspots zeigen" title="Hotspots zeigen (Leertaste)"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="9" cy="12" r="4" fill="currentColor"/><circle cx="29" cy="9" r="3" fill="currentColor"/><circle cx="21" cy="24" r="5" fill="currentColor"/><circle cx="8" cy="32" r="3" fill="currentColor"/><circle cx="32" cy="31" r="3.5" fill="currentColor"/></svg></button></div>
+    <div id="top"><button class="btn rund" id="pausebtn" aria-label="Menü" title="Menü (Esc)"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M7 10h26M7 20h26M7 30h26"/></svg></button><button class="btn rund" id="dots" aria-label="Hotspots zeigen" title="Hotspots zeigen (Leertaste)"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="9" cy="12" r="4" fill="currentColor"/><circle cx="29" cy="9" r="3" fill="currentColor"/><circle cx="21" cy="24" r="5" fill="currentColor"/><circle cx="8" cy="32" r="3" fill="currentColor"/><circle cx="32" cy="31" r="3.5" fill="currentColor"/></svg></button></div>
     <div id="dotlay"></div>
         <div id="label"></div>
     <div id="menu"></div><div id="dlg"></div>
@@ -218,6 +219,12 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
         <p>Tippe auf Dinge, um sie anzusehen oder zu benutzen. Tippe auf einen Gegenstand oben links und dann auf etwas im Bild, um beides zu kombinieren.</p>
         <button class="btn o" id="start">Jetzt geht's los!</button>
         <small>Alpha</small>
+      </div>
+    </div>
+    <div class="ov" id="pause">
+      <div class="card pcard">
+        <div id="pmain"><h1>Pause</h1><div class="pbtns"><button class="btn o" id="pweiter">Weiterspielen</button><button class="btn" id="pneu">Neu starten</button></div></div>
+        <div id="pfrage" style="display:none"><h1>Neu starten?</h1><p>Dein Spielstand geht dabei verloren.</p><div class="pbtns"><button class="btn o" id="pja">Ja, neu starten</button><button class="btn" id="pnein">Abbrechen</button></div></div>
       </div>
     </div>
     <div class="ov" id="end">
@@ -392,7 +399,7 @@ function ambVis(){const sc=S.scene;if(sc===ambSc)return;ambSc=sc;const A=$('amb'
     Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',backgroundImage:`url(${f})`,transformOrigin:`${ox}px ${oy}px`});
     d.style.setProperty('--d',(4.6+i*1.7+Math.random())+'s');d.style.setProperty('--o',(-Math.random()*5)+'s');d.style.setProperty('--a',(am||(h>320?.13:w>600?.18:.26))+'deg');A.appendChild(d);});
   const g=GLARE[sc];if(g){const d=document.createElement('div');d.className='glare';
-    Object.assign(d.style,{left:(g[0]-260)+'px',top:(g[1]-260)+'px',width:'520px',height:'520px',background:'radial-gradient(circle,rgba(255,236,190,.55),rgba(255,214,150,.18) 35%,rgba(255,214,150,0) 68%)'});A.appendChild(d);}
+    Object.assign(d.style,{left:(g[0]-260)+'px',top:(g[1]-260)+'px',width:'520px',height:'520px',background:'radial-gradient(circle,rgba(255,236,190,.44),rgba(255,214,150,.14) 35%,rgba(255,214,150,0) 68%)'});A.appendChild(d);}
   if(KR[sc]&&sc!=='dol')blT=setTimeout(blatt,1500+Math.random()*4000);
   clearTimeout(vgT);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);if(sc==='markt')rfT=setTimeout(radler,3000+Math.random()*8000);if(sc==='park')ehT=setTimeout(eichhorn,5000+Math.random()*10000);if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
   $('fridge').style.display=sc==='innen'?'block':'none';lgPlan();}
@@ -1926,7 +1933,7 @@ function drawHS(){
   $('hs').innerHTML=HS.filter(h=>(h.sc||'sport')===S.scene&&(!h.show||h.show())).map(h=>`<div class="hs${h.exit?' exit '+h.exit:''}" data-id="${h.id}" style="left:${h.r[0]}px;top:${h.r[1]}px;width:${h.r[2]}px;height:${h.r[3]}px${h.ar?';--at:'+h.ar:''}"></div>`).join('');
 }
 function drawInv(){
-  const slots=[...Array(Math.max(3,S.inv.length)).keys()].map(i=>{const id=S.inv[i];return id?`<div class="slot${sel===id?' sel':''}" data-it="${id}" title="${ITEM[id].n}">${ART[id]}</div>`:'<div class="slot empty"></div>'});
+  const slots=[...Array(Math.max(3,S.inv.length)).keys()].map(i=>{const id=S.inv[i];return id?`<div class="slot${sel===id?' sel':''}" data-it="${id}" title="${ITEM[id].n}${matchMedia('(pointer:fine)').matches?' (Rechtsklick: ansehen)':''}">${ART[id]}</div>`:'<div class="slot empty"></div>'});
   $('hud').innerHTML=slots.join('');
   updLabel();
 }
@@ -2151,6 +2158,12 @@ async function act(h,verb){
   if(pq&&amb){amb.pq=false;ambUpd();}
   busy=false;updLabel();
 }
+function invLook(id){const d=ITEM[id].d;say('me',typeof d==='function'?d():d);}
+function invMenu(sl,id){const r=sl.getBoundingClientRect(),st=stage.getBoundingClientRect(),k=st.width/W;
+  const x=(r.left+r.width/2-st.left)/k,y=(r.bottom-st.top)/k+48;
+  menu.innerHTML='<button class="btn" data-iv="look">Ansehen</button><button class="btn" data-iv="use">Benutzen</button>';
+  menu.style.left=Math.max(200,Math.min(W-200,x))+'px';menu.style.top=y+'px';menu.dataset.inv=id;menu.dataset.id='';menu.classList.add('on');}
+$('hud').addEventListener('contextmenu',e=>e.preventDefault());
 function hideMenu(){menu.classList.remove('on');}
 function showMenu(h,x,y){
   const opts=[['look','Ansehen'],['use',h.ul?h.ul():'Benutzen']];
@@ -2167,13 +2180,17 @@ stage.addEventListener('pointerdown',e=>{
   if(skip){skip();e.preventDefault();return;}
   if(busy)return;
   const mb=e.target.closest('#menu button');
+  if(mb&&mb.dataset.iv){hideMenu();const id=menu.dataset.inv;if(!S.inv.includes(id))return;if(mb.dataset.iv==='look')invLook(id);else{sel=id;drawInv();}return;}
   if(mb){S.clicks++;const h=HS.find(x=>x.id===menu.dataset.id);act(h,mb.dataset.v);return;}
   const sl=e.target.closest('.slot[data-it]');
   if(sl){
     hideMenu();const id=sl.dataset.it;
+    if(e.pointerType==='mouse'&&e.button===2){e.preventDefault();if(sel){sel=null;drawInv();}invLook(id);return;}
+    if(e.button>0)return;
     if(sel===id){sel=null;drawInv();return;}
     if(sel&&sel!==id){const a=sel;sel=null;drawInv();S.clicks++;busy=true;(async()=>{if(sitting)await sitting.up();const out=await combine(a,id);await run(out.map(l=>Array.isArray(l)?l:['me',l]));busy=false;updLabel();})();return;}
-    sel=id;drawInv();const d=ITEM[id].d;say('me',typeof d==='function'?d():d);return;
+    if(e.pointerType==='mouse'){sel=id;drawInv();return;}/* PC: Linksklick wählt still aus, Rechtsklick sieht an */
+    invMenu(sl,id);return;/* Touch: kleines Menü Ansehen / Benutzen */
   }
   if(e.target.closest('#top'))return;
   const hs=e.target.closest('.hs');
@@ -2258,11 +2275,28 @@ $('again').addEventListener('click',()=>{$('end').classList.remove('on');boot({S
 window.claude?.hot?.snapshot?.(()=>({S}));
 /* Spielstand zusätzlich im Browser speichern (GitHub-Seite, Home-Bildschirm-App) */
 const LS_KEY='hybridchaos-spielstand';
+/* ---------- Pause-Menü mit Neustart ---------- */
+function pauseAuf(){if($('intro').classList.contains('on')||$('end').classList.contains('on'))return;$('pmain').style.display='';$('pfrage').style.display='none';$('pause').classList.add('on');}
+function pauseZu(){$('pause').classList.remove('on');}
+$('pausebtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('pausebtn').addEventListener('click',e=>{e.stopPropagation();pauseAuf();});
+$('pweiter').addEventListener('click',pauseZu);
+$('pneu').addEventListener('click',()=>{$('pmain').style.display='none';$('pfrage').style.display='';});
+$('pnein').addEventListener('click',()=>{$('pmain').style.display='';$('pfrage').style.display='none';});
+$('pause').addEventListener('pointerdown',e=>{if(e.target.id==='pause')pauseZu();});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){if($('pause').classList.contains('on'))pauseZu();else pauseAuf();}});
+/* Neustart: frischen Stand setzen (auch für den Artifact-Snapshot), Browser-Spielstand löschen, Seite neu laden */
+$('pja').addEventListener('click',()=>{try{localStorage.removeItem(LS_KEY);}catch(e){}try{sessionStorage.setItem('hc-neu','1');}catch(e){}
+  S=fresh();lsAus=true;location.hash='neu';setTimeout(()=>location.reload(),60);});
+let lsAus=false;
+const NEU=(()=>{let n=location.hash==='#neu';try{if(sessionStorage.getItem('hc-neu')){n=true;sessionStorage.removeItem('hc-neu');}}catch(e){}
+  if(location.hash==='#neu')try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return n;})();
 function lsLaden(){try{const t=localStorage.getItem(LS_KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
-function lsSichern(){try{if(S&&S.started)localStorage.setItem(LS_KEY,JSON.stringify({S}));}catch(e){}}
+function lsSichern(){try{if(!lsAus&&S&&S.started)localStorage.setItem(LS_KEY,JSON.stringify({S}));}catch(e){}}
 setInterval(lsSichern,2000);addEventListener('pagehide',lsSichern);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lsSichern();});
-if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(d&&d.S?d:(lsLaden()||d)));
+if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(NEU?{}:d&&d.S?d:(lsLaden()||d)));
+else if(NEU)boot({});
 else{const h=window.claude?.hot?.data;boot(h&&h.S?h:(lsLaden()||h||{}));}
 }
 </script>

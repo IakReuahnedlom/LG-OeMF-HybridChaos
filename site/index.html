@@ -43,7 +43,10 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 .hs.exit.left::after{transform:translate(-30%,-50%) rotate(135deg)}.hs.exit.right::after{transform:translate(-70%,-50%) rotate(-45deg)}
 #gopen{position:absolute;left:0;top:690px;width:350px;height:140px;background:url(gully-offen.webp) 0 0/100% 100%;display:none;pointer-events:none}
 #kwrap{position:absolute;left:0;top:400px;width:400px;height:420px;overflow:hidden;pointer-events:none;display:none;z-index:6;clip-path:path('M0 0 H400 V356 H280 A132 26 -4 0 1 17 373 H0 Z')}
-#kroko{position:absolute;left:14px;top:86px;width:340px;height:340px;background:url(kroko.webp) 0 0/800% 200% no-repeat}
+#kroko{position:absolute;left:14px;top:86px;width:340px;height:340px;background:url(kroko.webp) 0 0/800% 200% no-repeat;transform-origin:50% 82%}
+#kroko.breath{animation:kbreath 2.6s ease-in-out infinite}
+/* Schatten im Gully: dunkelt nur das Krokodil selbst zur Gully-Kante hin ab */
+#kshade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(25,15,5,0) 62%,rgba(25,15,5,.6) 84%);-webkit-mask:url(kroko.webp) 0 0/800% 200% no-repeat;mask:url(kroko.webp) 0 0/800% 200% no-repeat}
 #pfahlov{position:absolute;left:833px;top:380px;width:39px;height:160px;background:url(pfahl-ov.png) no-repeat;z-index:13;display:none;pointer-events:none}
 #brunnov{position:absolute;left:1215px;top:390px;width:385px;height:370px;background:url(brunnen-ov.png) no-repeat;z-index:13;display:none;pointer-events:none}
 #stammov{position:absolute;left:885px;top:365px;width:21px;height:184px;background:url(stamm-ov.png) no-repeat;z-index:13;display:none;pointer-events:none}
@@ -90,7 +93,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 .spark{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;background:#fff6b0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px #ffd84a);pointer-events:none;animation:glint 1.8s infinite;z-index:7}
 .spark.pop{animation:pop .9s ease-out forwards;width:90px;height:90px;margin:-45px 0 0 -45px}
 @keyframes pop{0%{transform:scale(0) rotate(0)}40%{transform:scale(1.2) rotate(40deg);opacity:1}100%{transform:scale(.2) rotate(90deg);opacity:0}}
-#pull{position:absolute;left:667.7px;top:325.9px;width:213px;height:291px;background:url(klimmzug.webp) 0 0/800% 100% no-repeat;display:none;pointer-events:none;z-index:11}
+#pull{position:absolute;left:667.7px;top:325.9px;width:213px;height:291px;background:url(klimmzug.webp?v=2) 0 0/800% 100% no-repeat;display:none;pointer-events:none;z-index:11}
 #pfosten{position:absolute;left:725px;top:378px;width:20px;height:242px;background:url(pfosten.webp) 0 0/100% 100%;display:none;pointer-events:none;z-index:12}
 #rep{position:absolute;left:880px;top:250px;font:400 150px/1 "Luckiest Guy",sans-serif;color:var(--o);-webkit-text-stroke:6px #141414;paint-order:stroke fill;text-shadow:0 8px 0 #141414;z-index:26;pointer-events:none}
 #rep.pop{animation:rpop .35s ease-out}@keyframes rpop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
@@ -159,6 +162,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 @keyframes thud{0%,100%{translate:0 0}40%{translate:0 6px}}
 @keyframes shake{0%,100%{translate:0}25%{translate:-10px 0}75%{translate:10px 0}}
 .shake{animation:shake .12s linear 6}
+@keyframes kbreath{0%,100%{scale:1 1}50%{scale:1.012 1.03}}
 @keyframes glint{0%,80%,100%{opacity:.25}90%{opacity:1}}
 #rot{display:none}
 @media (orientation:portrait) and (max-width:700px){#rot{display:block;position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;color:#fff;font:600 16px/1.3 Fredoka,sans-serif;padding:0 20px}}
@@ -169,7 +173,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 <div id="wrap">
   <div id="stage">
     <div id="amb"></div><div id="lauf"></div><div id="fridge"></div><div id="gopen"></div>
-    <div id="kwrap"><div id="kroko"></div></div>
+    <div id="kwrap"><div id="kroko"><div id="kshade"></div></div></div>
     <div id="hs"></div>
     <div id="props"></div><div id="dogs"></div><div id="dogsit"></div><div id="hape"></div><div id="peekw"><div id="peek"></div></div><div id="thekeov"></div><div id="salva"></div><div id="salvaP"></div><div id="dolov"></div><div id="dolthekeov"></div><div id="salvaA"></div><div id="dolAov"></div><div id="metz"></div><div id="metzF"></div><div id="rkov"></div><div id="mzc"></div>
     <div id="water"></div>
@@ -235,9 +239,9 @@ const ART={
  shake:`<img src="i_shake.webp" alt="" style="width:86px;height:86px;object-fit:contain">`,
  ball:`<img src="ball.webp" alt="">`,
  lappen:`<img src="i_lappen.webp" alt="" style="width:86px;height:86px;object-fit:contain">`,
- tau:`<svg viewBox="0 0 160 50"><g fill="none" stroke-linecap="round"><path d="M137 27C112 23 84 30 56 27S26 25 15 29" stroke="#111" stroke-width="8.5"/><path d="M137 27C112 23 84 30 56 27S26 25 15 29" stroke="#3b3b3b" stroke-width="4.5"/><path d="M137 33C114 37 88 43 60 40S32 40 23 45" stroke="#111" stroke-width="8.5"/><path d="M137 33C114 37 88 43 60 40S32 40 23 45" stroke="#3b3b3b" stroke-width="4.5"/><path d="M15 29l9-.6M23 45l9-1" stroke="#050505" stroke-width="9"/><path d="M141 25.5a8 3.2 0 1 0 15 0" stroke="#111" stroke-width="5"/><path d="M141 25.5a8 3.2 0 1 0 15 0" stroke="#3b3b3b" stroke-width="2.4"/><path d="M141 31a8 3.2 0 1 0 15 0" stroke="#111" stroke-width="5"/><path d="M141 31a8 3.2 0 1 0 15 0" stroke="#3b3b3b" stroke-width="2.4"/></g><g stroke="#111" stroke-width="2.2" fill="#454545"><ellipse cx="139" cy="30" rx="6" ry="5"/><path d="M134 27.5c3 1.5 7 1.5 10 0M134 32c3 1.5 7 1.5 10 0" fill="none" stroke-width="1.6"/></g></svg>`,
+ tau:`<img src="tau_platz.webp" alt="" style="width:100%;height:100%;object-fit:fill">`,
  schlitten:`<img src="schlitten.webp" alt="" style="transform:scaleX(-1)">`,
- tauboden:`<img src="tau_boden.webp" alt="" style="width:100%;height:100%;object-fit:fill">`,
+ tauboden:`<img src="tau_boden2.webp" alt="" style="width:100%;height:100%;object-fit:fill">`,
  tuch:`<img src="i_tuch.webp" alt="" style="width:86px;height:86px;object-fit:contain">`,
  klappe:`<img src="i_klappe.webp" alt="" style="width:86px;height:86px;object-fit:contain">`,
  spiessP:`<img src="spiess.webp" alt="" style="width:100%;height:100%">`,
@@ -304,13 +308,13 @@ let sel=null,busy=false,facing=1;
 /* ---------- Requisiten im Bild ---------- */
 const PROPS=[
  {id:'shaker',sc:'park',x:1550,y:516,w:22,h:44,show:()=>!S.f.shaker},
- {id:'tau',sc:'platz',x:458,y:494,w:120,h:38,show:()=>!S.f.rope},
+ {id:'tau',sc:'platz',x:436,y:490,w:150,h:46,show:()=>!S.f.rope},
  {id:'ball',sc:'sport',x:1205,y:612,w:66,h:66,show:()=>!S.f.ball},
  {id:'schlitten',sc:'sport',x:1090,y:419,w:56,h:31,show:()=>!S.f.sled},
  {id:'schlitten2',art:'schlitten',sc:'sport',x:1038,y:419,w:56,h:31,show:()=>!!S.f.sled},
  {id:'hsl',art:'schlitten',sc:'heim',x:931,y:560,w:334,h:184,show:()=>!S.f.sled},
  {id:'hsl2',art:'schlitten',sc:'heim',x:563,y:560,w:334,h:184,show:()=>!!S.f.sled},
- {id:'tauboden',sc:'heim',x:420,y:716,w:150,h:55,show:()=>!!S.f.sled},
+ {id:'tauboden',sc:'heim',x:240,y:680,w:370,h:120,show:()=>!!S.f.sled},
  {id:'ballnet',art:'ball',sc:'sport',x:52,y:446,w:20,h:20,show:()=>!!S.f.balltop},
  {id:'pfeife',art:'pfeifeS',sc:'sport',x:63,y:322,w:7,h:17,show:()=>!S.f.pfeife,glow:true},
  {id:'spiess',art:'spiessP',sc:'platz',x:1112,y:514,w:46,h:29,show:()=>!S.f.spiess},
@@ -324,7 +328,7 @@ const PROPS=[
 ];
 function drawProps(){
   $('props').innerHTML=PROPS.filter(p=>p.sc===S.scene&&p.show()).map(p=>`<div class="prop" id="p-${p.id}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px${p.glow?';filter:drop-shadow(0 0 8px #fff)':''}${p.flip?';transform:scaleX(-1)':''}${p.z?';z-index:'+p.z:''}">${ART[p.art||p.id]}</div>`).join('')
-   +(S.scene==='platz'&&S.f.open&&!S.f.key?'<div class="spark" style="left:160px;top:758px"></div>':'')
+   +(S.scene==='platz'&&S.f.open&&!S.f.key?'<div class="spark" style="left:160px;top:758px;z-index:5"></div>':'')
    +(S.scene==='rathaus'&&!S.f.coin?'<div class="spark" style="left:1291px;top:884px;transform:scale(.45)"></div>':'');
 }
 
@@ -332,7 +336,7 @@ function drawProps(){
 const SC={
  platz:{bg:'brunnenplatz.webp',y0:560,y1:925,h0:140,h1:430},
  sport:{bg:'sportplatz.webp',y0:530,y1:915,h0:230,h1:420,yb:450,hb:42},
- heim:{bg:'vereinsheim.webp',y0:700,y1:845,h0:390,h1:440,ym:748},
+ heim:{bg:'vereinsheim2.webp',y0:700,y1:845,h0:390,h1:440,ym:748},
  park:{bg:'park.webp',y0:606,y1:925,h0:198,h1:450,ym:650},
  markt:{bg:'marktplatz.webp',y0:700,y1:785,h0:95,h1:190,yf:938,hf:245},
  rathaus:{bg:'rathaus.webp?v=2',y0:800,y1:930,h0:120,h1:185},
@@ -343,7 +347,7 @@ const SC={
  roesken:{bg:'roesken_innen.webp',y0:929,y1:930,h0:1000,h1:1000,xmin:720,xmax:720,yo:520,fix:1}
 };
 async function goScene(id,x,y){$('dotlay').innerHTML='';if((S.scene==='roesken')!==(id==='roesken'))bimmel();
-  $('fade').classList.add('on');await Promise.all([wait(380),pre(SC[id].bg),id==='innen'?pre('theke-ov.png'):0,...({roesken:['gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png','dolomiti-tische-ov.png','hinten.webp'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']}[id]||[]).map(pre)]);
+  $('fade').classList.add('on');await Promise.all([wait(380),pre(SC[id].bg),id==='innen'?pre('theke-ov.png'):0,...({heim:['tuer_auf.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp'],roesken:['gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png','dolomiti-tische-ov.png','hinten.webp'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']}[id]||[]).map(pre)]);
   S.scene=id;S.x=x;S.y=y;(S.seen||(S.seen={}))[id]=true;facing=1;hover=null;render();
   await wait(60);$('fade').classList.remove('on');await wait(300);
   if(id==='markt'&&S.f.mtaube&&!S.f.mtweg)setTimeout(mtbFlee,600);
@@ -473,7 +477,7 @@ function mtbTick(){let d=200;
     const [f,t]=mtbQ.shift();mtbSet(f);d=t;}
   setTimeout(mtbTick,d);}
 setTimeout(mtbTick,500);
-const GH={cw:429,ch:429,ax:216,ay:414,fig:393,n:6};
+const GH={cw:429,ch:429,ax:216,ay:414,fig:393,n:6,F:[-0.9,1.3,18.1,9.3,9.7,10.3]};
 async function hackAnim(){
   await Promise.all([pre('gepard_hack.webp'),pre('dicke_hack.webp')]);
   const el=$('mtb'),x=S.x,y=S.y,k=.35,cw=214.5,W2=cw*k,fx=MTB.x0,fy=MTB.y;mtbWalk=true;
@@ -501,10 +505,10 @@ async function layTaube(){
   return [['me','Sie watschelt hinterher und pickt den Senf ab. Senf von 2019. Für sie Sterneküche.']];
 }
 /* Tauben greifen an (Shaker am Brunnen) */
-const TA={cw:355,ch:334,ax:128.6,ay:299,fig:250.4,n:16};
+const TA={cw:466,ch:612,ax:215,ay:606,fig:600,n:16,head:[[5,-456],[-21,-462],[-37,-456],[-43,-462],[91,-396],[35,-326],[59,-286],[-27,-456],[-65,-448],[-31,-448],[-27,-468],[47,-428],[21,-468],[35,-478],[19,-478],[13,-478]]};
 /* Rutsche am Klettergerüst */
-const RU={cw:322,ch:362,fig:332,A:[[205,268],[193,270],[191,270],[184,270],[205,260],[208,255],[186,293],[144,338]]};
-function ruF(i,x,y){const k=heroH(y)/heroH(501);SPR('rutsche.webp',i,x,y,{cw:RU.cw,ch:RU.ch,ax:RU.A[i][0],ay:RU.A[i][1],fig:RU.fig*k},false);}
+const RU={cw:322,ch:362,fig:332,A:[[205,268],[193,270],[191,270],[184,270],[205,260],[208,255],[186,293],[144,338]],F:[-104.8,-109,-113.1,-109.9,-108.6,-97,-86.9,-0.1]};
+function ruF(i,x,y){const k=heroH(y)/heroH(501);SPR('rutsche.webp',i,x,y,{cw:RU.cw,ch:RU.ch,ax:RU.A[i][0],ay:RU.A[i][1],fig:RU.fig*k,F:RU.F},false);}
 async function ruMove(i,a,b,ms,ease){const t0=performance.now();await new Promise(r=>{const st=now=>{let p=Math.min(1,(now-t0)/ms);const q=ease?p*p:p*(2-p);
   ruF(typeof i==='function'?i(p):i,a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q);if(p<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});}
 async function rutschen(){
@@ -529,50 +533,62 @@ function tbFly(t,x0,y0,s0,x1,y1,s1,T,flip,arc){const k0=t.k,el=$(t.id);el.style.
   return new Promise(r=>{const t0=performance.now();const st=now=>{const p=Math.min(1,(now-t0)/T),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
     t.k=s0+(s1-s0)*e;tbSet(t,[1,0][Math.floor((now-t0)/120)%2],x0+(x1-x0)*e,y0+(y1-y0)*e-Math.sin(p*Math.PI)*arc,flip);t.k=k0;
     if(p<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});}
-const TBW_IN=.61;
 async function tbAttack(){
   if(S.scene!=='platz')return;
   await walkTo(1070,830);facing=1;place();
-  const img=new Image();img.src='taubenangriff.webp?v=2';try{await img.decode();}catch(e){await pre('taubenangriff.webp?v=2');}
+  const img=new Image();img.src='taubenangriff2.webp?v=2';try{await img.decode();}catch(e){await pre('taubenangriff2.webp?v=2');}
   tbRun++;TB.forEach(t=>clearTimeout(t.tm));
-  let x=S.x;const y=S.y,H=heroH(y),k=H/TA.fig;
-  const sx=x-k*TA.ax,sy=y-k*TA.ay;
-  /* Zeichenfläche: beide Posen werden direkt gezeichnet und weich überblendet */
-  const dpr=Math.min(2,window.devicePixelRatio||1),cw=TA.cw*k,chh=TA.ch*k,C=document.createElement('canvas');
-  C.width=Math.round(cw*dpr);C.height=Math.round(chh*dpr);
-  Object.assign(C.style,{position:'absolute',width:cw+'px',height:chh+'px',top:sy+'px',left:sx+'px',zIndex:11,pointerEvents:'none',
-    filter:'drop-shadow(0 10px 6px rgba(0,0,0,.25))',transformOrigin:`${TA.ax/TA.cw*100}% ${TA.ay/TA.ch*100}%`,opacity:0});
+  let x=S.x;const y=S.y,H=heroH(y),k=H*(482/484)/TA.fig;
+  /* Zeichenfläche: harte Posenwechsel, kein Überblenden */
+  const dpr=Math.min(2,window.devicePixelRatio||1),C=document.createElement('canvas');
+  C.width=Math.round(TA.cw*k*dpr);C.height=Math.round(TA.ch*k*dpr);
+  Object.assign(C.style,{position:'absolute',width:TA.cw*k+'px',height:TA.ch*k+'px',top:(y-k*TA.ay)+'px',left:(x-k*TA.ax)+'px',zIndex:11,pointerEvents:'none',
+    filter:'drop-shadow(0 10px 6px rgba(0,0,0,.25))',transformOrigin:`${TA.ax/TA.cw*100}% ${TA.ay/TA.ch*100}%`});
   stage.appendChild(C);const g=C.getContext('2d');
-  let cur=0,prev=-1,tc=0,live=true;const CF=150;
-  const frame=(i,a)=>{if(a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(img,i*TA.cw,0,TA.cw,TA.ch,0,0,C.width,C.height);};
-  const draw=now=>{if(!live)return;const p=Math.min(1,(now-tc)/CF);g.clearRect(0,0,C.width,C.height);
-    if(prev>=0&&p<1){frame(prev,p<.5?1:2*(1-p));frame(cur,p*2);}else frame(cur,1);
-    C.style.left=(x-k*TA.ax)+'px';requestAnimationFrame(draw);};
-  const show=i=>{if(i===cur)return;prev=cur;cur=i;tc=performance.now();};
-  requestAnimationFrame(draw);
-  /* Pigeon in screen coordinates from a sprite box (centre x, centre y, width) */
-  const pos=(ox,cx,cy,bw)=>{const s=bw*k/(TBW_IN*TBW);return [ox+cx*k-.08*TBW*s,sy+cy*k+.489*TBH*s,s];};
-  /* Anflug: die Tauben stürzen vom Mühlstein auf den Shaker */
-  const hin=[[TB[2],283,53,101,0],[TB[0],260,117,61,330],[TB[1],248,172,56,380]];
-  const fl=hin.map(([t,cx,cy,bw,dl])=>new Promise(r=>setTimeout(async()=>{const [px,py,ps]=pos(sx,cx,cy,bw);
-    await tbFly(t,t.x,stoneY(t.x)+1,t.k,px,py,ps,dl?880:520,true,40);r(t);},dl)));
-  await wait(330);
-  hero.animate([{opacity:1},{opacity:0}],{duration:190});C.animate([{opacity:0},{opacity:1}],{duration:190,fill:'forwards'});
-  await wait(190);hero.style.visibility='hidden';C.style.opacity=1;C.classList.add('wob');
-  await fl[0];$(TB[2].id).style.display='none';
-  const ms=[[0,380],[1,320],[2,300],[3,250],[4,420],[5,330],[6,350],[7,300],[8,480],[9,370],[10,380],[11,320]];
-  const wB=Promise.all([fl[1],fl[2]]);
-  for(const [i,d] of ms){if(i===2)await wB;show(i);if(i===2)setTimeout(()=>[TB[0],TB[1]].forEach(t=>$(t.id).style.display='none'),CF/2);await wait(d);}
-  const x0=x,t0=performance.now();await new Promise(r=>{const st=now=>{const p=Math.min(1,(now-t0)/650);x=x0-70*p*(2-p);show(p<.55?12:13);if(p<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});
-  /* Abflug: die echten Tauben übernehmen und fliegen zurück auf den Mühlstein */
-  show(14);C.classList.remove('wob');const ox=x-k*TA.ax;
-  const weg=[[TB[0],230,60,73,60,1400],[TB[1],255,118,64,0,1500],[TB[2],263,171,51,120,1700]];
-  const back=weg.map(([t,cx,cy,bw,dl,T])=>new Promise(r=>setTimeout(async()=>{const [px,py,ps]=pos(ox,cx,cy,bw);const y1=stoneY(t.x)+1;
-    await tbFly(t,px,py,ps,t.x,y1,t.k,T,false,90);tbSet(t,3,t.x,y1,false);await wait(220);tbSet(t,4,t.x,y1,false);await wait(260);$(t.id).style.zIndex='';r();},dl)));
-  await wait(650);show(15);await wait(900);
-  S.x=x;hero.style.visibility='';place();
-  hero.animate([{opacity:0},{opacity:1}],{duration:220});C.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});
-  await wait(220);live=false;C.remove();sprOff();
+  let cur=0;const show=i=>{cur=i;g.clearRect(0,0,C.width,C.height);g.drawImage(img,i*TA.cw,0,TA.cw,TA.ch,0,0,C.width,C.height);C.style.left=(x-k*TA.ax)+'px';};
+  /* Kopfposition je Pose (Sheet-Pixel relativ zu den Füßen) */
+  const head=i=>{const [hx,hy]=TA.head[i];return [x+hx*k,y+hy*k];};
+  /* Federn, die von den Tauben abfallen */
+  const feather=(fx,fy)=>{const f=document.createElement('div'),sz=(16+Math.random()*8)*H/430;
+    Object.assign(f.style,{position:'absolute',left:fx+'px',top:fy+'px',width:sz+'px',height:sz+'px',background:`url(feder.webp) ${Math.floor(Math.random()*3)/2*100}% 0/300% 100% no-repeat`,pointerEvents:'none',zIndex:13});stage.appendChild(f);
+    const gy=y-6-Math.random()*20,dx=(Math.random()-.5)*140,T=1700+Math.random()*900,t0=performance.now(),r0=Math.random()*360;
+    const st=now=>{const p=Math.min(1,(now-t0)/T);f.style.transform=`translate(${dx*p+Math.sin(p*8)*18}px,${(gy-fy)*p*p*(3-2*p)}px) rotate(${r0+Math.sin(p*6)*60}deg)`;
+      if(p<1)requestAnimationFrame(st);else f.animate([{opacity:1},{opacity:0}],{duration:900,delay:700,fill:'forwards'}).onfinish=()=>f.remove();};
+    requestAnimationFrame(st);};
+  /* Schwirren um den Kopf: jede Taube folgt weich ihrem Punkt auf einer Ellipse */
+  const ks=[.27,.26,.31].map(f=>f*H/TBW);
+  const orb=[{a:0,r:[150,70],o:[40,-60],w:4.2},{a:2.2,r:[130,60],o:[-30,-90],w:-3.6},{a:4.1,r:[170,80],o:[20,-20],w:3.1}];
+  const P=TB.map(()=>null);let hov=false,tf=0;
+  const hover=now=>{if(!hov)return;
+    TB.forEach((t,j)=>{if(!P[j])return;const o=orb[j],a=o.a+now/1000*o.w,[hx,hy]=head(cur);
+      const tx=hx+(o.o[0]+Math.cos(a)*o.r[0])*k,ty=hy+(o.o[1]+Math.sin(a)*o.r[1])*k;
+      P[j][0]+=(tx-P[j][0])*.12;P[j][1]+=(ty-P[j][1])*.12;const vx=-Math.sin(a)*o.w;
+      const k0=t.k;t.k=ks[j];tbSet(t,Math.floor(now/90+j)%2,P[j][0],P[j][1]+TBH*t.k*.5,vx<0);t.k=k0;});
+    if(now-tf>260){tf=now;const j=Math.floor(Math.random()*3);if(P[j])feather(P[j][0],P[j][1]);}
+    requestAnimationFrame(hover);};
+  /* Anflug vom Mühlstein */
+  const anflug=(t,j,dl,T)=>new Promise(r=>setTimeout(async()=>{const [hx,hy]=head(3),o=orb[j];
+    const px=hx+(o.o[0]+Math.cos(o.a)*o.r[0])*k,py=hy+(o.o[1]+Math.sin(o.a)*o.r[1])*k;
+    await tbFly(t,t.x,stoneY(t.x)+1,t.k,px,py+TBH*ks[j]*.5,ks[j],T,true,60);P[j]=[px,py];r();},dl));
+  hero.style.visibility='hidden';show(0);
+  const fl=[anflug(TB[2],2,0,700),anflug(TB[0],0,250,820),anflug(TB[1],1,420,860)];
+  await wait(380);show(1);await wait(260);show(2);
+  await fl[0];hov=true;requestAnimationFrame(hover);show(3);C.classList.add('wob');
+  await Promise.all(fl);
+  for(const [i,d] of [[4,380],[5,420],[6,560],[5,260],[6,420],[7,330]]){show(i);await wait(d);}
+  /* Rückwärtsstolpern */
+  show(8);const x0=x,t0=performance.now();
+  await new Promise(r=>{const st=now=>{const p=Math.min(1,(now-t0)/560);x=x0-64*p*(2-p);if(p>.6&&cur===8)show(9);else C.style.left=(x-k*TA.ax)+'px';if(p<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});
+  await wait(300);show(10);await wait(380);
+  /* Schütteln: die Tauben lassen ab und fliegen zurück auf den Mühlstein */
+  show(11);hov=false;C.classList.remove('wob');
+  const back=TB.map((t,j)=>new Promise(r=>setTimeout(async()=>{const y1=stoneY(t.x)+1;
+    await tbFly(t,P[j][0],P[j][1]+TBH*ks[j]*.5,ks[j],t.x,y1,t.k,1300+j*180,false,90);
+    tbSet(t,3,t.x,y1,false);await wait(220);tbSet(t,4,t.x,y1,false);await wait(260);$(t.id).style.zIndex='';r();},[80,0,160][j])));
+  feather(...head(11));feather(...head(11));
+  await wait(620);show(12);await wait(700);show(13);await wait(650);show(14);await wait(380);show(15);await wait(420);
+  /* Übergabe an die Standpose, die Pose 16 entspricht */
+  S.x=x;hero.style.visibility='';place();C.remove();sprOff();
   await Promise.all(back);tauben();
 }
 /* Tauben fliegen auf (Startklappe) */
@@ -627,15 +643,17 @@ function tauben(){
     S.f.tb=true;TB.forEach((t,i)=>land(t,[0,650,1500][i]));};
   TB[0].tm=setTimeout(go,1500);
 }
-const KF=(sheet,i)=>{$('kroko').style.backgroundPosition=`${i/7*100}% ${sheet==='kroko-futter.webp'?100:0}%`;};
+const KF=(sheet,i)=>{const p=`${i/7*100}% ${sheet==='kroko-futter.webp'?100:0}%`;$('kroko').style.backgroundPosition=p;const m=$('kshade').style;m.maskPosition=m.webkitMaskPosition=p;};
 function drawGully(){
   const P=S.scene==='platz';
   $('gopen').style.display=P&&S.f.open?'block':'none';
   $('kwrap').style.display=P&&S.f.croc&&!S.f.fed?'block':'none';$('kroko').style.transform='';
-  clearInterval(crocT);crocT=null;
+  clearTimeout(crocT);crocT=null;$('kroko').classList.remove('breath');
   if(P&&S.f.croc){
     if(S.f.fed)KF('kroko-futter.webp',7);
-    else{const L=[5,6,5,7];KF('kroko-raus.webp',5);crocT=setInterval(()=>{cf=(cf+1)%L.length;KF('kroko-raus.webp',L[cf]);},380);}
+    else{/* Warten: ruhig atmen, ab und zu sabbern bzw. die Zunge rausstrecken */
+      const L=[[5,1500],[7,650],[5,1100],[6,800],[5,1700],[7,500]];cf=0;KF('kroko-raus.webp',5);$('kroko').classList.add('breath');
+      const nx=()=>{const [i,ms]=L[cf];KF('kroko-raus.webp',i);cf=(cf+1)%L.length;crocT=setTimeout(nx,ms);};crocT=setTimeout(nx,1500);}
   }
 }
 
@@ -773,7 +791,7 @@ const HS=[
   use:['Drei Step-ups auf die Bande. Fürs Protokoll: Das war mein Aufwärmen.']},
  /* Vereinsheim (nah) */
  {id:'heimback',sc:'heim',n:'Zum Sportplatz',to:'sport',r:[0,560,80,300],st:[90,795],exit:'left',go:()=>goScene('sport',1100,545)},
- {id:'door',sc:'heim',n:'Vereinsheim',r:[899,242,238,336],st:()=>S.f.sled?[1018,705,true]:[1018,772],
+ {id:'door',sc:'heim',n:'Vereinsheim',r:[899,242,238,336],st:()=>S.f.sled?[1000,705,true]:[1018,772],
   look:['Das Vereinsheim. Dahinter: Duschen, die Fundkiste und vierzig Jahre konzentrierter Umkleidegeruch.'],
   use:()=>S.f.uhr?['Die Fundkiste hat mir gegeben, was sie hatte. Den Ehering lass ich liegen.']:S.f.sled?['Abgeschlossen. Natürlich. Das Universum hat heute seinen lustigen Tag.']:['Abgeschlossen.','Und selbst wenn nicht: Die Tür geht nach außen auf. Direkt in einen Schlitten mit gefühlt 150 Kilo.'],
   with:{key:()=>S.f.uhr?[['me','Die Tür ist offen. Ich hab drinnen alles erledigt.']]:S.f.sled?openDoor():[['me','Klick. Aufgeschlossen.'],['me','Die Tür geht nach außen auf. Ungefähr zwei Zentimeter, dann hängt sie am Schlitten fest.'],['me','Ich schließ lieber wieder ab, bevor das jemand sieht.']]}},
@@ -961,8 +979,8 @@ function talkHeinz(){
   return S.f.key?[['heinz','Und? Was war da unten?'],['me','Ein Krokodil, Heinz.'],['heinz','Ach, der Günther. Lebt der noch?'],['me','Gerade so.']]
    :[['heinz','Stoppuhr ist in der Fundkiste. Schlüssel liegt im Gully am Mühlenplatz. Mehr weiß ich nicht, und mehr will ich auch nicht wissen.']];
 }
-const PF={cw:270,ch:360,ax:152.5,ay:355,fig:300.5};
-const WK={cw:400,ch:450,ax:200,ay:430,fig:398,n:8};
+const PF={cw:270,ch:360,ax:152.5,ay:355,fig:300.5,F:[0,-1.4,-0.6,-0.7,-1.2,-1.1,-2,-0.7]};
+const WK={cw:400,ch:450,ax:200,ay:430,fig:398,n:8,F:[0.3,-0.2,0.8,0.1,-0.3,0.2,-0.3,-0.4]};
 const WIGS=[[3,1600],[4,900],[3,2400],[4,700],[3,1900]];/* Parkbank: nur Hände auf Knien bzw. rechte Hand auf der Bank, links ist keine Sitzfläche */
 const PB=[1556,640,1],SBS={cw:322,ch:322,ax:158,ay:316,fig:312,n:8};/* Parkbank (C9): Sitzpunkt, Größe, schräge Sitz-Animation */
 const SB={cw:392,ch:487,ax:197,ay:477,fig:470,n:8};let sitting=null;
@@ -1003,12 +1021,12 @@ async function wedelTauben(){
 async function wakeHeinz(){
   if(S.f.awake)return [['heinz','Noch einmal, und die Pfeife verschwindet an einem Ort, an dem du sie nicht suchen willst.']];
   await walkTo(792,453,'back');facing=-1;place();
-  await pre('pfeifen.webp');const x=S.x,y=S.y,fl=facing<0;hero.style.visibility='hidden';
-  for(const [i,ms] of [[0,350],[1,300],[2,450]]){SPR('pfeifen.webp',i,x,y,PF,fl);await wait(ms);}
+  await pre('pfeifen.webp?v=2');const x=S.x,y=S.y,fl=facing<0;hero.style.visibility='hidden';
+  for(const [i,ms] of [[0,350],[1,300],[2,450]]){SPR('pfeifen.webp?v=2',i,x,y,PF,fl);await wait(ms);}
   let on=true,k=0;const sq=[3,4,5,4,5,5,4,3];
-  const loop=(async()=>{while(on){SPR('pfeifen.webp',sq[k++%sq.length],x,y,PF,fl);await wait(150);}})();
+  const loop=(async()=>{while(on){SPR('pfeifen.webp?v=2',sq[k++%sq.length],x,y,PF,fl);await wait(150);}})();
   await say('me','TRRRRRIIIIIIIIIIIIIIIIIIIIIEEET!');on=false;await loop;
-  for(const [i,ms] of [[6,300],[7,450]]){SPR('pfeifen.webp',i,x,y,PF,fl);await wait(ms);}
+  for(const [i,ms] of [[6,300],[7,450]]){SPR('pfeifen.webp?v=2',i,x,y,PF,fl);await wait(ms);}
   sprOff();S.f.awake=true;drop('pfeife');
   return [['heinz','WAS?! Abpfiff?! Wer hat verloren?!'],
    ['me','Du, Heinz. Gegen den Schlaf.'],
@@ -1024,7 +1042,7 @@ function bastelSound(){try{const d=1.7,sr=AC.sampleRate,b=AC.createBuffer(1,Math
   for(let i=0;i<c.length;i++){const s=i/sr,tk=((s*8.5)%1)<.07?1:.22;c[i]=(Math.random()*2-1)*tk*Math.min(1,s*6,(d-s)*4);}
   const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=850;f.Q.value=.7;g.gain.value=.22;
   src.connect(f).connect(g).connect(AC.destination);src.start();}catch(e){}}
-const BK={cw:270,ch:360,ax:152.5,ay:355,fig:339.5};
+const BK={cw:270,ch:360,ax:152.5,ay:355,fig:339.5,F:[-7.6,-5.8,-5.2,-5.6,-5,-3.4,-6.6,-4.4]};
 const REACH={f:[.242,.097],h:[.256,.31]};
 async function reachTo(ox,oy,half,back,rad=0){const [dx,dy]=REACH[half?'h':'f'],f=S.x<ox?1:-1;let y=oy;
   for(let i=0;i<4;i++)y=oy+dy*heroH(y);const h=heroH(y);await walkRaw(ox-f*(rad+dx*h),y,back||'deep');facing=f;place();}
@@ -1035,12 +1053,15 @@ async function bueck(half,grab){
   for(const [i,ms] of seq){SPR('bueck.webp',i,x,y,BK,fl);if(i===tief&&grab){await wait(ms*.4);grab();await wait(ms*.6);}else await wait(ms);}
   sprOff();
 }
+/* Kombinieren: startet direkt aus der Standfigur (wegdrehen), letztes Bild liegt deckungsgleich auf ihr */
+const KB2={cw:369,ch:612,ax:197,ay:606,fig:601,n:7,F:[3,0.7,0.6,5.2,-2.1,-0.7,1]};
 async function kombiAnim(){
-  await pre('kombinieren.webp');const x=S.x,y=S.y;hero.style.visibility='hidden';
-  for(const [i,ms] of [[0,110],[1,190],[2,240]]){SPR('kombinieren.webp',i,x,y,KB,false);await wait(ms);}
+  await pre('kombi2.webp');{const im=new Image();im.src='kombi2.webp';try{await im.decode();}catch(e){}}
+  const y=S.y,x=S.x+27.4*heroH(y)/484,F=i=>SPR('kombi2.webp',i,x,y,KB2,false);
+  F(0);hero.style.visibility='hidden';await wait(150);F(1);await wait(220);
   bastelSound();
-  for(const i of [3,4,5,4,3,5,4,5]){SPR('kombinieren.webp',i,x,y,KB,false);await wait(200);}
-  for(const [i,ms] of [[6,240],[7,700]]){SPR('kombinieren.webp',i,x,y,KB,false);await wait(ms);}
+  for(const i of [2,3,4,3,2,4,3,4]){F(i);await wait(200);}
+  for(const [i,ms] of [[5,260],[6,700]]){F(i);await wait(ms);}
   sprOff();
 }
 async function combine(a,b){
@@ -1068,47 +1089,120 @@ async function combine(a,b){
 }
 async function hopOver(x,y,ms=560,lift=34){const sx=S.x,sy=S.y;facing=x<sx-2?-1:x>sx+2?1:facing;
   await new Promise(r=>{let t0=null;const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms);S.x=sx+(x-sx)*k;S.y=sy+(y-sy)*k;place();hero.style.transform+=` translateY(${-Math.sin(k*Math.PI)*lift}px)`;if(k<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});place();}
+const SL={cw:331,ch:447,ax:170,ay:441,fig:435,F:[4.3,4.7,4,6.7,5.2,7.9,6.2,1.6]},SLEND=563,
+  SLG=[[[220,227],[180,232]],[[282,170],[110,247]],[[220,215],[185,227]],[[257,177],[117,247]],[[227,227],[180,235]],[[225,230],[182,237]],[[232,227],[190,232]]];
+/* Seil mit der Seiltextur entlang einer Punktfolge zeichnen */
+function ropeTex(cx,tex,pts,kr,ph){let d=0;
+  for(let n=0;n<pts.length-1;n++){const p=pts[n],q=pts[n+1],sl=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!sl)continue;const an=Math.atan2(q[1]-p[1],q[0]-p[0]);
+    for(let t=0;t<sl;t+=1){const c=((ph+(d+t)/kr)%46+46)%46;cx.setTransform(Math.cos(an),Math.sin(an),-Math.sin(an),Math.cos(an),p[0]+(q[0]-p[0])*t/sl,p[1]+(q[1]-p[1])*t/sl);
+      cx.drawImage(tex,Math.floor(c),0,1,22,0,-11*kr,1.7,22*kr);}
+    d+=sl;}
+  cx.setTransform(1,0,0,1,0,0);}
 async function pullSled(){
   if(S.f.sled)return [['me','Der Schlitten ist weg von der Tür. Mehr will ich von ihm nicht.']];
   if(!S.f.clean)return [['me','Ich knote das Tau an den Schlitten und zieh. Es flutscht mir durch die Hände wie ein nasser Aal.'],['me','Bei Hyrox gäbe es dafür eine Strafe. Hier gibt es nur Fett an den Fingern.']];
   await say('me','Tau dran, ab hinter die Linie. Sled Pull, Hand über Hand. Wie bei Hyrox, nur ohne Kampfrichter.');
-  await walkTo(263,770);facing=1;place();await pre('sledpull.webp');
-  const P=$('p-hsl'),ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');
-  sv.setAttribute('viewBox','0 0 1672 941');Object.assign(sv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:9});
-  const ln=document.createElementNS(ns,'path');ln.setAttribute('fill','none');ln.setAttribute('stroke','#1e1e1e');ln.setAttribute('stroke-width','9');ln.setAttribute('stroke-linecap','round');sv.appendChild(ln);stage.appendChild(sv);
-  const x=S.x,y=S.y;hero.style.visibility='hidden';let sx=931,fi=0,sag=0;
-  const draw=()=>{const g=SPR('sledpull.webp',fi,x,y,SP,true),e=SPEND[fi],hx=g.l+(SP.cw-(e[0]+6))*g.k,hy=g.t+(e[1]-8)*g.k,ax=sx+14,ay=702;
-    ln.setAttribute('d',`M${ax} ${ay}Q${(ax+hx)/2} ${(ay+hy)/2+sag} ${hx} ${hy}`);if(P)P.style.left=sx+'px';};
+  await pre('sledpull2.webp');
+  const ld=async src=>{const im=new Image();im.src=src;try{await im.decode();}catch(e){}return im;};
+  await ld('sledpull2.webp');const tex=await ld('seil_tex.png'),gr=await ld('tau_boden2.webp');
+  const P_=$('p-hsl'),cv=document.createElement('canvas');cv.width=1672;cv.height=941;
+  Object.assign(cv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:11});stage.appendChild(cv);const cx=cv.getContext('2d');
+  let sx=931;const ay=702;
+  /* Seil liegt am Boden: von der Hand runter auf den Boden, dann über den Boden bis zur Öse (geglättet, gleichmäßig verteilt) */
+  const lying=(H,fy,n)=>{const ax=sx+14;if(H[0]>ax-70){const o=[],c=[(H[0]+ax)/2,Math.max(H[1],ay)+40];for(let k=0;k<=n;k++){const u=k/n,v=1-u;o.push([v*v*H[0]+2*v*u*c[0]+u*u*ax,v*v*H[1]+2*v*u*c[1]+u*u*ay]);}return o;}
+    const P=[H,[H[0]+(ax>H[0]?18:-18),fy-2]];
+    for(let i=1;i<=4;i++){const t=i/5,x=H[0]+(ax-30-H[0])*t;P.push([x,fy-2+(746-(fy-2))*t*t+Math.sin(t*9)*2]);}
+    P.push([ax-24,738],[ax-8,720],[ax,ay]);let Q=P;
+    for(let r=0;r<3;r++){const o=[Q[0]];for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}o.push(Q[Q.length-1]);Q=o;}
+    const d=[0];for(let i=1;i<Q.length;i++)d.push(d[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));
+    const o=[];for(let k=0;k<=n;k++){const L=d[d.length-1]*k/n;let i=1;while(i<Q.length-1&&d[i]<L)i++;const f=(L-d[i-1])/Math.max(1e-6,d[i]-d[i-1]);o.push([Q[i-1][0]+(Q[i][0]-Q[i-1][0])*f,Q[i-1][1]+(Q[i][1]-Q[i-1][1])*f]);}return o;};
+  /* 1. Zum Schlitten, Tau an der Öse festknoten */
+  await walkTo(855,750);facing=1;place();
+  const BKH={0:[195,240],1:[245,260],2:[237,315],3:[235,317],4:[240,215],5:[238,165],6:[232,145],7:[228,130]},WH=[[87,187],[94,190],[136,202],[81,177],[80,185],[104,193],[136,190],[81,175]],hand=()=>{const h=heroH(S.y);const q0=sprLast&&sprLast.url==='bueck.webp'&&BKH[sprLast.i];if(q0){const k=h/339.5;return [sprLast.x+(q0[0]-152.5)*k,sprLast.y-(355-q0[1])*k];}if(!running)return [S.x+.17*h,S.y-.44*h];const q=WH[Math.floor(bob)%8],k=h/300;return [S.x+facing*(q[0]-115.5)*k,S.y-(300-q[1])*k];};
+  /* Knoten an der Öse: zwei Schlingen ums Auge, kurzes Ende */
+  const knot=kr=>{const ax=sx+14,P=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI*3.4-1.2;P.push([ax+Math.cos(t)*7*kr/.93+i*.12,ay+1+Math.sin(t)*5*kr/.93]);}
+    ropeTex(cx,tex,P,kr*.85,0);ropeTex(cx,tex,[[ax+4,ay+3],[ax+9,ay+8],[ax+13,ay+14]],kr*.8,0);};
+  /* Seil hat eine feste Länge: was noch nicht ausgelegt ist, hängt als Rolle in der Hand */
+  const plen=P=>{let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return l;};
+  const LT=plen(lying([263+.17*heroH(770),770-.44*heroH(770)],770,60))+40;
+  const coil=(H,rem,fy,kr)=>{const s=Math.max(0,Math.min(1,rem/LT));if(s<.04)return;
+    const d=fy-H[1],bl=Math.max(0,Math.min(1,(d-45*kr)/(75*kr)));
+    for(let k=2;k>=0;k--){const q=Math.sqrt(s),h=(96+22*k)*kr*q,w=(17+6*k)*kr*q,rx=(30+7*k)*kr*q,ry=(7+2*k)*kr*q,c0=[H[0]-14*kr+(k-1)*5*kr,fy-9*kr-k*3*kr],P=[];
+      for(let i=0;i<=40;i++){const t=i/40*Math.PI*2,sn=Math.sin(t)*(k%2?-1:1),hx=H[0]+(k-1)*7*kr+sn*w,hy=Math.min(fy-6,H[1]+(1-Math.cos(t))/2*h),px=c0[0]+sn*rx,py=c0[1]+Math.cos(t+Math.PI)*ry*-1;
+        P.push([px+(hx-px)*bl,py+(hy-py)*bl]);}
+      ropeTex(cx,tex,P,kr*.9,k*7);}};
+  /* loses Ende vor dem Festknoten: von der Rolle runter zum Boden */
+  const loose=(H,fy)=>{const g=fy-8,e=Math.min(g,H[1]+60);return e<g-4?[H,[H[0]+4,(H[1]+e)/2],[H[0]+10,e]]:[H,[H[0]+6,(H[1]+g)/2],[H[0]+14,g],[H[0]+30,g+2]];};
+  let walking=true,tied=false;drop('rope');
+  const trail=()=>{cx.clearRect(0,0,1672,941);const kr=heroH(S.y)/420,H=hand();
+    if(tied){const L=lying(H,S.y,60);ropeTex(cx,tex,L,kr,0);knot(kr);coil(H,LT-plen(L),S.y,kr);}
+    else{ropeTex(cx,tex,loose(H,S.y),kr,0);coil(H,LT,S.y,kr);}
+    if(walking)requestAnimationFrame(trail);};
+  trail();
+  /* Bücken, unten an der Öse festknoten, wieder hoch */
+  {await pre('bueck.webp');const bx=S.x,by=S.y;hero.style.visibility='hidden';
+   for(const [i,ms,t] of [[0,110],[1,140],[2,170],[3,320,1],[3,320],[4,200],[5,170],[6,150],[7,320]]){SPR('bueck.webp',i,bx,by,BK,false);await wait(ms);if(t)tied=true;}
+   sprOff();}
+  await walkTo(263,770);facing=1;place();await wait(120);walking=false;await wait(20);
+  const H0=hand();cv.style.zIndex=10;
+  const x=S.x,y=S.y,KR=heroH(y)/420;hero.style.visibility='hidden';let fi=0,tight0=null;
+  const line=(A,B,n)=>{const o=[];for(let i=0;i<=n;i++)o.push([A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n]);return o;};
+  const draw=()=>{const g=SPR('sledpull2.webp',fi,x,y,SL),k=g.k,P=a=>[g.l+a[0]*k,g.t+a[1]*k],ax=sx+14;
+    cx.clearRect(0,0,1672,941);
+    if(fi<7){const F=P(SLG[fi][0]),R=SLG[fi][1]?P(SLG[fi][1]):null,B=R||F,G=[x-18,y-3],pts=[];
+      for(let n=0;n<=30;n++){const u=n/30,v=1-u,c=[B[0]-14,G[1]+4];pts.push([v*v*B[0]+2*v*u*c[0]+u*u*G[0],v*v*B[1]+2*v*u*c[1]+u*u*G[1]]);}
+      ropeTex(cx,tex,pts,KR,7);
+      let T=line(F,[ax,ay],60);if(tight0!==null){const e=Math.min(1,(performance.now()-tight0)/380),ee=1-(1-e)*(1-e);if(e<1){const Ly=lying(F,y,60);T=T.map((p,i)=>[Ly[i][0]+(p[0]-Ly[i][0])*ee,Ly[i][1]+(p[1]-Ly[i][1])*ee]);}}
+      ropeTex(cx,tex,(R?line(R,F,8):[]).concat(T),KR,0);knot(KR);}
+    else cx.drawImage(gr,240+sx-SLEND,680,370,120);
+    if(P_)P_.style.left=sx+'px';};
   const jerk=(d,ms)=>new Promise(r=>{const from=sx;let t0=null;const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms);sx=from+d*(1-(1-k)*(1-k));draw();if(k<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});
-  for(const [f,d,ms,pause] of [[0,-47,400,120],[1,-47,400,120],[2,-47,400,120],[3,-47,400,160],[4,-23,500,200],[5,-23,500,200],[6,-134,780,250]]){fi=f;draw();await jerk(d,ms);await wait(pause);}
-  fi=7;sag=16;draw();await wait(900);
-  sv.remove();S.f.sled=true;drop('rope');drawProps();drawHS();sprOff();
+  tight0=performance.now();{const st=performance.now();await new Promise(r=>{const lp=()=>{draw();if(performance.now()-st<420)requestAnimationFrame(lp);else r();};lp();});}
+  for(const [f,d,ms,pause] of [[0,-60,420,120],[1,0,330,60],[2,-70,450,120],[3,0,330,60],[4,-70,450,140],[5,-50,500,180],[6,-118,780,250]]){fi=f;draw();if(d)await jerk(d,ms);else await wait(ms);await wait(pause);}
+  fi=7;draw();await wait(900);
+  cv.remove();S.f.sled=true;drawProps();drawHS();sprOff();
   return [['me','Weg ist frei. Meine Unterarme gehören jetzt offiziell dem Schlitten.'],['me','Das Tau lass ich dran. Ein Schlitten ohne Tau ist wie Heinz ohne Rücken.']];
 }
-const BR={cw:220,ch:200,ax:100,ay:195,fig:168},BRX=402,BRY=548,
-  BRA=[[160.5,110,131,.8,.6],[163,72,87.5,.7,-.7],[158.5,128,142.2,.8,.6],[165.5,71.5,87,.7,-.7],[155.5,141.2,158.2,.8,.6],[168,69.8,78.8,.9,-.4],[155.5,129.5,152.8,.8,.6],[133.5,133,167.2,.5,.85]];
+const BR={cw:270,ch:612,ax:127,ay:606,fig:600,F:[10.2,14,13.7,12.2,15,11.8,12.6,-1]},BRX=402,BRY=548,
+  BRG=[[225,360],[232,275],[232,135],[230,395],[232,295],[230,125],[227,390]];
+/* Battle Rope: Figur mit leeren Fäusten, beide Seile kommen aus dem Code (gleiche Seiltextur wie beim Sled Pull).
+   Die Welle läuft von den Händen zum Pfosten: jeder Seilpunkt folgt der Handhöhe von vor u·D Sekunden. */
 async function battleRope(){
-  await walkRaw(BRX,BRY);facing=1;place();await pre('battlerope.webp');
-  const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');
-  sv.setAttribute('viewBox','0 0 1672 941');Object.assign(sv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:10});
-  const t=ART.tau,loops=(t.match(/<path d="M141[^>]*>/g)||[]).join('')+t.slice(t.indexOf('<g stroke="#111"'),t.lastIndexOf('</svg>'));
-  sv.innerHTML=`<g fill="none" stroke-linecap="round"><path id="br1o" stroke="#111" stroke-width="7"/><path id="br1i" stroke="#3b3b3b" stroke-width="3.6"/><path id="br2o" stroke="#111" stroke-width="7"/><path id="br2i" stroke="#3b3b3b" stroke-width="3.6"/></g><g transform="translate(458,494) scale(.75,.76)"><g fill="none" stroke-linecap="round">${loops}</g>`;
-  stage.appendChild(sv);const tp=$('p-tau');if(tp)tp.style.visibility='hidden';
-  hero.style.visibility='hidden';
-  let fi=0,amp=0,run=true;const E=[[557,514],[557,519]],t0=performance.now();
-  const strand=(g,A,d,Pe,k,ph)=>{const P1=[A[0]+d[0]*26,A[1]+d[1]*26],P2=[Pe[0]-38,Pe[1]+2];let s='';
-    for(let i=0;i<=28;i++){const u=i/28,v=1-u,x=v*v*v*A[0]+3*v*v*u*P1[0]+3*v*u*u*P2[0]+u*u*u*Pe[0],y0=v*v*v*A[1]+3*v*v*u*P1[1]+3*v*u*u*P2[1]+u*u*u*Pe[1];
-      const env=Math.sin(Math.PI*Math.min(1,u*1.25))*Math.pow(v,.6),y=y0+amp*env*Math.sin(u*Math.PI*3.2-ph);s+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}
-    $(g+'o').setAttribute('d',s);$(g+'i').setAttribute('d',s);};
-  const draw=()=>{const g=SPR('battlerope.webp',fi,BRX,BRY,BR),a=BRA[fi],ph=(performance.now()-t0)/1000*18;
-    const X=g.l+a[0]*g.k;strand('br1',[X,g.t+a[1]*g.k],[a[3],a[4]],E[0],g.k,ph);strand('br2',[X,g.t+a[2]*g.k],[a[3],a[4]],E[1],g.k,ph+.35);
+  await walkRaw(BRX,BRY);facing=1;place();await pre('battlerope2.webp');
+  const ld=async src=>{const im=new Image();im.src=src;try{await im.decode();}catch(e){}return im;};
+  await ld('battlerope2.webp');const tex=await ld('seil_tex.png'),kn=await ld('tau_knoten.webp');
+  const cv=document.createElement('canvas');cv.width=1672;cv.height=941;
+  Object.assign(cv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:10});stage.appendChild(cv);const cx=cv.getContext('2d');
+  const tp=$('p-tau');if(tp)tp.style.visibility='hidden';hero.style.visibility='hidden';
+  const E=[[564,506.5],[563,513]],KR=.42,D=.75;let fi=0,run=true,held=true,dropT=null,hy=null,h1=null,lt=performance.now();const hist=[];
+  const LY=[[[447,511],[460,509],[478,507.5],[498,509],[518,508],[536,506],[552,507],[564,506.5]],[[455,526],[466,522],[480,520],[497,521],[515,520],[534,518],[551,515],[563,513]]].map(P=>{const d=[0];for(let i=1;i<P.length;i++)d.push(d[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+    const o=[];for(let n=0;n<=48;n++){const L=d[d.length-1]*n/48;let i=1;while(i<P.length-1&&d[i]<L)i++;const f=(L-d[i-1])/(d[i]-d[i-1]);o.push([P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f]);}return o;});
+  const past=t=>{for(let i=hist.length-1;i>0;i--)if(hist[i-1][0]<=t){const [t0,y0]=hist[i-1],[t1,y1]=hist[i];return y0+(y1-y0)*(t-t0)/Math.max(1,t1-t0);}return hist.length?hist[0][1]:0;};
+  const rope=(pts,ph)=>{let d=0;
+    for(let n=0;n<pts.length-1;n++){const p=pts[n],q=pts[n+1],sl=Math.hypot(q[0]-p[0],q[1]-p[1]),an=Math.atan2(q[1]-p[1],q[0]-p[0]);
+      for(let t=0;t<sl;t+=1){const c=((ph+(d+t)/KR)%46+46)%46;cx.setTransform(Math.cos(an),Math.sin(an),-Math.sin(an),Math.cos(an),p[0]+(q[0]-p[0])*t/sl,p[1]+(q[1]-p[1])*t/sl);
+        cx.drawImage(tex,Math.floor(c),0,1,22,0,-11*KR,1.7,22*KR);}
+      d+=sl;}
+    cx.setTransform(1,0,0,1,0,0);};
+  const draw=()=>{const g=SPR('battlerope2.webp',fi,BRX,BRY,BR),k=g.k,now=performance.now(),dt=(now-lt)/1000;lt=now;
+    const f=BRG[Math.min(fi,6)],F=[g.l+f[0]*k,g.t+f[1]*k];
+    if(hy===null)hy=h1=F[1];const r_=Math.min(1,dt*15);h1+=(F[1]-h1)*r_;hy+=(h1-hy)*r_;hist.push([now,hy]);while(hist.length&&hist[0][0]<now-2000)hist.shift();
+    cx.clearRect(0,0,1672,941);
+    if(held)for(const j of [1,0]){const S0=[F[0]+1,F[1]+(j?2.5:-2.5)],Ee=E[j],pts=[];
+      for(let n=0;n<=48;n++){const u=n/48,x=S0[0]+(Ee[0]-S0[0])*u,hd=past(now-u*D*1000)+(j?2.5:-2.5),
+        gr=BRY-3+(Ee[1]+2-(BRY-3))*u;
+        let y=(1-u)*hd+u*Ee[1]+(S0[1]-hd)*Math.pow(1-u,6)+5*Math.sin(Math.PI*u);
+        pts.push([x,Math.min(y,gr)]);}
+      if(dropT!==null){const e=Math.min(1,(now-dropT)/320),ee=e*e;for(let n=0;n<=48;n++){const q=LY[j][n];pts[n]=[pts[n][0]+(q[0]-pts[n][0])*ee,pts[n][1]+(q[1]-pts[n][1])*ee];}}
+      rope(pts,j?31:0);}
+    if(held)cx.drawImage(kn,436,490,150,46);
     if(run)requestAnimationFrame(draw);};
   draw();await wait(380);
   const bubble=say('me','Battle Rope. Doppelwelle. Mit Gefühl und sehr viel Wut.');let done=false;bubble.then(()=>done=true);
-  const seq=[1,2,3,2,1,2,3,4,5,4,5,4];let i=0;amp=11;
-  while(!done||i<seq.length){fi=seq[i%seq.length];i++;await wait(170);}
-  amp=4;fi=6;await wait(260);amp=0;fi=7;await wait(650);
-  run=false;await wait(30);sv.remove();if(tp)tp.style.visibility='';sprOff();
+  const seq=[1,2,3,4,5,6];let i=0;
+  while(!done||i%seq.length){fi=seq[i%seq.length];i++;await wait(150);}
+  fi=0;await wait(300);dropT=performance.now();await wait(340);held=false;if(tp)tp.style.visibility='';fi=7;await wait(650);
+  run=false;await wait(30);cv.remove();sprOff();
 }
 async function toKnot(){await reachTo(562,518);}
 async function useRope(){
@@ -1127,10 +1221,14 @@ async function greaseKnot(){
   await toKnot();await bueck();S.f.greased=true;S.f.knot=true;
   return [['me','Ich reib den Knoten mit dem Tuch ein. Gründlich. Wie ein Bodybuilder vor dem Wettkampf.'],['me','Der Knoten gibt nach. Fett löst Probleme. Das hätte mir mal einer früher sagen sollen.']];
 }
-function SPR(url,i,x,y,o,flip){const L=$('lift'),h=heroH(y)*o.ch/o.fig,w=h*o.cw/o.ch,l=x-w*(flip?o.cw-o.ax:o.ax)/o.cw;
+let sprLast=null;
+function SPR(url,i,x,y,o,flip){sprLast={url,i,x,y,o,flip};const L=$('lift'),h=heroH(y)*o.ch/o.fig,w=h*o.cw/o.ch,l=x-w*(flip?o.cw-o.ax:o.ax)/o.cw;
   Object.assign(L.style,{left:l+'px',top:(y-h*o.ay/o.ch)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:`url(${url})`,backgroundSize:`${(o.n||8)*100}% 100%`,backgroundPosition:`${i/((o.n||8)-1)*100}% 0`,transform:flip?'scaleX(-1)':''});return {l,t:y-h*o.ay/o.ch,k:w/o.cw,flip};}
-function sprOff(){const L=$('lift');L.style.display='none';L.style.backgroundImage='';L.style.transform='';hero.style.visibility='';place();}
-const WB={cw:480,ch:444,ax:230,ay:433,fig:420},SP={cw:444,ch:443,ax:262,ay:417,fig:420},SPEND=[[3,259],[2,257],[3,257],[3,257],[4,259],[2,256],[3,257],[3,340]];
+/* Übergang zur Standfigur: Standfigur so setzen, dass ihre Füße genau unter denen des letzten Animationsbilds stehen */
+function sprOff(){const L=$('lift'),q=sprLast;sprLast=null;
+  if(q&&q.o.F&&L.style.display==='block'&&L.style.backgroundImage.includes(q.url)){const H=heroH(q.y),fp=q.x+(q.flip?-1:1)*q.o.F[q.i]*H/q.o.fig,nx=fp-27.3/484*heroH(S.y);if(Math.abs(nx-S.x)<.25*H)S.x=nx;}
+  L.style.display='none';L.style.backgroundImage='';L.style.transform='';hero.style.visibility='';place();}
+const WB={cw:480,ch:444,ax:230,ay:433,fig:420,F:[3.1,4.1,0.4,2.9,6.6,6.7,-0.1,-0.8]},SP={cw:444,ch:443,ax:262,ay:417,fig:420,F:[-77.3,-78.6,-77.5,-77.7,-75.8,-77.5,-83.1,-85.1]},SPEND=[[3,259],[2,257],[3,257],[3,257],[4,259],[2,256],[3,257],[3,340]],SPEY=[[259.5,0],[257,0],[257,0],[257,0],[259.5,0],[256.5,0],[257.5,0],[340.5,.17]],SPPH=[0,16,2,15,0,1,2,17],SPG=[[145,249],[68,250],[212,250],[57,258],[222,257],[56,258],[164,238]];
 async function ballCage(){
   if(S.f.pfeife)return [['me','Der Käfig hat genug durchgemacht.']];
   await say('me','Wall Ball. Tief in die Hocke, explodieren, Wurf. Wie im Training, nur mit Ziel.');
@@ -1158,15 +1256,50 @@ function refresh(){
    ['me','Aufgefrischt. Riecht jetzt nicht mehr nach drei Wochen, sondern nach drei Wochen mit Kohlensäure.'],
    ['me','Trinken würde ich das nicht. Nicht mal mein Steuerberater bekäme das.']];
 }
+/* Becher in fuellen.webp: links, rechts, Rand oben, Boden (Sheet-Pixel). Maske nur auf dem Glas, damit die Finger davor bleiben */
+const FUCUP={2:[395,460,190,316],3:[320,386,232,352]};let FUMK=null;
+async function fuMasks(){if(FUMK)return FUMK;const img=new Image();img.src='fuellen.webp';try{await img.decode();}catch(e){}
+  const MK={};for(const f of [2,3]){const c=FUCUP[f],w=c[1]-c[0],h=c[3]-c[2],m=document.createElement('canvas');m.width=w;m.height=h;const mx=m.getContext('2d');
+    mx.drawImage(img,f*FU.cw+c[0],c[2],w,h,0,0,w,h);const d=mx.getImageData(0,0,w,h),q=d.data;
+    for(let i=0;i<q.length;i+=4){const mn=Math.min(q[i],q[i+1],q[i+2]),mxv=Math.max(q[i],q[i+1],q[i+2]);q[i+3]=q[i+3]>200&&mn>150&&mxv-mn<40?255:0;}
+    mx.putImageData(d,0,0);MK[f]={m,w,h,t:document.createElement('canvas')};MK[f].t.width=w;MK[f].t.height=h;}
+  return FUMK=MK;}
+/* Füllstand in den Becher zeichnen; g ist das Ergebnis von SPR (auch gespiegelt) */
+function cupFill(cx,g,f,lvl,MK,col){const c=FUCUP[f],M=MK[f];if(!c||!M)return;const tx=M.t.getContext('2d');tx.clearRect(0,0,M.w,M.h);const rim=12,fl=M.h-(M.h-rim-6)*lvl;
+  tx.globalCompositeOperation='source-over';tx.fillStyle=col;tx.fillRect(0,fl,M.w,M.h);if(lvl>0){tx.fillStyle='rgba(255,255,255,.8)';tx.fillRect(0,fl,M.w,3);}
+  tx.globalCompositeOperation='destination-in';tx.drawImage(M.m,0,0);const k=g.k,t=g.t+c[2]*k;
+  if(g.flip){cx.save();cx.translate(g.l+FU.cw*k-c[0]*k,t);cx.scale(-1,1);cx.drawImage(M.t,0,0,M.w*k,M.h*k);cx.restore();}else cx.drawImage(M.t,g.l+c[0]*k,t,M.w*k,M.h*k);}
+/* Am Brunnen: Arm mit dem Shaker in den Strahl, der Shaker läuft voll */
+const FU={cw:470,ch:612,ax:229,ay:606,fig:600,n:4,F:[33.8,33.8,33.8,33.8]};
+async function shakerFuellen(){
+  await walkTo(1205,760);facing=1;place();await pre('fuellen.webp');
+  const x=S.x,y=S.y,cv=document.createElement('canvas');cv.width=1672;cv.height=941;
+  Object.assign(cv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:12});stage.appendChild(cv);const cx=cv.getContext('2d');
+  hero.style.visibility='hidden';let fi=1,lvl=0,pour=false;const drops=[];
+  const CUP=FUCUP,MK=await fuMasks();
+  const draw=()=>{const g=SPR('fuellen.webp',fi,x,y,FU),k=g.k,P=(a,b)=>[g.l+a*k,g.t+b*k];cx.clearRect(0,0,1672,941);const c=CUP[fi];
+    if(c){cupFill(cx,g,fi,lvl,MK,'rgba(95,165,225,.72)');
+      if(pour){const [m,tp]=P((c[0]+c[1])/2,c[2]+6),now=performance.now(),wd=(c[1]-c[0])*k*.42;const gr=cx.createLinearGradient(0,tp-90,0,tp);gr.addColorStop(0,'rgba(215,238,255,0)');gr.addColorStop(.4,'rgba(215,238,255,.75)');gr.addColorStop(1,'rgba(235,247,255,.95)');
+        cx.fillStyle=gr;cx.beginPath();cx.moveTo(m-wd,tp-90);cx.lineTo(m+wd,tp-90);cx.lineTo(m+wd*.8,tp+4);cx.lineTo(m-wd*.8,tp+4);cx.fill();
+        cx.strokeStyle='rgba(120,180,230,.7)';cx.lineWidth=1.2;for(let j=0;j<3;j++){const yy=tp-80+((now/5+j*30)%85);cx.beginPath();cx.moveTo(m-wd*.5+j*wd*.5,yy);cx.lineTo(m-wd*.5+j*wd*.5,yy+10);cx.stroke();}
+        for(let j=0;j<2;j++)drops.push({x:m+(Math.random()-.5)*wd*2,y:tp+2,vx:(Math.random()-.5)*3,vy:-1.2-Math.random()*2,a:1});}}
+    for(const d of drops){d.x+=d.vx;d.y+=d.vy;d.vy+=.28;d.a-=.04;cx.fillStyle=`rgba(225,243,255,${Math.max(0,d.a)})`;cx.beginPath();cx.arc(d.x,d.y,1.9,0,7);cx.fill();}
+    while(drops.length&&drops[0].a<=0)drops.shift();};
+  let run=true;const lp=()=>{if(!run)return;draw();requestAnimationFrame(lp);};lp();
+  await wait(220);fi=2;await wait(260);pour=true;const t0=performance.now();
+  await new Promise(r=>{const st=()=>{lvl=Math.min(.85,(performance.now()-t0)/1500*.85);if(lvl<.85)requestAnimationFrame(st);else r();};st();});
+  pour=false;await wait(350);fi=3;await wait(450);run=false;cv.remove();sprOff();
+}
 async function fillAtBrunnen(){
   if(!(S.f.tb&&!S.f.tbweg))return refresh();
   if(S.f.attack)return [['me','Nochmal? Die dicke Taube hat sich mein Gesicht gemerkt. Ich mir ihres leider auch.']];
   S.f.attack=true;
   await say('me','Etwas Brunnenwasser in den Shaker. Ganz entspannt, ganz ruhig.');
+  await shakerFuellen();
   await tbAttack();drawHS();
   return [['me','Offenbar ist das ihr Brunnen. Das hätte man auch freundlicher sagen können.'],['me','Drei Tauben gegen einen Geparden. Laut Naturkunde hätte ich gewinnen müssen.']];
 }
-const KL={cw:300,ch:360,ax:140,ay:355,fig:331.5};
+const KL={cw:300,ch:360,ax:140,ay:355,fig:331.5,F:[-3,-3.1,-3,-2.9,-2.9,-3.7,-4.9,-2.1]};
 async function scareTauben(){
   if(!(S.f.tb&&!S.f.tbweg))return [['me','Hier ist niemand mehr zum Erschrecken. Außer mir selbst, beim Blick ins Wasser.']];
   await walkTo(1070,830);facing=1;place();
@@ -1180,7 +1313,8 @@ async function scareTauben(){
   return [['me','Bester Start des Abends. Leider nicht von mir.'],['me','Die Klappe bring ich später zurück in die Tonne. Ordnung muss sein, sagt Heinz. Heinz sagt viel.']];
 }
 async function dryShaker(){
-  if(S.f.croc&&!S.f.fed){await walkRaw(505,800);facing=-1;place();await hinhalten('shaker',true);}
+  if(S.f.croc&&!S.f.fed){await walkTo(462,880);facing=-1;place();await pre('fuellen.webp');const x=S.x,y=S.y;hero.style.visibility='hidden';
+    for(const [f,ms] of [[1,220],[2,1500],[1,220]]){SPR('fuellen.webp',f,x,y,FU,true);await wait(ms);}sprOff();}
   return S.f.croc&&!S.f.fed?[['me','Ich halt ihm den Shaker hin. Er schnuppert. Er schiebt ihn zurück.'],['me','Von einem Krokodil abgelehnt. Ein neuer Tiefpunkt. Und ich war mal auf einer Ü30-Party.']]:[['me','Den Shaker in den Gully? Das Ding gehört nicht in die Kanalisation. Es gehört in einen Bunker.']];
 }
 function whistleCroc(){
@@ -1199,10 +1333,10 @@ async function useGully(){
 }
 async function failLift(){
   await say('me',S.f.tried?'Zweiter Versuch. Diesmal mit Überzeugung.':'Na gut, Deckel. Du und ich.');
-  facing=-1;place();await pre('deckel-fail.webp?v=4');
+  facing=-1;place();await pre('deckel-fail.webp?v=5');
   const h=heroH(S.y)*380/373.5,w=h*352.25/380;
   const L=$('lift'),lx=S.x-w*157.18/352.25,ly=S.y-h*378.15/380;
-  Object.assign(L.style,{left:lx+'px',top:ly+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:'url(deckel-fail.webp?v=4)'});
+  Object.assign(L.style,{left:lx+'px',top:ly+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:'url(deckel-fail.webp?v=5)'});
   hero.style.visibility='hidden';
   const F=i=>L.style.backgroundPosition=`${i/7*100}% 0`;
   F(0);await wait(700);F(1);await wait(500);F(2);await wait(700);
@@ -1241,10 +1375,10 @@ function hop(x,y,ms){const sx=S.x,sy=S.y;return new Promise(r=>{let t0=null;
   const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms),e=1-(1-k)*(1-k);S.x=sx+(x-sx)*e;S.y=sy+(y-sy)*e;place();
     hero.style.transform+=` translateY(${-Math.sin(k*Math.PI)*70}px)`;if(k<1)requestAnimationFrame(st);else{place();r();}};requestAnimationFrame(st);});}
 async function keyUp(){
-  facing=-1;place();await Promise.all([pre('knien.webp'),pre('schluessel_gully.webp')]);
+  facing=-1;place();await Promise.all([pre('knien.webp?v=2'),pre('schluessel_gully.webp')]);
   const L=$('lift'),x0=S.x,y0=S.y,KN=(img,i)=>{const h=heroH(y0)*436/411,w=h*480/436;
     Object.assign(L.style,{left:(x0-w*230/480)+'px',top:(y0-h*426/436)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:`url(${img})`,backgroundPosition:`${i/7*100}% 0`});};
-  hero.style.visibility='hidden';KN('knien.webp',0);await wait(150);KN('knien.webp',1);await wait(250);
+  hero.style.visibility='hidden';KN('knien.webp?v=2',0);await wait(150);KN('knien.webp?v=2',1);await wait(250);
   const sp=say('me','Ich nehm den Schlüssel. Langsam. Kein Blickkontakt. Wie beim Jobcenter.');
   for(const [i,ms] of [[0,200],[1,550],[2,900],[3,700],[4,500],[5,800],[6,350],[7,500]]){
     KN('schluessel_gully.webp',i);
@@ -1255,9 +1389,9 @@ async function keyUp(){
 }
 async function crocUp(){
   await say('me','Ich greif da jetzt rein. Was soll in einem dunklen Loch in Erkelenz schon lauern?');
-  facing=-1;place();await Promise.all([pre('kroko.webp'),pre('knien.webp')]);
+  facing=-1;place();await Promise.all([pre('kroko.webp'),pre('knien.webp?v=2')]);
   const L=$('lift'),KN=(i,x,y,lift=0)=>{const h=heroH(y)*436/411,w=h*480/436;
-    Object.assign(L.style,{left:(x-w*230/480)+'px',top:(y-h*426/436-lift)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:'url(knien.webp)',backgroundPosition:`${i/7*100}% 0`});};
+    Object.assign(L.style,{left:(x-w*230/480)+'px',top:(y-h*426/436-lift)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:'url(knien.webp?v=2)',backgroundPosition:`${i/7*100}% 0`});};
   const x0=S.x,y0=S.y,x1=500,y1=880;
   hero.style.visibility='hidden';
   for(const [i,ms] of [[0,250],[1,350],[2,350],[3,700]]){KN(i,x0,y0);await wait(ms);}
@@ -1278,7 +1412,16 @@ async function feedCroc(){
   if(!S.f.croc)return [['me','Den Shake in den Gully kippen? Selbst die Kanalisation hat Standards.']];
   drop('shake');
   await say('me','Bitte schön. Vanille, Jahrgang vor drei Wochen, mit einem Hauch Brunnen.');
-  clearInterval(crocT);crocT=null;
+  clearTimeout(crocT);crocT=null;$('kroko').classList.remove('breath');
+  /* Shaker hinstrecken, das Krokodil schnappt ihn sich */
+  await walkTo(462,880);facing=-1;place();await pre('fuellen.webp');
+  {const MK=await fuMasks(),x=S.x,y=S.y,cv=document.createElement('canvas');cv.width=1672;cv.height=941;
+   Object.assign(cv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:12});stage.appendChild(cv);const cx=cv.getContext('2d');
+   hero.style.visibility='hidden';
+   const show=f=>{const g=SPR('fuellen.webp',f,x,y,FU,true);cx.clearRect(0,0,1672,941);if(FUCUP[f])cupFill(cx,g,f,.85,MK,'rgba(222,200,150,.85)');};
+   show(1);await wait(240);show(2);await wait(650);
+   KF('kroko-futter.webp',0);cx.clearRect(0,0,1672,941);SPR('fuellen.webp',0,x,y,FU,true);await wait(380);
+   cv.remove();sprOff();}
   const seq=[[0,420],[1,420],[2,520],[3,600],[4,1100],[5,800],[6,1000],[7,300]];
   for(const [i,ms] of seq){KF('kroko-futter.webp',i);if(i===7)$('kroko').style.transform='translateX(-45px)';if(i===2){hero.classList.add('shake');}await wait(ms);hero.classList.remove('shake');}
   await wait(500);
@@ -1294,7 +1437,7 @@ async function pullups(){
   const P=$('pull'),R=$('rep'),T=$('ctext'),Lt=$('later'),PF=$('pfosten');
   const F=i=>P.style.backgroundPosition=`${i/7*100}% 0`;
   const count=n=>{R.textContent=n;R.classList.remove('pop');void R.offsetWidth;R.classList.add('pop');};
-  await Promise.all([pre('klimmzug.webp'),pre('pfosten.webp')]);PF.style.display='block';
+  await Promise.all([pre('klimmzug.webp?v=2'),pre('pfosten.webp')]);PF.style.display='block';
   await walkTo(778,606,true);
   hero.style.visibility='hidden';F(0);P.style.display='block';T.textContent='';R.textContent='';
   await wait(1100);
@@ -1325,15 +1468,66 @@ async function cutscene(){cutLaden();const c=$('cut'),v=c.querySelector('video')
   await ende;skip=null;clearTimeout(t);v.onended=null;
   if(src){try{src.stop();}catch(e){}}v.pause();musikDuck(false);}
 function cutWeg(){const c=$('cut');c.classList.remove('on');c.style.display='none';}
+const TU={cw:398,ch:613,ax:178,ay:607,fig:600,n:4},ST6={cw:347,ch:629,ax:180,ay:623,fig:602.5,n:6,F:[3.7,0.5,-1,-1.3,-2.1,0.3]};
+/* Tür: Blatt x907–1127, y250–682, Scharniere links; Schloss über der Klinke bei (1094,410) */
+function tuerBlatt(){let d=$('tuerblatt');if(d)return d;
+  const L=document.createElement('div');L.id='tuerloch';Object.assign(L.style,{position:'absolute',left:'907px',top:'250px',width:'220px',height:'432px',background:'linear-gradient(90deg,#0b0d10,#1c2126 70%,#2a3035)',zIndex:5,pointerEvents:'none'});
+  d=document.createElement('div');d.id='tuerblatt';Object.assign(d.style,{position:'absolute',left:'907px',top:'250px',width:'220px',height:'432px',background:"url(vereinsheim2.webp) -907px -250px/1672px 941px",transformOrigin:'0 50%',zIndex:6,pointerEvents:'none'});
+  const k=document.createElement('div');k.id='tuerkey';Object.assign(k.style,{position:'absolute',left:(1094-907-9.5)+'px',top:(403-250)+'px',width:'17px',height:'42px',background:'url(schluessel_tuer.webp) 0 0/100% 100%',transformOrigin:'50% 6px',display:'none'});
+  d.appendChild(k);stage.appendChild(L);stage.appendChild(d);return d;}
+const LI={cw:345,ch:612,ax:191,ay:606,fig:600,n:4},LO={cw:322,ch:618,ax:186,ay:612,fig:600,n:4};
+function tuerAuf(p,ms){const d=tuerBlatt();return d.animate([{transform:getComputedStyle(d).transform==='none'?'perspective(1100px) rotateY(0deg)':getComputedStyle(d).transform,filter:getComputedStyle(d).filter},{transform:`perspective(1100px) rotateY(${78*p}deg)`,filter:`brightness(${1-.45*p})`}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});}
+function tuerWeg(){['tuerblatt','tuerloch'].forEach(i=>{const e=$(i);if(e)e.remove();});const L=$('lift');L.style.clipPath='';L.style.filter='';L.style.opacity='';}
+/* Figur an der Tür: d>0 = so tief im Raum (0..1); hinter dem Rahmen geclippt, im Dunkeln abgedunkelt */
+function tuerSPR(url,i,x,y,o,d){const L=$('lift');SPR(url,i,x,y,o,false);
+  if(d>0){const k=1-.16*d,h=parseFloat(L.style.height)*k,w=parseFloat(L.style.width)*k,l=x-w*o.ax/o.cw,t=y-h*o.ay/o.ch;
+    Object.assign(L.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
+    const cl=Math.max(0,953-l),ct=Math.max(0,250-t),cr=Math.max(0,l+w-1127),cb=Math.max(0,t+h-682);
+    L.style.clipPath=`inset(${ct}px ${cr}px ${cb}px ${cl}px)`;L.style.filter=`brightness(${(1-.8*d).toFixed(2)})`;L.style.opacity=Math.min(1,1.6-1.6*d).toFixed(2);}
+  else{L.style.clipPath='';L.style.filter='';L.style.opacity='';}}
+function tuerStaub(on){if(!on){clearInterval(tuerStaub.t);return;}
+  const puff=(big)=>{const e=document.createElement('div'),w=big?90+Math.random()*90:4+Math.random()*5,x0=975+Math.random()*115,y0=big?560+Math.random()*110:500+Math.random()*170,
+      dx=(Math.random()-.5)*(big?140:120),dy=big?-30-Math.random()*60:-20-Math.random()*90,a=big?.32+Math.random()*.18:.8;
+    Object.assign(e.style,{position:'absolute',left:(x0-w/2)+'px',top:(y0-w/2)+'px',width:w+'px',height:(big?w*.7:w)+'px',borderRadius:'50%',zIndex:12,pointerEvents:'none',
+      background:big?'radial-gradient(closest-side,rgba(214,200,176,.95),rgba(190,176,152,.55) 45%,rgba(170,158,138,0) 100%)':'rgba(232,222,200,.9)',filter:big?'blur(5px)':'none',mixBlendMode:'screen'});
+    stage.appendChild(e);e.animate([{transform:'translate(0,0) scale(.35)',opacity:0},{opacity:a,offset:.25},{transform:`translate(${dx}px,${dy}px) scale(${big?1.6:1})`,opacity:0}],
+      {duration:big?1500+Math.random()*900:900+Math.random()*700,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'}).finished.then(()=>e.remove());};
+  const burst=()=>{const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)setTimeout(()=>puff(true),i*90);for(let i=0;i<6;i++)setTimeout(()=>puff(false),Math.random()*400);};
+  burst();tuerStaub.t=setInterval(burst,650);}
+/* Sheet-Wechsel ohne Flackern: altes Bild bleibt stehen, bis das neue dekodiert ist */
+async function sprSwap(url,draw){const L=$('lift'),c=L.cloneNode(false);c.removeAttribute('id');L.after(c);
+  const im=new Image();im.src=url;try{await im.decode();}catch(e){}
+  draw();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));c.remove();}
 async function openDoor(){
   cutLaden();
+  await walkTo(1000,705,true);facing=1;place();
+  await Promise.all(['tuer_auf.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp','staub.webp'].map(pre));
+  const x=S.x,y=S.y,F=i=>SPR('tuer_auf.webp',i,x,y,TU,false),L=$('lift');
+  hero.style.visibility='hidden';tuerBlatt();
+  F(0);await wait(450);F(1);await wait(380);F(2);
   await say('me','Klick.');
+  $('tuerkey').style.display='block';$('tuerkey').animate([{transform:'rotate(14deg)'},{transform:'rotate(-9deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}],{duration:900,easing:'ease-out'});
+  F(3);await tuerAuf(1,900);await wait(200);
+  /* rein: 1000/705 -> Schwelle 1017/684, dann ins Dunkle */
+  for(let k=0;k<10;k++){const yy=k<4?705-21*k/3:684-(k-3)*5,xx=k<4?1000+17*k/3:1017,d=k<4?0:(k-3)/6,f=()=>tuerSPR('lauf_rein.webp',k%4,xx,yy,LI,d);
+    if(k===0)await sprSwap('lauf_rein.webp',f);else f();await wait(140);}
+  L.style.display='none';tuerStaub(true);
   await say('me','Fundkiste ... Handtuch, Handtuch, eine einzelne Socke, ein Ehering, kein Kommentar ... DA!');
-  await say('me','Meine Stoppuhr. Krokodil besiegt, Gullydeckel im All, 12.849 Klimmzüge. Jetzt kann das Aufwärmen ja beginnen.');
-  await wait(500);S.f.uhr=true;S.inv=S.inv.filter(i=>i!=='key');S.inv.push('uhr');drawInv();
-  await run([['me','Moment.'],['me','Das Display ist schwarz. Die Batterie hat sich offenbar zwischen den Handtüchern zur Ruhe gesetzt.'],
-   ['me','Eine Knopfzelle. Dienstagabend. In Erkelenz. Da hätte ich genauso gut nach einem freien Parkplatz am Markt fragen können.'],
-   ['me','Ab in die Stadt, bevor die Läden zumachen. Bestzeit wär drin. Nur ohne Beweis.']]);
+  tuerStaub(false);S.f.uhr=true;S.inv=S.inv.filter(i=>i!=='key');S.inv.push('uhr');drawInv();await wait(500);
+  /* raus: aus dem Dunkeln frontal auf die Kamera zu, bis 1017/750 */
+  for(let k=0;k<14;k++){const yy=k<6?654+30*k/5:684+(k-5)*66/8,d=k<6?1-k/5:0;
+    if(k===0){const im=new Image();im.src='lauf_raus.webp';try{await im.decode();}catch(e){}}
+    tuerSPR('lauf_raus.webp',k%4,1017,yy,LO,d);if(k===9)tuerAuf(0,700);await wait(140);}
+  /* Stoppuhr-Posen: Bild 5 liegt deckungsgleich auf der Standfigur (Füße bei x+27.4/484·heroH) */
+  const gy=750,fx=1017,gx=fx-27.4*heroH(gy)/484,G=i=>SPR('stoppuhr6.webp',i,fx,gy,ST6,false);
+  await sprSwap('stoppuhr6.webp',()=>G(0));await wait(450);tuerWeg();S.x=gx;S.y=gy;
+  G(1);await say('me','Meine Stoppuhr. Krokodil besiegt, Gullydeckel im All, 12.849 Klimmzüge. Jetzt kann das Aufwärmen ja beginnen.');
+  G(2);await wait(250);
+  await run([['me','Moment.'],['me','Das Display ist schwarz. Die Batterie hat sich offenbar zwischen den Handtüchern zur Ruhe gesetzt.']]);
+  G(3);await say('me','Eine Knopfzelle. Dienstagabend. In Erkelenz. Da hätte ich genauso gut nach einem freien Parkplatz am Markt fragen können.');
+  G(4);await wait(420);G(5);await wait(260);
+  sprOff();
+  await say('me','Ab in die Stadt, bevor die Läden zumachen. Bestzeit wär drin. Nur ohne Beweis.');
   await wait(300);await cutscene();const ch=chapter(2,'Fiffi, Flávio und die Fleischfachverkäuferin');await wait(120);cutWeg();await ch;return [];
 }
 
@@ -1361,8 +1555,8 @@ const talkPudel=()=>{if(S.f.rezept)return [['pudel','Jetzt fehlt nur noch das Ei
   ['Mach’s gut.',[['x','Wir gehen hier nicht weg. Der Mops würde es auch gar nicht schaffen.']],'end']]);};
 const BIN=[['klappe','klappe','eine Startklappe mit einem schlackernden Brett'],['rosette','rosette','eine Siegerrosette für den ersten Platz'],['glas','gurke','ein leeres Gurkenglas']];
 async function binDive(){
-  await walkRaw(787,760);facing=-1;place();await pre('tonne_wuehlen.webp');
-  const L=$('lift'),F=i=>Object.assign(L.style,{left:'445px',top:'325px',width:'430px',height:'445px',display:'block',backgroundImage:'url(tonne_wuehlen.webp)',backgroundPosition:`${i/7*100}% 0`});
+  await walkRaw(787,760);facing=-1;place();await pre('tonne_wuehlen.webp?v=2');
+  const L=$('lift'),F=i=>Object.assign(L.style,{left:'445px',top:'325px',width:'430px',height:'445px',display:'block',backgroundImage:'url(tonne_wuehlen.webp?v=2)',backgroundPosition:`${i/7*100}% 0`});
   hero.style.visibility='hidden';
   await pre('tonne_offen.webp');const D=$('tdeckel');
   for(const [i,ms] of [[0,450],[1,400],[2,350],[3,300],[4,300],[5,320],[3,280],[4,300],[5,450],[6,650],[7,450]]){F(i);D.style.display=i>=1&&i<=6?'block':'none';await wait(ms);}
@@ -1707,7 +1901,7 @@ function walkRaw(x,y,free){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const IMG={};
 function pre(u){if(!IMG[u]){const i=new Image();i.src=u;IMG[u]=(i.decode?i.decode():Promise.resolve()).catch(()=>{});}return Promise.race([IMG[u],wait(4000)]);}
-['tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','sprechen.webp','kombinieren.webp','battlerope.webp','klappen.webp','pfeifen.webp','bueck.webp','tau_boden.webp','spiess.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail.webp?v=4','deckel-lift.webp','deckel-flug.webp','klimmzug.webp','pfosten.webp','kroko.webp','knien.webp','tonne_wuehlen.webp','tonne_offen.webp','schluessel_gully.webp','wallball.webp','sledpull.webp','schlitten.webp','ball.webp','bande-ov.png','shaker.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','spiess_bank.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp','hund_pudel_sitz.webp','hund_pudel_sitz_l.webp','hund_basset_sitz.webp','hund_basset_sitz_l.webp','hund_bulldogge_sitz.webp','hund_bulldogge_sitz_l.webp','hund_mops_sitz.webp','hund_mops_sitz_l.webp','hund_dackel_sitz.webp','hund_dackel_sitz_l.webp','hund_corgi_sitz.webp','hund_corgi_sitz_l.webp','hund_chihuahua_sitz.webp','hund_chihuahua_sitz_l.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp','gepard_geben_hinten.webp','hund_pudel_rezept.webp'].forEach(pre);
+['tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','fuellen.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','spiess.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail.webp?v=5','deckel-lift.webp','deckel-flug.webp','klimmzug.webp?v=2','pfosten.webp','kroko.webp','knien.webp?v=2','tonne_wuehlen.webp?v=2','tonne_offen.webp','schluessel_gully.webp','wallball.webp','schlitten.webp','ball.webp','bande-ov.png','shaker.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','spiess_bank.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp','hund_pudel_sitz.webp','hund_pudel_sitz_l.webp','hund_basset_sitz.webp','hund_basset_sitz_l.webp','hund_bulldogge_sitz.webp','hund_bulldogge_sitz_l.webp','hund_mops_sitz.webp','hund_mops_sitz_l.webp','hund_dackel_sitz.webp','hund_dackel_sitz_l.webp','hund_corgi_sitz.webp','hund_corgi_sitz_l.webp','hund_chihuahua_sitz.webp','hund_chihuahua_sitz_l.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp','gepard_geben_hinten.webp','hund_pudel_rezept.webp'].forEach(pre);
 let skip=null;/* ---------- Sprachaufnahmen ---------- */
 const VO={"Ab in die Stadt, bevor die Läden zumachen. Bestzeit wär drin. Nur ohne Beweis.": "KP01", "HRNNNGH! HUNGER!!": "MP103", "HRRRAAAAAAH!!": "MP104", "Bis auf die Kleinigkeit, dass meine Stoppuhr weg ist. Ohne Stoppuhr ist Tabata nur Rumliegen mit Ansage.": "MP02", "Ich nehm das Tau mit. Wer so was rumliegen lässt, hat es nicht anders verdient.": "MP40", "Battle Rope. Doppelwelle. Mit Gefühl und sehr viel Wut.": "MP32", "Eine Trillerpfeife. Das Lieblingsinstrument aller Menschen, die man im Sportunterricht gehasst hat.": "SP04", "TRRRRRIIIIIIIIIIIIIIIIIIIIIEEET!": "SP06", "WAS?! Abpfiff?! Wer hat verloren?!": "SP61", "Du, Heinz. Gegen den Schlaf.": "SP07", "Ach, du bist es. Was willst du?": "SP62", "Meine Stoppuhr.": "SP08", "Fundkiste im Vereinsheim. Zwischen vier Handtüchern und einem Ehering, den erstaunlicherweise keiner vermisst.": "SP63", "Und der Schlüssel?": "SP09", "Der ist mir am Wochenende beim Sommerfest auf dem Mühlenplatz in den Gully gefallen. Irgendwo zwischen dem dritten Bier und der Polonaise. Rausholen kann ich ihn nicht. Ich hab Rücken.": "SP64", "Seit wann?": "SP10", "Seit 1991. Und die Pfeife bleibt hier. Vereinseigentum.": "SP65", "Ich fang doch nicht grundlos an, Gullydeckel rauszureißen. Ich hab Prinzipien. Wenige, aber die schon.": "MP03", "Na gut, Deckel. Du und ich.": "MP04", "Der Deckel hat sich nicht bewegt. Dafür hat sich in meinem Rücken was bewegt. Ausgeglichene Bilanz.": "MP05", "Zweiter Versuch. Diesmal mit Überzeugung.": "MP06", "Ergebnis unverändert. Der Deckel führt jetzt zwei zu null.": "MP07", "Etwas Brunnenwasser in den Shaker. Ganz entspannt, ganz ruhig.": "MP08", "Offenbar ist das ihr Brunnen. Das hätte man auch freundlicher sagen können.": "MP09", "Drei Tauben gegen einen Geparden. Laut Naturkunde hätte ich gewinnen müssen.": "MP10", "Klapper.": "MP11", "Das lose Brett schlackert nur rum. Das war kein Startsignal, das war ein Applaus für Mäuse.": "MP12", "Die dicke Taube hat nicht mal den Kopf gedreht.": "MP13", "Ich nehm den Kronkorken mit. Sammeln ist auch eine Sportart. Zumindest bei Heinz.": "MP14", "Auf die Plätze. Fertig.": "MP15", "KLACK!": "MP16", "Bester Start des Abends. Leider nicht von mir.": "MP17", "Die Klappe bring ich später zurück in die Tonne. Ordnung muss sein, sagt Heinz. Heinz sagt viel.": "MP18", "Etwas Brunnenwasser dazu. Ich rühr nicht um, ich bete.": "MP19", "Aufgefrischt. Riecht jetzt nicht mehr nach drei Wochen, sondern nach drei Wochen mit Kohlensäure.": "MP20", "Trinken würde ich das nicht. Nicht mal mein Steuerberater bekäme das.": "MP21", "So, Deckel. 12.849 Klimmzüge gegen dich. Revanche.": "MP22", "Der Deckel befindet sich jetzt in einer niedrigen Erdumlaufbahn. Falls die ISS anruft: Ich war's nicht.": "MP23", "Ich greif da jetzt rein. Was soll in einem dunklen Loch in Erkelenz schon lauern?": "MP24", "WAAAH! Ein Krokodil. Im Gully. Mit Pupillen in zwei verschiedenen Zeitzonen.": "MP25", "Das erklärt, warum Heinz nicht selbst reingegriffen hat. Rücken. Na klar.": "MP26", "Bitte schön. Vanille, Jahrgang vor drei Wochen, mit einem Hauch Brunnen.": "MP27", "Er hisst die weiße Flagge. Bei dem Geruch hätte ich ehrlich gesagt dasselbe getan.": "MP28", "Ich habe ein Krokodil mit einem Proteinshake besiegt. Das kommt auf meinen Grabstein.": "MP29", "Ich nehm den Schlüssel. Langsam. Kein Blickkontakt. Wie beim Jobcenter.": "MP30", "Ein Battle Rope, ordnungsgemäß an der Laterne festgemacht. Endlich mal jemand, der Übungen nach Anleitung aufbaut.": "MP31", "So. Aufgewärmt. Jetzt nehm ich das Ding mit.": "MP33", "Der Knoten sitzt wie festgeschweißt. Den hat jemand gebunden, der beruflich Schiffe vertäut oder Ehen schließt.": "MP34", "Ich zerr nochmal dran. Der Knoten zerrt zurück.": "MP35", "Ich reib den Knoten mit dem Tuch ein. Gründlich. Wie ein Bodybuilder vor dem Wettkampf.": "MP36", "Der Knoten gibt nach. Fett löst Probleme. Das hätte mir mal einer früher sagen sollen.": "MP37", "Der Knoten glänzt jetzt wie Heinz' Stirn im Hochsommer.": "MP38", "Flutsch. Und los ist er.": "MP39", "Der ist geschmiert genug. Noch mehr, und er rutscht mir von selbst davon.": "MP41", "Mit dem sauberen Tuch? Das wäre, als würde man nach dem Duschen in die Matte beißen.": "MP42", "Da ist nichts mehr, was ich einschmieren müsste. Bis auf mich, nach dem Training.": "MP43", "Ich wasch das Tuch im Brunnen aus.": "MP44", "Jetzt ist es sauber. Also relativ. Für ein Tuch aus dem Mülleimer.": "MP45", "Das Tuch waschen? Das Fett ist das einzig Wertvolle an dem Ding.": "MP46", "Noch sauberer wird das nicht. Ich wasche nicht, ich hoffe.": "MP47", "Zwölf Meter Tau in den Brunnen? Dann schwimmen hier nicht nur Tauben, sondern auch Fettaugen.": "MP48", "Ein Gullydeckel. Darunter wohnen vermutlich alle, die sagen: Nächste Woche komm ich wieder zum Training.": "MP49", "Da unten liegt also Heinz' Schlüssel. Sehen kann ich ihn nicht. Der Deckel ist im Weg, wie Deckel das eben so machen.": "MP50", "Ein Loch im Boden, unten glitzert der Schlüssel. Wirkt alles sehr vertrauenswürdig.": "MP51", "Unten glitzert der Schlüssel. Und irgendwo darunter schläft Günther seinen Shake aus.": "MP52", "Ein offener Gully. Irgendwo da unten verdaut Günther. Nicht ganz das Dienstagabendprogramm, das ich geplant hatte.": "MP53", "Nochmal reingreifen? Ich hab die Finger seit 34 Jahren und hänge an jedem einzelnen.": "MP54", "Da unten liegt nur noch ein Krokodil im Energiesparmodus. Hab ich auch mal versucht, hieß Studium.": "MP55", "Ein Krokodil, das im Gully wohnt und aussieht, als hätte es dort eine Ausbildung zum Wahnsinnigen gemacht. Mit Auszeichnung.": "MP56", "Streicheln? Ich bin mutig, nicht lebensmüde. Die Grenze ist dünn, aber ich kenn sie.": "MP57", "Guten Abend. Ich hätte gern meinen Schlüssel.": "MP58", "Schön, dass wir beide Ziele für heute Abend haben.": "MP59", "Ich halt ihm den Shaker hin. Er schnuppert. Er schiebt ihn zurück.": "MP60", "Von einem Krokodil abgelehnt. Ein neuer Tiefpunkt. Und ich war mal auf einer Ü30-Party.": "MP61", "TRRRIIIET!": "MP62", "Es pfeift zurück. Das ist auf so vielen Ebenen beunruhigend.": "MP63", "Ich pfeif in den Gully. Irgendwas pfeift zurück. Ich tu jetzt einfach so, als hätte ich nichts gehört.": "MP64", "Den Shaker in den Gully? Das Ding gehört nicht in die Kanalisation. Es gehört in einen Bunker.": "MP65", "Den Shake in den Gully kippen? Selbst die Kanalisation hat Standards.": "MP66", "Der hatte genug. Für die nächsten drei Jahre.": "MP67", "Den geb ich nicht mehr her. Ich hab dafür mit einem Reptil verhandelt.": "MP68", "Das Krokodil schwenkt die weiße Flagge. Die würdevollste Kapitulation, die Erkelenz je gesehen hat.": "MP69", "Alles in Ordnung da unten?": "MP70", "Ich nehm das als Ja.": "MP71", "Drei Tauben auf dem Mühlstein. Eine dicke, eine zerzauste und eine nervöse. Sie gucken, als gehöre ihnen der Platz.": "MP72", "Vermutlich tut er das auch. Die waren vor dem Brunnen da.": "MP73", "Ich wedel mit den Armen. Die Tauben schauen mich an wie Heinz, wenn jemand nach dem Platzschlüssel fragt.": "MP74", "Guten Abend, die Herrschaften.": "MP75", "Keine Reaktion. Die dicke blinzelt nicht mal. Die hat schon ganz andere Leute kommen und gehen sehen.": "MP76", "Die wollen nichts trinken. Die wollen den Brunnen.": "MP77", "Nochmal? Die dicke Taube hat sich mein Gesicht gemerkt. Ich mir ihres leider auch.": "MP78", "Hier ist niemand mehr zum Erschrecken. Außer mir selbst, beim Blick ins Wasser.": "MP79", "Ein Grillspieß aus Holz, liegengeblieben vom Sommerfest. Die Wurst ist weg. Die Tauben wissen bestimmt, wohin.": "MP80", "Den lass ich liegen. Da klebt noch Senf dran, und das ist der appetitlichste Teil.": "MP81", "Ein Kronkorken zwischen den Pflastersteinen. Überlebender vom Sommerfest. Seine Kollegen liegen vermutlich im Gully.": "MP82", "Den werf ich nicht. Die dicke Taube frisst den, und dann hab ich den Tierschutz am Hals.": "MP83", "Einen Kronkorken in den Brunnen werfen und was wünschen? Ich wünsch mir, dass der Wirt beim nächsten Sommerfest Pfand nimmt.": "MP84", "Ein Mühlstein als Brunnen. Die Stadt hatte Geld übrig und keinen Geschmack, und hat beides restlos ausgegeben.": "MP85", "Das Wasser läuft seit Jahren im Kreis. Wie die Diskussionen auf unserer Jahreshauptversammlung.": "MP86", "Daraus trinken? Hier waschen sich Tauben, Hunde und nach Karneval so mancher Jeck.": "MP87", "Noch mehr Wasser? Den Shake kann man nicht verdünnen. Nur verlängern.": "MP88", "Pfeifen unter Wasser. Klingt wie ein Seehund in der Midlife-Crisis. Lassen wir das.": "MP89", "Schlüssel rein und was wünschen? Ich wünsch mir Leute, die Planks nicht \"aktive Erholung\" nennen. Das schafft kein Brunnen.": "MP90", "Eine Bank am Spielplatz. Hier sitzt man, starrt aufs Handy und tut so, als wär das Regeneration.": "MP91", "Ich setz mich kurz.": "MP92", "Gut, reicht. Wer hier zu lange sitzt, wird irgendwann in den Vorstand gewählt.": "MP93", "Ein leeres Schild. Die ehrlichste Beschilderung der ganzen Stadt.": "MP94", "Ich könnte \"Burpees sind kein Menschenrecht\" draufschreiben. Würde trotzdem keiner lesen.": "MP95", "Ein Klettergerüst. Im Fitnessstudio heißt so was Functional Rig und kostet 49 Euro im Monat.": "MP96", "Ich rutsch einmal. Rein wissenschaftlich.": "MP97", "... Das hat keiner gesehen. Und falls doch: Das war Mobility.": "MP98", "Eine Seilrutsche. Nervenkitzel am Drahtseil, für Leute, deren Knie noch an die Zukunft glauben.": "MP99", "Ich mit Sonnenbrille an einer Seilrutsche, auf Video, in der Vereinsgruppe? Mein Ruf ist klein, aber er hängt an mir.": "MP100", "Eine Laterne. Geht jeden Abend pünktlich an. Damit ist sie zuverlässiger als die halbe Crew und die komplette Bahn.": "MP101", "Ich lehn mich lässig dagegen. Niemand guckt. Natürlich nicht.": "MP102", "Ein Wall Ball. Sechs Kilo. Man wirft ihn an die Wand und er kommt zurück. Wie Probleme.": "SP01", "Ich nehm den Ball mit. Sechs Kilo Handgepäck. Mein Physio wird sich freuen.": "SP02", "Wall Ball. Tief in die Hocke, explodieren, Wurf. Wie im Training, nur mit Ziel.": "SP03", "Den Ball lass ich da liegen. Soll sich der Hammerwerfer drum kümmern. Er wirft ja auch sonst gern Sachen weg.": "SP05", "Ich wühl mal. Ein Kaugummi, ein Mitgliedsantrag von 2014 und eine Startklappe. Ein Brett schlackert.": "SP11", "Die nehm ich mit. Irgendwer hat hier den letzten Startschuss seiner Karriere gegeben.": "SP12", "Ein Hyrox-Schlitten, voll beladen mit Hantelscheiben. Die Schubstangen direkt an der Tür, als hätte ihn jemand dort eingeparkt. Hier hat jemand nach dem Training aufgegeben, und zwar genau hier.": "SP13", "Schieben geht nicht. Die Schubstangen zeigen zur Tür, und ich steh auf der falschen Seite.": "SP14", "Auf meiner Seite gibt's nur eine Öse. Ohne was zum Anfassen bewegen sich 150 Kilo keinen Zentimeter.": "SP15", "Ich komm nicht mal an die Klinke. Davor parkt ein Schlitten mit gefühlt 150 Kilo.": "SP16", "Der Schlüssel passt. Die Tür geht trotzdem nicht auf, weil ein Schlitten davorsteht. Mit gefühlt 150 Kilo.": "SP17", "Ich knote das Tau an den Schlitten und zieh. Es flutscht mir durch die Hände wie ein nasser Aal.": "SP18", "Bei Hyrox gäbe es dafür eine Strafe. Hier gibt es nur Fett an den Fingern.": "SP19", "Tau dran, ab hinter die Linie. Sled Pull, Hand über Hand. Wie bei Hyrox, nur ohne Kampfrichter.": "SP20", "Weg ist frei. Meine Unterarme gehören jetzt offiziell dem Schlitten.": "SP21", "Das Tau lass ich dran. Ein Schlitten ohne Tau ist wie Heinz ohne Rücken.": "SP22", "Der Schlitten steht jetzt da, wo er niemandem im Weg ist. Bis der Nächste nach dem Training aufgibt.": "SP23", "Noch eine Runde? Meine Unterarme haben gerade gekündigt.": "SP24", "Der Schlitten ist weg von der Tür. Mehr will ich von ihm nicht.": "SP25", "Den Schlitten putzen? Der ist sauberer als die halbe Umkleide.": "SP26", "Sechs Kilo mehr auf den Schlitten? Ich bin ehrgeizig, nicht bescheuert.": "SP27", "Klick.": "SP28", "Fundkiste ... Handtuch, Handtuch, eine einzelne Socke, ein Ehering, kein Kommentar ... DA!": "SP29", "Meine Stoppuhr. Krokodil besiegt, Gullydeckel im All, 12.849 Klimmzüge. Jetzt kann das Aufwärmen ja beginnen.": "SP30", "Ich klopfe.": "SP32", "Er schläft. Aber mit Meinung.": "SP33", "Heinz? HEINZ!": "SP34", "Keine Reaktion. Mit meinem Toaster hatte ich schon lebhaftere Gespräche.": "SP35", "Ich halt ihm das nicht unter die Nase. Ich will ihn wecken, nicht obduzieren lassen.": "SP36", "Heinz ist wach. Er sieht aus wie ein Mann, der das zutiefst bereut.": "SP37", "Ein Krokodil, Heinz.": "SP38", "Gerade so.": "SP39", "Oben im Netz hängt eine Trillerpfeife. Drei Meter hoch. Ich bin schnell, aber nicht hoch. Ein bekanntes Problem.": "SP40", "Ich springe. Ich verfehle. Ich tu so, als hätte ich mich nur gedehnt.": "SP41", "Der Hammerwurfkäfig. Netz kaputt, Würde intakt. Bei mir ist es genau andersrum.": "SP42", "Ich lehn mich an. Das zählt als Cool-down.": "SP43", "Der Käfig hat genug durchgemacht.": "SP44", "Zwölf Meter Tau, so schwer wie ein Kleinwagen. Das kommt da oben nie an. Ich übrigens auch nicht.": "SP45", "Das Vereinsheim. Dahinter: Duschen, die Fundkiste und vierzig Jahre konzentrierter Umkleidegeruch.": "SP46", "Abgeschlossen. Natürlich. Das Universum hat heute seinen lustigen Tag.": "SP47", "Acht vor acht. Die Vereinsuhr geht seit 2009 nach. Keiner stellt sie, weil keiner für irgendwas zuständig sein will.": "SP48", "Ich könnte sie vorstellen. Dann kämen trotzdem alle zu spät, nur mit besserem Gewissen.": "SP49", "Der Kirchturm. Da oben betet jemand für alle, die heute Burpees machen. Bislang ohne messbaren Erfolg.": "SP50", "Ich kletter nicht auf Kirchtürme. Das hat letztes Mal zu einem Gespräch mit Pfarrer und Polizei geführt. Gleichzeitig.": "SP51", "Die Vereinsmülltonne. Letzte Ruhestätte aller Neujahrsvorsätze.": "SP52", "Ein Kaugummi und ein Mitgliedsantrag von 2014. Nur einer von beiden wurde je benutzt.": "SP53", "Wegwerfen? Das wäre Umweltverschmutzung. Also noch mehr als jetzt schon.": "SP54", "Flutlicht. Damit man im Winter in aller Deutlichkeit sieht, was Weihnachten angerichtet hat.": "SP55", "Da oben gibt es nur Starkstrom und Reue.": "SP56", "Bande in Vereinsfarben. Sieht schneller aus als die meisten, die dahinter laufen.": "SP57", "Drei Step-ups auf die Bande. Fürs Protokoll: Das war mein Aufwärmen.": "SP58", "Da liegt der Wall Ball. Er hat seinen Job gemacht.": "SP59", "Den lass ich liegen. Sechs Kilo schlepp ich heute nicht zweimal durch die Gegend.": "SP60", "Chrrrr ... Abseits ... chrrrr ...": "SP66", "Chrrr ... mmh ... noch eins ...": "SP67", "Stoppuhr ist in der Fundkiste. Schlüssel liegt im Gully am Mühlenplatz. Mehr weiß ich nicht, und mehr will ich auch nicht wissen.": "SP68", "Noch einmal, und die Pfeife verschwindet an einem Ort, an dem du sie nicht suchen willst.": "SP69", "Und? Was war da unten?": "SP70", "Ach, der Günther. Lebt der noch?": "SP71", "Klimmzüge? Jetzt? Ich bin auf dem Weg zum Training, nicht auf der Flucht davor.": "CP01", "Na gut. Ein paar Klimmzüge. Wie schwer kann das sein. Rhetorische Frage.": "CP02", "12.849 Klimmzüge. Ich spüre Muskeln, die ich bisher nur aus Prospekten kannte.": "CP03", "Und ein paar, die es medizinisch gar nicht geben dürfte.": "CP04", "Das alles in wenigen Minuten? Würde ich gern nachmessen. Aber meine Stoppuhr ist ja weg.": "CP05", "Nochmal? Meine Arme bestehen gerade zu achtzig Prozent aus Wackelpudding.": "CP06", "Auf der Bank steht ein Proteinshaker. Der Inhalt ist eingetrocknet und hat vermutlich inzwischen ein eigenes Ökosystem.": "CP07", "Ich nehm ihn mit. Nicht weil ich ihn brauche. Sondern damit ihn kein Hund findet.": "CP08", "Er hat sich gerade bewegt. Bild ich mir ein. Ganz bestimmt.": "CP09", "Die Bank, jetzt ohne Shaker. Sie wirkt erleichtert.": "CP10", "Ich setz mich kurz. Ruhepuls 180. Läuft.": "CP11", "Ein Mülleimer. Inhalt: zwölf Eiweißriegelpapiere und die Überreste eines Sixpack-Traums.": "CP12", "Ich wühl nicht im Müll. Das hab ich mir nach der Abschlussfahrt geschworen.": "CP13", "Ein Mülleimer. Ganz oben liegt ein Tuch, das schon bessere Tage und mehrere Fritteusen gesehen hat.": "CP14", "Ein Tuch. Fettig, schmierig, riecht nach Pommesbude und Kettenöl. Wunderschön.": "CP16", "Da ist nichts mehr drin, was ich anfassen möchte. Also gar nichts.": "CP17", "Eine Klimmzugstange. Hier hängen normalerweise Männer, die vorher ihr Handy auf Selbstauslöser stellen.": "CP18", "Die Klimmzugstange und ich haben jetzt eine Beziehung. Kompliziert, aber körperlich.": "CP19", "Ein Barren für Dips. Mein Trizeps hat sich soeben krankgemeldet.": "CP20", "Eine Hangelleiter. Als Kind bin ich da rübergeflogen. Heute würd ich drunter durchgehen und so tun, als wär das der Plan.": "CP23", "Übung 1: Klimmzüge. Übung 2: Dips. Übung 3: allen erzählen, dass man ab nächster Woche wirklich regelmäßig kommt.": "CP25", "Ich klopf auf die Tafel. Sie bleibt unbeeindruckt. Wie mein Hausarzt.": "CP26", "Ein Teich. Die Enten mustern mich wie Türsteher in Köln.": "CP27", "Schwimmen? Ich bin ein Gepard. Wir laufen vor Problemen weg, nicht in sie hinein.": "CP28", "Ein Wall Ball, sechs Kilo. Liegt in der Hand wie ein schlechtes Gewissen.": "IN01", "Eine Trillerpfeife. Hat bei meinem Sportlehrer jahrelang für Angst und Schrecken gesorgt.": "IN02", "Ein eingetrockneter Shaker. Eher Fossil als Getränk.": "IN03", "Aufgefrischt. Er stinkt weiterhin, nur jetzt flüssiger.": "IN04", "Eine Startklappe. Ein Brett schlackert, die Schrauben sind locker. Zwei Bretter, ein Knall, und alle rennen los. Theoretisch.": "IN05", "Ein Kronkorken, leicht verbogen. Pils. Natürlich Pils.": "IN06", "Die Startklappe, mit einem Kronkorken nachgezogen. Sitzt wieder bombenfest. Der Deutsche Leichtathletik-Verband muss davon nichts wissen.": "IN07", "Ein Schlüssel. Anhänger: \"VH. NICHT VERLIEREN!\" Lief ja super.": "IN08", "Battle Rope. Schwer, rau und mit einem vorwurfsvollen Blick, den ein Seil eigentlich nicht haben dürfte.": "IN09", "Das Battle Rope. Glänzt vor Fett und flutscht durch die Finger wie ein nasser Aal.": "IN10", "Ein Tuch mit mehr Fett als ein Döner um drei Uhr nachts.": "IN11", "Frisch gewaschen. Riecht jetzt nur noch leicht nach Pommes.": "IN12", "Ich reib das Tau mit dem sauberen Tuch ab. Meter für Meter. Zwölf Stück.": "IN13", "Jetzt hat es wieder Grip. Und das Tuch hat wieder Fett. Der Kreislauf des Lebens.": "IN14", "Noch mehr Fett ans Tau? Dann kann ich es gleich als Rutsche benutzen.": "IN15", "Das Tau ist sauber. Sauberer wird es nur, wenn ich es nie wieder benutze.": "IN16", "Der Rand vom Kronkorken passt genau in die Schraubenschlitze. Rechtsrum fest, linksrum locker.": "IN17", "Sitzt. Mein Vater hätte trotzdem nochmal nachgezogen.": "IN18", "Nein.": "IN19", "Interessanter Ansatz. Falsch, aber interessant.": "IN20", "Hab ich mir kurz vorgestellt. Endet in der Notaufnahme.": "IN21", "Ich hatte schon dümmere Ideen. Nicht viele, aber ein paar.": "IN22", "Selbst für meine Verhältnisse ist das bemerkenswert sinnlos.": "IN23", "Ja, nein. Eher nein.": "IN24", "Hm.": "IN25", "Der redet nicht mit mir. Ist ja auch aus Beton.": "IN26", "Solange die Tauben da oben sitzen, halte ich hier gar nichts ins Wasser.": "NT01", "Ich spül das Gurkenglas im Brunnen aus. Die Tauben gucken interessiert. Dill kennen sie noch nicht.": "NT02", "Sauber. Der Mühlenplatz riecht jetzt leicht nach Spreewald.": "NT03", "Noch sauberer wird es nicht. Sonst ist es irgendwann nur noch Luft mit Etikett.": "NT04", "Leberwurst im Brunnen. Dann hätten die Tauben endlich einen Grund, hier zu sein.": "NT05", "Kaugummi geht mit Wasser nicht ab. Das weiß jeder, der mal unter einer Schulbank saß. Also ich.": "NT06", "Dann eben klatschen.": "NT07", "Nichts. Das Klatschen meiner samtigen Gepardenpfötchen ist leider zu leise.": "NT08", "Ich guck nur rein. Eiweißriegelpapiere, eine leere Dose Pre-Workout und ein Tuch, das schon mehrere Fritteusen gesehen hat.": "NT09", "Brauch ich alles nicht. Und anfassen will ich davon auch nichts.": "NT10", "Die Vereinsmülltonne. Ganz unten blitzt was Blaues.": "NT11", "Nur noch ein Mitgliedsantrag von 2014. Der bleibt, wo er ist. Er hat es sich verdient.": "NT12", "Gurkenwasser gegen Krämpfe. Das Glas ist leer, der Krampf vermutlich auch längst vorbei.": "NT13", "Brauch ich gerade alles nicht. Ich bin Maskottchen, kein Messie.": "NT14", "Ich wühl noch mal. Diesmal mit Ziel.": "NT15", "Die Startklappe nehm ich mit. Irgendwer hat hier den letzten Startschuss seiner Karriere gegeben.": "NT16", "Die Rosette nehm ich mit. Erster Platz, Kreismeisterschaften.": "NT17", "Wer wirft so was weg? Jemand, der zu viele davon hat. Oder jemand, der den Zweiten kannte.": "NT18", "Und das Gurkenglas. Riecht nach Dill und Muskelkater.": "NT19", "Ein Königspudel. Auf dem Schild: „FIFFI ZURÜCK!“ Er guckt mich an, als hätte ich ihm persönlich das Eiscafé weggenommen.": "LA01", "Ich sag Hallo. Der Pudel dreht den Kopf weg. Ich bin offenbar unter seiner Würde. Und unter seiner Nase.": "LA02", "„FRÜHER WAR MEHR EIS“. Der Basset sagt das so, wie andere „Früher war mehr Lametta“ sagen.": "LA03", "Der Basset seufzt so tief, dass im Rathaus die Akten wackeln.": "LA04", "„BESETZT“. Die Bulldogge steht da wie ein Türsteher. Mit mehr Kinn.": "LA05", "Die Bulldogge knurrt. Ich übersetze das mal mit „Termine nur über das Sekretariat“.": "LA06", "„WIR BLEIBEN. ICH SITZ EH.“ Der Mops nimmt das Konzept Sitzstreik sehr wörtlich.": "LA07", "Der Mops schnauft. Für ihn war das ein abendfüllendes Gespräch.": "LA08", "„SCHNAUZE VOLL“. Ein Rauhaardackel. Der hat schon gegen Sachen protestiert, die es noch gar nicht gab.": "LA09", "Der Dackel guckt mich an wie ein Schiedsrichter, der die Rote Karte schon in der Hand hat.": "LA10", "„LEBERWURST STATT LAUFSCHUH“. Der Corgi ist der Einzige hier, der beim Protestieren gute Laune hat.": "LA11", "Der Corgi wedelt. Mit dem ganzen Hintern. Er mag mich. Den Laden mag er trotzdem nicht.": "LA12", "„KLEIN ABER SAUER“. Das Schild ist fast größer als der Hund. Die Wut auch.": "LA13", "Er kläfft mich an. Ich verstehe kein Wort, aber ich glaube, meine Mutter kam darin vor.": "LA14", "Der Basset schnuppert an der Rosette. Der Pudel guckt eifersüchtig herüber.": "LA15", "Die Bulldogge schnuppert an der Rosette. Der Pudel guckt eifersüchtig herüber.": "LA16", "Der Mops schnuppert an der Rosette. Der Pudel guckt eifersüchtig herüber.": "LA17", "Der Dackel schnuppert an der Rosette. Der Pudel guckt eifersüchtig herüber.": "LA18", "Der Corgi schnuppert an der Rosette. Der Pudel guckt eifersüchtig herüber.": "LA19", "Der Chihuahua schnuppert an der Rosette. Der Pudel guckt eifersüchtig herüber.": "LA20", "Ich will gerade rein, da knurrt die Bulldogge. Streikbrecher sind hier nicht gern gesehen.": "LA21", "Sieben Hunde gegen einen Geparden. Rein rechnerisch gewinne ich. Rein praktisch bleib ich draußen.": "LA22", "Ich halt das Glas hoch. Sieben Nasen gehen in die Luft.": "LA23", "Ein Hund, der redet.": "LA24", "Wogegen protestiert ihr?": "LA25", "Die sind aber atmungsaktiv.": "LA26", "Was muss passieren, damit ihr geht?": "LA27", "Dann gib es doch jemandem, der Eis macht.": "LA28", "Was willst du für das Rezept?": "LA29", "Erster in was genau?": "LA30", "Mach’s gut.": "LA31", "Erster Platz, Kreismeisterschaften. Für dich.": "LA32", "Steht nicht drauf.": "LA33", "Leberwurst-Eis. Nach Fiffis Originalrezept.": "LA34", "Nachschub gibt es im Dolomiti. Die Aachener Straße runter.": "LA35", "Sieben Hunde, ein Gurkenglas, null Diskussion.": "LA36", "Der Mops war als Letzter weg. Für ihn war das ein Halbmarathon.": "LA37", "Salva hat jetzt sieben neue Stammkunden. Ob er will oder nicht.": "LA38", "Leberwurst haben wir zu Hause. Wir wollen Eis.": "PU01", "Das kenne ich. Lesen nützt nichts. Irgendwer muss es auch machen.": "PU02", "Jetzt fehlt nur noch das Eis. Wir warten. Im Warten sind wir gut. Frag den Basset.": "PU03", "Wenn du wegen Laufschuhen hier bist: Wir streiken.": "PU04", "Ein Gepard mit Stirnband. Wir haben alle unsere Päckchen zu tragen.": "PU05", "Hier war früher Fiffi’s kalte Schnauze. Eis für Hunde. Leberwursteis, Pansen, Hühnchen-Joghurt.": "PU06", "Jetzt verkaufen sie hier Socken für 25 Euro.": "PU07", "Leberwurst auch.": "PU08", "Wir wollen unser Eis zurück. Fiffis Leberwurst-Eis. Das Originalrezept habe ich.": "PU09", "Einfach so? Ich bin ein Königspudel. Ich gebe nichts einfach so. Nicht mal Pfötchen.": "PU10", "Ich war elfmal auf der Rassehundeausstellung in Mönchengladbach. Elfmal Zweiter. Immer hinter demselben Dobermann aus Hückelhoven.": "PU11", "Einmal will ich Erster sein. Eine Rosette für den ersten Platz. Dann gehört das Rezept dir.": "PU12", "Das ist zweitrangig. Ich kenne mich mit zweitrangig aus.": "PU13", "Wir gehen hier nicht weg. Der Mops würde es auch gar nicht schaffen.": "PU14", "Eine Rosette? Wofür? Ich habe nichts gewonnen. Noch nicht.": "PU15", "Kreismeisterschaften in was?": "PU16", "Dann war es Schönheit. Ganz sicher.": "PU17", "Elf Jahre. Und dann kommt ein Gepard aus dem Nichts.": "PU18", "Hier. Fiffis Rezept. Behandle es mit Respekt, es ist älter als der Kreisverkehr am Bahnhof.": "PU19", "Das ...": "PU20", "Das ist es.": "PU21", "Abmarsch!": "PU22", "Eiscafé Dolomiti. Benannt nach einem Gebirge. Die höchste Erhebung hier draußen ist der Bordstein.": "DA01", "Ein Sonnenschirm. In Erkelenz ein Akt des Optimismus.": "DA02", "Draußen sitzen. Machen Rheinländer ab acht Grad, sobald die Sonne auch nur darüber nachdenkt.": "DA03", "Hinsetzen? Dann steh ich nie wieder auf. Ich kenne mich.": "DA04", "Kreide auf Tafel. Die Schrift ist so schön, dass ich mich für jede Startnummer schäme, die ich je ausgefüllt habe.": "DA05", "Ein Getränkeautomat. Er summt vor sich hin. Der Einzige hier, der heute schon gearbeitet hat.": "DA06", "Hinter der Eistheke steht Salva und wartet auf Kundschaft. Von hier draußen sieht das sehr entspannt aus.": "DA07", "Durchs Schaufenster winken? Er winkt zurück. Damit wäre das Gespräch auch schon erschöpft. Wenn ich was will, geh ich rein.": "DA08", "P. Der meistgelesene Buchstabe im Kreis Heinsberg.": "DA09", "Der Pudel sitzt auf der Bank, als hätte man sie extra für ihn aufgestellt. Er isst Leberwurst-Eis mit der Würde eines Ersten.": "DA10", "Erster Platz und Leberwurst-Eis an einem Tag. Ich muss mich setzen. Ich sitze bereits.": "DA11", "Der Corgi hat Eis an der Nase und keinerlei Absicht, das zu ändern.": "DA12", "Er wedelt. Mit dem ganzen Stuhl.": "DA13", "Die Bulldogge bewacht ihren Becher wie vorhin den Laden. Mit mehr Kinn.": "DA14", "Ein Knurren mit vollem Mund. Ich nehme das als Danke.": "DA15", "Der Basset guckt in seinen Becher, als wäre früher auch hier mehr drin gewesen.": "DA16", "Er seufzt. Diesmal klingt es zufrieden.": "DA17", "Der Dackel isst langsam und behält die anderen im Auge. Er traut dem Frieden nicht.": "DA18", "Er guckt mich an wie ein Schiedsrichter nach dem Abpfiff. Immer noch skeptisch.": "DA19", "Achtzehn Sorten. Ich bin ein Gepard. Für so was hab ich keine Willenskraft, nur Krallen.": "DI01", "Salva guckt mich an wie jemand, der Pfotenabdrücke auf seiner Scheibe persönlich nimmt.": "DI02", "Becher, bis fast unter die Decke gestapelt. Wie der Turm von St. Lambertus, nur mit Pistazie.": "DI03", "Die Karte. Lauter Sorten und Preise. Kein einziges Wort über Kalorien. Ich mag den Laden.": "DI04", "Eine Espressomaschine, so groß wie ein Kleinwagen. Und sie wird garantiert besser gepflegt.": "DI05", "Hinten geht es ins Lager. Da wohnt bestimmt das Eis, das noch keinen Namen hat.": "DI06", "Personal. Ich bin Maskottchen. Das ist so ähnlich, aber eben nicht ganz.": "DI07", "Holzbänke. Hier hat halb Erkelenz schon Spaghetti-Eis gegessen und es danach abgestritten.": "DI08", "Eine Kiste Minze. Entweder für die Getränke, oder Salva hat sehr frischen Atem.": "DI09", "Salva. Er hat jetzt sieben neue Stammkunden und tut so, als würde ihn das stören. Er summt dabei.": "DI10", "Salva. Er steht hinter seiner Theke wie ein Kapitän auf der Brücke. Nur mit Waffeln.": "DI11", "Den Kaugummi lass ich noch dran. Der hat noch was vor.": "DI12", "Gefrorener Kaugummi wird hart und bricht ab. Hat meine Oma bei jeder Hose gemacht. Ich brauch nur kurz die Eistheke.": "DI13", "Knack.": "DI14", "Der Spieß ist sauber. Hinten ist ein R ins Holz gebrannt.": "DI15", "Fiffis Rezept. Und die Leberwurst.": "DI16", "Für Hunde.": "DI17", "Der Mops sitzt drinnen. Draußen hätte er drei Meter weiter laufen müssen.": "DI18", "Er schnauft. Mit Eis klingt das fast wie Schnurren.": "DI19", "Der Chihuahua sitzt vor einem Becher, der größer ist als er selbst. Er gewinnt trotzdem.": "DI20", "Er kläfft mit vollem Mund. Ich verstehe wieder kein Wort, aber diesmal klingt es freundlich.": "DI21", "Du bist Salva?": "DI22", "Was ist deine beste Sorte?": "DI23", "Warum heißt der Laden Dolomiti?": "DI24", "Wie läuft das Geschäft?": "DI25", "Bis später.": "DI26", "Das nimmst du schön wieder mit. Hier riecht es nach Vanille, und so bleibt das.": "SA01", "Nein danke. Ich hab schon probiert. Ich habe es nicht gemocht. Das ist das Problem: ein bisschen schon.": "SA02", "Was machst du hinter meiner Theke?!": "SA03", "Hier dürfen nur ich und meine Mutter hin. Und meine Mutter auch nur sonntags.": "SA04", "Nicht in mein Stracciatella!": "SA05", "Das Stracciatella ist jetzt Stracciatella mit Pfefferminz. Das schreib ich dir an.": "SA06", "Leberwurst-Eis.": "SA07", "Das ist kein Eis. Das ist eine Beleidigung.": "SA08", "Für Hunde? ...": "SA09", "Gib her.": "SA10", "Eine Probe. Im Gurkenglas, ich will meine Becher nicht anstecken.": "SA11", "Und wenn du irgendwem erzählst, dass das aus meiner Maschine kommt, dann war ich das nicht.": "SA12", "Leberwurst-Eis. Von Fiffi.": "SA13", "Ich kannte Fiffi. Ein Genie. Ein krankes Genie.": "SA14", "Ich mach dir das. Aber Leberwurst hab ich keine. Ich bin Eiscafé, keine Fleischerei.": "SA15", "Leberwurst? Ich verkaufe Eis. Wenn du ein Brot schmieren willst, bist du hier falsch.": "SA16", "Ciao! Willkommen im Dolomiti. Was darf’s sein?": "SA17", "Seit meiner Geburt. Der Laden ist älter. Den gibt’s seit 1955, ich bin die dritte Generation. Von meinem Vater übernommen, samt Eismaschine und seinen Meinungen über Waffeln.": "SA18", "Die, die noch da ist, wenn du dich endlich entschieden hast.": "SA19", "Weil „Eiscafé Erkelenzer Tiefebene“ nicht aufs Schild gepasst hat.": "SA20", "Im Sommer gut. Im Winter verkaufe ich Espresso und Hoffnung.": "SA21", "Ciao, Gepard. Lauf nicht zu schnell, sonst schmilzt nichts.": "SA22", "Der Reifeschrank. Hinten leuchtet eine Wand aus Salzsteinen. Das Fleisch da drin hat mehr Wellness als ich.": "RG01", "Dry Aged Beef. Manufaktur. Auf Englisch klingt „abgehangen“ gleich doppelt so teuer.": "RG02", "Salami, Ringe, Kränze. Ein Mobile für Erwachsene.": "RG03", "Die Gläser im Regal sind Deko. Leer. Wie das Versprechen mit der Lieferung am Donnerstag.": "RG04", "Wurst im Glas. Hält länger als jeder Neujahrsvorsatz.": "RG05", "Steaks, Braten, Würstchen. Für einen Geparden ist das hier kein Laden. Das ist ein Wallfahrtsort.": "RG06", "Die Scheibe ist sauberer als mein Gewissen. Ich lass die Pfoten weg.": "RG07", "Angebote der Woche. Die Handschrift ist so unleserlich, dass es schon wieder Absicht sein muss.": "RG08", "Eine Waage. Ich halte Abstand zu Waagen. Grundsätzlich.": "RG09", "Die Metzgerin. Sie lächelt, als hätte sie gerade jemandem das perfekte Stück Fleisch verkauft. Wahrscheinlich hat sie das auch.": "RG10", "Kaugummi. Pfefferminz, vermutlich.": "RG11", "Bei den Tauben auf dem Mühlenplatz.": "RG12", "Danke.": "RG13", "Es ist Nachmittag.": "RG14", "Hast du Leberwurst?": "RG15", "Für Eis.": "RG16", "Und wenn ich ein Glas mitbringe?": "RG17", "Ich hab gerade kein Geld.": "RG18", "Wie sieht dein Spieß aus?": "RG19", "Was ist Dry Aged Beef?": "RG20", "Gibt’s hier auch was Vegetarisches?": "RG21", "Da ist Wurst drin.": "RG22", "Wie lange stehst du schon hier?": "RG23", "Was geht am besten?": "RG24", "Tschüss.": "RG25", "Das ist ja mein Spieß! Mit ... was ist das?": "RM01", "So kommt der mir nicht über die Theke. Ich will nicht wissen, in wessen Mund das vorher war.": "RM02", "Das riecht ja noch nach Gurke. Meine Leberwurst ist keine Essiggurke. Sauber, hab ich gesagt.": "RM03", "Zwei Euro? Dafür kriegst du bei mir eine Scheibe Fleischwurst und einen mitleidigen Blick.": "RM04", "Die ist gut so. Nicht wieder zurückbringen, die ist ab jetzt dein Problem.": "RM05", "Mein Spieß! Mit Brandzeichen. Wo war der?": "RM06", "Das erklärt das letzte Stadtfest.": "RM07", "Abgemacht ist abgemacht. Bring ein sauberes Glas, dann gibt es Leberwurst.": "RM08", "Schönes Glas. Abfüllen kostet vier fuffzig.": "RM09", "Ein Gurkenglas. Na ja. Glas ist Glas.": "RM10", "Einmal fein.": "RM11", "Leberwurst, frisch, und vom Glas her vegan.": "RM12", "Tschö! Und grüß den Lauftreff.": "RM13", "Morgen! Was darf’s sein?": "RM14", "Bei uns ist immer Morgen. Um fünf geht hier das Licht an.": "RM15", "Fein oder grob?": "RM16", "Fein. Aber nur im Glas, und die Gläser sind aus. Die Lieferung kommt Donnerstag.": "RM17", "Ein sauberes? Dann füll ich es dir ab. Vier fuffzig.": "RM18", "Dann haben wir beide ein Problem. Meins ist mein Grillspieß.": "RM19", "Mein Vater hat ihn geschnitzt. Damit wenden wir seit vierzig Jahren beim Stadtfest die Würstchen. Seit dem letzten Stadtfest ist er weg.": "RM20", "Bring mir den Spieß, dann geht die Wurst aufs Haus.": "RM21", "Holz. Lang. Hinten ein R eingebrannt. Wie Rösken. Mein Vater war kein Mann großer Fantasie, aber guter Würstchen.": "RM22", "Rind, das wochenlang im Schrank reift. Wie ein guter Rotwein. Nur dass keiner daran riecht und „schöner Abgang“ sagt.": "RM23", "Klar. Die Gläser.": "RM24", "Aber das Glas ist vegan.": "RM25", "Lange genug, um am Gang zu erkennen, wer Mett will.": "RM26", "Grillwürstchen. Sobald irgendwo im Kreis Heinsberg die Sonne rauskommt, sind die weg.": "RM27", "Die Kaugummi-Angel. Der Kaugummi ist inzwischen hart wie ein Ratsbeschluss. Hinten am Griff ist ein R ins Holz gebrannt.": "IV01", "Erster Platz, Kreismeisterschaften. In welcher Disziplin, steht nicht drauf. Das macht sie universell einsetzbar.": "IV02", "Ein leeres Gurkenglas. Gurkenwasser gegen Krämpfe, schwören die Hyrox-Leute. Innen riecht es noch nach Dill und Verzweiflung.": "IV03", "Das Gurkenglas, frisch ausgespült. Riecht nur noch ganz leicht nach Dill. Wie ein Spreewald-Urlaub, an den man sich kaum erinnert.": "IV04", "Feine Leberwurst im Gurkenglas. Ich rieche sie durch den Deckel. Mein Magen auch. Der Dill hält sich vornehm zurück.": "IV05", "Leberwurst-Eis nach Fiffi. Handschriftlich, mit Pfotenabdruck als Unterschrift. Der Pudel hat es mir überreicht wie das Grundbuch von Erkelenz.": "IV06", "Eine Probe Leberwurst-Eis im Gurkenglas. Salva hat beim Abfüllen weggeguckt.": "IV07", "Der Grillspieß, frei von Kaugummi. Hinten ist ein R ins Holz gebrannt. Handarbeit.": "IV08", "Willkommen bei Laufen ist fein. Ich bin Flávio. Der Chef ist beim Lauftreff. Ich mache Kasse, Beratung und Haltung.": "FL01", "Das Maskottchen. Du bist ein Gepard mit Stirnband. Ich bin ein Lebensgefühl.": "FL02", "CR2032. Zwei Euro. Bar. Wir sind hier in Erkelenz, nicht in Düsseldorf.": "FL03", "Dann haben wir ein Problem. Also du.": "FL04", "Seit der Eröffnung. Das andere Bein spare ich mir für einen besonderen Anlass.": "FL05", "Früher. Kreismeister im Stelzenlauf. Heute berate ich. Berater laufen nicht, Berater wissen, wie es geht.": "FL06", "Zwei Euro. Klebt die?": "FL07", "Die Batterie liegt im Regal da drüben.": "FL08", "Ich bewege mich nicht. Ein Flamingo auf zwei Beinen ist nur eine sehr lange Ente.": "FL09", "Nein. Aber schön, dass du gefragt hast.": "FL10", "Hinter die Theke dürfen nur Mitarbeiter und Flamingos. Du bist keins von beidem.": "FL11", "Ich? Ich bin auf einem Bein schneller als du auf vier.": "FL12", "Gut. Aber nur mit ordentlichem Start. Ich bin doch kein Freizeitläufer.": "FL13", "Ich bin hier das Maskottchen. Maskottchen erschrecken nicht. Wir werden erschreckt, aber nur gegen Bezahlung und auf Firmenfeiern.": "FL14", "Zwei Komma eins Sekunden. Gemessen hat's natürlich wieder keiner.": "FL15", "Mein ganzes Leben ist eine Aneinanderreihung von Bestzeiten, die keiner gesehen hat.": "FL16", "Einmal fall ich drauf rein. Zweimal nicht.": "FL17", "Dienstagabend. Alles im Plan.": "GP01", "Solange die Tauben da oben sitzen, halte ich hier gar nichts ins Wasser. Die haben ihre Meinung zu Besuchern schon sehr deutlich gemacht.": "GP02", "Runter komm ich. Hoch eher nicht. Das spar ich mir.": "GP03", "Drei Stangen würd ich schaffen. Danach übernimmt die Schwerkraft.": "GP04", "Klick. Aufgeschlossen.": "GP05", "Die Tür geht nach außen auf. Ungefähr zwei Zentimeter, dann hängt sie am Schlitten fest.": "GP06", "Ich schließ lieber wieder ab, bevor das jemand sieht.": "GP07", "Abgeschlossen.": "GP08", "Und selbst wenn nicht: Die Tür geht nach außen auf. Direkt in einen Schlitten mit gefühlt 150 Kilo.": "GP09", "Ein Hyrox-Schlitten, voll beladen mit Hantelscheiben. Quer vor der Tür geparkt. Wo die Schubstangen sein sollten, sind nur noch zwei leere Löcher. Hier hat jemand nach dem Training aufgegeben und die Stangen als Andenken mitgenommen.": "GP10", "Schieben ohne Schubstangen? Dann schieb ich mit dem Schienbein. Hab ich einmal gemacht. Einmal.": "GP11", "Vorne eine Öse, sonst nur glattes Metall. Ohne was zum Anfassen bewegen sich 150 Kilo keinen Zentimeter.": "GP12", "Moment.": "GP13", "Das Display ist schwarz. Die Batterie hat sich offenbar zwischen den Handtüchern zur Ruhe gesetzt.": "GP14", "Eine Knopfzelle. Dienstagabend. In Erkelenz. Da hätte ich genauso gut nach einem freien Parkplatz am Markt fragen können.": "GP15", "Die Fundkiste hat mir gegeben, was sie hatte. Den Ehering lass ich liegen.": "GP16", "Die Tür ist offen. Ich hab drinnen alles erledigt.": "GP17", "Ich nehm den Spieß doch mit. Der Senf ist inzwischen so trocken, der zählt als Verputz.": "GP18", "Der Markt. Kirche, Rathaus und eine Bank, die länger ist als die Warteschlange im Bürgerbüro.": "GP19", "St. Lambertus. Von da oben sieht man angeblich bis zum Tagebau. Der kommt einem ja auch jedes Jahr ein Stück entgegen.": "GP20", "Ich hab heute schon einen Kirchturm nicht erklettert. Das reicht für die Woche.": "GP21", "Die Kirchturmuhr sagt fünf vor acht. Die Vereinsuhr sagt immer noch acht vor acht. Eine von beiden lügt, und ich tippe auf den Verein.": "GP22", "Eine Bank, so lang wie eine Stadtratssitzung. Und ungefähr genauso bequem.": "GP23", "Warm. Die Sonne hat sie den ganzen Tag vorgeheizt. Wie eine Sauna, nur mit Tauben.": "GP24", "Unter der Bank klebt ein Kaugummi. Genau darüber sitzt die Dicke vom Mühlenplatz. Wie ein Erkelenzer Stadtrat auf einem Haushaltsposten.": "GP25", "Ich bück mich, sie hackt nach meiner Hand. Die Bank ist ihr Revier. Ich respektiere das. Notgedrungen.": "GP26", "Die Dicke vom Mühlenplatz. Sie ist mir in die Stadt gefolgt. Ich fühle mich geschmeichelt und bedroht.": "GP27", "Ich versuch sie wegzuschieben. Sie guckt mich an, als hätte ich ihr den Parkplatz am Markt weggenommen.": "GP28", "Sie blinzelt. Ich glaube, sie hat mir gerade eine Fünf gegeben.": "GP29", "Ich leg den Spieß ans Ende der Bank. Senfseite nach oben. Ich bin ja kein Unmensch.": "GP30", "Sie watschelt hinterher und pickt den Senf ab. Senf von 2019. Für sie Sterneküche.": "GP31", "Sie pickt die Senfkrümel von der Bank. Damit ist sie bis Weihnachten beschäftigt.": "GP32", "Ich lass sie in Ruhe. Wir haben einen Deal, auch wenn sie davon nichts weiß.": "GP33", "Unter der Bank klebt ein Kaugummi. Weich und warm. Erkelenz hat mir heute schon Ekligeres angeboten.": "GP34", "Mit zwei Fingern und ohne nachzudenken. Vor allem ohne nachzudenken.": "GP35", "Geranien. Im Kreis Heinsberg das offizielle Zeichen für: Hier hat sich jemand Mühe gegeben.": "GP36", "Mein Grillspieß. Blitzblank. Die Dicke hat gründlich gearbeitet.": "GP37", "Ich nehm den Spieß wieder mit. Sie guckt mich an, als hätte ich ihr den Teller weggezogen.": "GP38", "Das Alte Rathaus. Fast 500 Jahre alt und immer noch in besserer Form als unsere Altherrenstaffel.": "GP39", "Ein Laubengang. Früher haben hier Händler ihre Waren verkauft. Heute stehen hier Leute, die ihren Schirm vergessen haben.": "GP40", "Eine Figur an der Ecke. Steht da seit Jahrhunderten und hat nie einen Burpee gemacht. Ich bin neidisch.": "GP41", "Bürgerbüro. Geschlossen. Das Bürgerbüro hat Öffnungszeiten, wie andere Leute Hobbys haben.": "GP42", "Die Stadtfahne hängt schlaff. Wie die Motivation nach dem dritten Intervall.": "GP43", "Ein Gitter im Boden. Unten liegt nasses Laub. Dazwischen glänzt was. Zwei Euro, wenn mich nicht alles täuscht.": "GP44", "Meine Finger passen durch. Mein Arm nicht. Gepardenarme sind für Geschwindigkeit gebaut, nicht für Kellerschächte.": "GP45", "Der Kaugummi erwischt nur ein Blatt. Ahorn. Nicht verhandelbar.": "GP46", "Ich spieß das Laub auf. Blatt für Blatt. Wie die Männer vom Bauhof im Stadtpark, nur ohne Warnweste.": "GP47", "Bei der Münze rutscht die Spitze ab. Zwei Euro lassen sich nicht aufspießen.": "GP48", "Da liegt sie. Zwei Euro. Sie glänzt, als wüsste sie genau, dass ich nicht rankomme.": "GP49", "Der Spieß reicht bis runter. Er tippt die Münze an. Die Münze bleibt liegen. Sie hat einfach mehr Geduld als ich.": "GP50", "Langsam runter. Andrücken. Hoch.": "GP51", "Zwei Euro. Klebrig, aber gesetzliches Zahlungsmittel.": "GP52", "Ein Gitter im Boden. Unten ist jetzt nur noch nasser Stein. Und meine Würde.": "GP53", "Laufen ist fein. Sagt der Laden. Meine Waden sehen das heute anders.": "GP54", "Laufschuhe für 180 Euro. Damit läuft man nicht schneller, aber man sieht beim Langsamlaufen besser aus.": "GP55", "Damit in Erkelenz keiner aus Versehen durch die Wand geht.": "GP56", "Ein Flamingo hinter der Theke. Er ragt ein bisschen in die Theke rein. Oder die Theke in ihn, so genau will ich das nicht wissen.": "GP57", "Du bist auch ein Maskottchen?": "GP58", "Ich brauch eine Knopfzelle.": "GP59", "Ich hab gerade kein Geld dabei.": "GP60", "Seit wann stehst du auf einem Bein?": "GP61", "Bist du selbst schon mal gelaufen?": "GP62", "Hier sind zwei Euro.": "GP63", "Rathausgeld. Das klebt immer.": "GP64", "Und?": "GP65", "Bitte.": "GP66", "Dann hol ich sie mir selbst.": "GP67", "Ich wette, du kannst gar nicht mehr laufen.": "GP68", "Beweis es.": "GP69", "Bis gleich.": "GP70", "Meine Stoppuhr hatte gerade keine Batterie.": "GP71", "Lauflabor. Drinnen surrt ein Laufband, und jemand redet seit zehn Minuten über Pronation.": "GP72", "„Analyse läuft. Bitte nicht stören.“ Ich bin vieles, aber kein Störer. Jedenfalls nicht vor Zeugen.": "GP73", "Knopfzellen. Hinter der Theke im Regal. In meinen Sportsachen gibt es nur Taschen für Schlüssel, die man verliert.": "GP74", "Selbst nehmen, vor den Augen eines Maskottchens? So tief bin ich noch nicht gesunken.": "GP75", "Ein Regal mit Kleinkram. Eine Knopfzelle weniger als vorhin.": "GP76", "Ich hab, was ich brauche.": "GP77", "Eine Schale mit Einkaufswagenchips. LIF-Logo drauf. Daneben ein Zettel: „Zum Mitnehmen“.": "GP78", "Steht ja dran: zum Mitnehmen. Ich lese Schilder. Im Gegensatz zu den Radfahrern auf der Kölner Straße.": "GP79", "Einer reicht. Ich hab nur eine Stoppuhr.": "GP80", "Isotonische Getränke. Schmecken wie Schweiß, den jemand mit Zitrone überredet hat.": "GP81", "Laufschuhe in Farben, die es in der Natur nur bei giftigen Fröschen gibt.": "GP82", "„In zwölf Wochen zum Marathon.“ Ich hab zwölf Wochen gebraucht, um mir meine Startnummer zu merken.": "GP83", "Die Wartezone für Begleitpersonen. Hier sitzt man, während jemand zwei identische Schuhe vierzig Minuten lang vergleicht.": "GP84", "Meine Stoppuhr. Das Display ist so leer wie der Vereinskühlschrank nach der Weihnachtsfeier.": "GP85", "Ein Grillspieß. Holz, etwas Senf, viel Vergangenheit.": "GP86", "Ein Grillspieß. Ohne Senf. Die Dicke hat gründlich gearbeitet.": "GP87", "Ein Kaugummi. Pfefferminz, vermutlich. Ich werde das nicht überprüfen.": "GP88", "Noch nicht. Ein Spieß mit Kaugummi taugt nur noch zum Angeln, und ich halt mir die Optionen gern offen.": "GP89", "Kaugummi an den Spieß. Fertig ist die Angel. Mein Opa wäre stolz. Oder entsetzt. Bei ihm war das oft dasselbe.": "GP90", "Ein Grillspieß mit Kaugummi an der Spitze. Angelsport für Leute ohne Angelschein.": "GP91", "Zwei Euro. Riecht nach Pfefferminz und Kellerschacht.": "GP92", "Eine Knopfzelle. CR2032. Hat mich zwei Euro und einen Flamingo-Sprint gekostet.": "GP93", "Ein Einkaufswagenchip mit Laufladen-Logo. Für den Fall, dass man nach dem Marathon geschoben werden muss.": "GP94", "Das Batteriefach ist zugeschraubt. Mit so einem Schlitz, für den man eine Münze braucht.": "GP95", "Ich versuch's mit der Kralle.": "GP96", "Nichts. Gepardenkrallen sind stumpf. Gebaut für Tempo, nicht für Feinmechanik.": "GP97", "Der Deckel ist immer noch zugeschraubt. Meine Krallen sind immer noch stumpf.": "GP98", "Chip in den Schlitz, eine Vierteldrehung. Der Deckel ist auf.": "GP99", "Jetzt fehlt nur noch die Batterie.": "GP100", "Drin ist nichts. Das hatte ich befürchtet.": "GP101", "Batterie rein, Deckel drauf.": "GP102", "Piep.": "GP103", "Null Komma null null. Läuft.": "GP104", "Meine Stoppuhr. Sie läuft. Im Gegensatz zu mir gerade.": "GP105", "Noch fünf Minuten bis zum Training. Für einen Geparden eine Ewigkeit. Für einen Geparden nach 12.849 Klimmzügen eher sportlich.": "GP106", "Ich wühl mal. Ein Mitgliedsantrag von 2014, eine Startklappe mit einem schlackernden Brett, eine Siegerrosette für den ersten Platz und ein leeres Gurkenglas.": "GP107", "Ich wühl mal. Ein Mitgliedsantrag von 2014, eine Siegerrosette für den ersten Platz und ein leeres Gurkenglas.": "GP108", "Ich wühl mal. Ein Mitgliedsantrag von 2014 und ein leeres Gurkenglas.": "GP109", "Ich wühl mal. Ein Mitgliedsantrag von 2014 und eine Siegerrosette für den ersten Platz.": "GP110", "Im Kassenhäuschen schnarcht Platzwart Heinz. Klingt wie ein Rudergerät, das jemand im Keller vergessen hat.": "SP31"};
 const VOT={"KP01":["KP1",0.10,5.62],"CP01":["CP1",0.175,5.71],"CP02":["CP1",6.235,5.91],"CP03":["CP1",12.495,7.62],"CP04":["CP1",20.465,3.74],"CP05":["CP1",24.555,6.741],"CP06":["CP1",31.646,5.48],"CP07":["CP1",37.476,7.65],"CP08":["CP1",45.475,5.3],"CP09":["CP1",51.125,4.51],"CP10":["CP1",55.985,4.51],"CP11":["CP1",60.845,4.89],"CP12":["CP1",66.085,7.44],"CP13":["CP1",73.875,4.63],"CP14":["CP1",78.855,7.43],"CP16":["CP1",86.635,7.42],"CP17":["CP1",94.405,4.96],"CP18":["CP1",99.715,7.02],"CP19":["CP1",107.085,6.16],"CP20":["CP1",113.595,5.0],"CP21":["CP1",118.945,1.621],"CP22":["CP2",0.175,3.8],"CP23":["CP2",4.325,8.35],"CP24":["CP2",13.025,5.66],"CP25":["CP2",19.035,10.8],"CP26":["CP2",30.185,5.23],"CP27":["CP2",35.765,4.85],"CP28":["CP2",40.965,6.12],"DA01":["DA1",0.175,7.477],"DA02":["DA1",8.002,4.877],"DA03":["DA1",13.229,6.295],"DA04":["DA1",19.874,4.317],"DA05":["DA1",24.541,8.119],"DA06":["DA1",33.01,7.03],"DA07":["DA1",40.39,6.886],"DA08":["DA1",47.626,8.168],"DA09":["DA1",56.144,4.403],"DA10":["DA1",60.897,8.543],"DA11":["DA1",69.79,6.934],"DA12":["DA1",77.074,4.905],"DA13":["DA1",82.329,3.046],"DA14":["DA1",85.725,5.127],"DA15":["DA1",91.202,4.33],"DA16":["DA1",95.882,4.849],"DA17":["DA1",101.081,3.573],"DA18":["DA1",105.004,6.198],"DA19":["DA1",111.552,4.952],"DI01":["DI1",0.175,6.94],"DI02":["DI1",7.465,5.555],"DI03":["DI1",13.37,7.069],"DI04":["DI1",20.789,7.481],"DI05":["DI1",28.62,6.741],"DI06":["DI1",35.711,5.594],"DI07":["DI1",41.655,6.169],"DI08":["DI1",48.174,6.861],"DI09":["DI1",55.385,6.388],"DI10":["DI1",62.123,7.25],"DI11":["DI1",69.723,6.658],"DI12":["DI1",76.731,3.718],"DI13":["DI1",80.799,7.782],"DI14":["DI1",88.931,1.006],"DI15":["DI1",90.287,4.574],"DI16":["DI1",95.211,3.297],"DI17":["DI1",98.858,1.215],"DI18":["DI1",100.423,4.997],"DI19":["DI1",105.77,4.231],"DI20":["DI1",110.351,6.02],"DI21":["DI2",0.175,6.554],"DI22":["DI2",7.079,1.482],"DI23":["DI2",8.911,2.253],"DI24":["DI2",11.514,2.59],"DI25":["DI2",14.454,1.666],"DI26":["DI2",16.47,1.137],"FL01":["FL1",0.175,7.38],"FL02":["FL1",7.905,5.39],"FL03":["FL1",13.645,7.03],"FL04":["FL1",21.025,2.28],"FL05":["FL1",23.655,4.67],"FL06":["FL1",28.675,6.75],"FL07":["FL1",35.775,1.61],"FL08":["FL1",37.735,2.3],"FL09":["FL1",40.385,4.74],"FL10":["FL1",45.475,2.69],"FL11":["FL1",48.515,4.37],"FL12":["FL1",53.235,3.21],"FL13":["FL1",56.795,4.58],"FL14":["FL1",61.725,7.17],"FL15":["FL1",69.245,3.76],"FL16":["FL1",73.355,4.94],"FL17":["FL1",78.645,2.28],"IN01":["IN1",0.175,5.32],"IN02":["IN1",5.845,5.94],"IN03":["IN1",12.135,4.5],"IN04":["IN1",16.985,4.48],"IN05":["IN1",21.815,9.52],"IN06":["IN1",31.685,5.45],"IN07":["IN1",37.485,9.19],"IN08":["IN1",47.025,6.13],"IN09":["IN1",53.505,7.95],"IN10":["IN1",61.805,6.51],"IN11":["IN1",68.665,4.09],"IN12":["IN1",73.105,4.19],"IN13":["IN1",77.645,6.05],"IN14":["IN1",84.045,6.28],"IN15":["IN1",90.675,4.63],"IN16":["IN1",95.655,5.37],"IN17":["IN1",101.375,6.8],"IN18":["IN1",108.525,4.22],"IN19":["IN1",113.095,0.96],"IN20":["IN1",114.405,4.16],"IN21":["IN2",0.175,4.09],"IN22":["IN2",4.615,4.23],"IN23":["IN2",9.195,4.17],"IN24":["IN2",13.715,3.16],"IN25":["IN2",17.225,1.08],"IN26":["IN2",18.655,3.48],"IV01":["IV1",0.175,9.46],"IV02":["IV1",9.985,7.96],"IV03":["IV1",18.295,9.49],"IV04":["IV1",28.135,9.49],"IV05":["IV1",37.975,9.32],"IV06":["IV1",47.645,10.27],"IV07":["IV1",58.265,6.12],"IV08":["IV1",64.735,6.84],"LA01":["LA1",0.175,8.8],"LA02":["LA1",9.325,7.884],"LA03":["LA1",17.559,7.0],"LA04":["LA1",24.909,4.792],"LA05":["LA1",30.051,5.567],"LA06":["LA1",35.968,6.767],"LA07":["LA1",43.085,6.303],"LA08":["LA1",49.738,4.914],"LA09":["LA1",55.002,7.008],"LA10":["LA1",62.36,5.087],"LA11":["LA1",67.797,6.998],"LA12":["LA1",75.145,6.701],"LA13":["LA1",82.196,6.282],"LA14":["LA1",88.828,6.355],"LA15":["LA1",95.533,5.537],"LA16":["LA1",101.42,5.488],"LA17":["LA1",107.258,5.341],"LA18":["LA1",112.949,5.438],"LA19":["LA1",118.737,5.461],"LA20":["LA1",124.548,5.772],"LA21":["LA2",0.175,6.097],"LA22":["LA2",6.622,7.604],"LA23":["LA2",14.576,4.037],"LA24":["LA2",18.963,2.277],"LA25":["LA2",21.59,2.04],"LA26":["LA2",23.98,2.596],"LA27":["LA2",26.926,2.598],"LA28":["LA2",29.874,2.838],"LA29":["LA2",33.062,2.027],"LA30":["LA2",35.439,2.441],"LA31":["LA2",38.23,1.095],"LA32":["LA2",39.675,3.895],"LA33":["LA2",43.92,1.495],"LA34":["LA2",45.765,4.081],"LA35":["LA2",50.196,4.078],"LA36":["LA2",54.624,4.158],"LA37":["LA2",59.132,4.532],"LA38":["LA2",64.014,4.512],"MP01":["MP1",0.175,3.62],"MP02":["MP1",4.145,7.18],"MP03":["MP1",11.675,7.614],"MP04":["MP1",19.639,3.235],"MP05":["MP1",23.224,6.799],"MP06":["MP1",30.373,3.479],"MP07":["MP1",34.202,4.554],"MP08":["MP1",39.106,5.363],"MP09":["MP1",44.819,4.987],"MP10":["MP1",50.156,5.906],"MP11":["MP1",56.412,0.986],"MP12":["MP1",57.748,6.484],"MP13":["MP1",64.582,3.273],"MP14":["MP1",68.205,6.198],"MP15":["MP1",74.753,2.487],"MP16":["MP1",77.59,0.88],"MP17":["MP1",78.82,3.586],"MP18":["MP1",82.756,6.904],"MP19":["MP1",90.01,4.688],"MP20":["MP1",95.048,6.077],"MP21":["MP2",0.175,4.86],"MP22":["MP2",5.385,7.004],"MP23":["MP2",12.739,7.366],"MP24":["MP2",20.455,5.504],"MP25":["MP2",26.309,6.248],"MP26":["MP2",32.907,5.701],"MP27":["MP2",38.958,5.616],"MP28":["MP2",44.924,5.537],"MP29":["MP2",50.811,5.743],"MP30":["MP2",56.904,5.585],"MP31":["MP2",62.839,7.964],"MP32":["MP2",71.153,5.45],"MP33":["MP2",76.953,3.775],"MP34":["MP2",81.078,7.864],"MP35":["MP2",89.292,4.125],"MP36":["MP2",93.767,6.137],"MP37":["MP2",100.253,6.579],"MP38":["MP2",107.182,3.925],"MP39":["MP2",111.457,2.631],"MP40":["MP2",114.438,5.03],"MP41":["MP3",0.175,4.864],"MP42":["MP3",5.389,5.34],"MP43":["MP3",11.079,5.349],"MP44":["MP3",16.778,2.55],"MP45":["MP3",19.678,5.67],"MP46":["MP3",25.698,4.748],"MP47":["MP3",30.796,4.445],"MP48":["MP3",35.59,6.203],"MP49":["MP3",42.143,6.767],"MP50":["MP3",49.26,7.632],"MP51":["MP3",57.242,6.03],"MP52":["MP3",63.622,6.041],"MP53":["MP3",70.013,8.355],"MP54":["MP3",78.718,6.704],"MP55":["MP3",85.772,6.632],"MP56":["MP3",92.754,8.147],"MP57":["MP3",101.251,7.331],"MP58":["MP3",108.932,3.205],"MP59":["MP3",112.487,3.167],"MP60":["MP3",116.004,4.603],"MP61":["MP4",0.175,7.646],"MP62":["MP4",8.171,1.677],"MP63":["MP4",10.198,5.085],"MP64":["MP4",15.633,7.237],"MP65":["MP4",23.22,6.138],"MP66":["MP4",29.708,4.976],"MP67":["MP4",35.034,3.651],"MP68":["MP4",39.035,4.512],"MP69":["MP4",43.897,7.291],"MP70":["MP4",51.538,1.864],"MP71":["MP4",53.752,1.759],"MP72":["MP4",55.861,9.335],"MP73":["MP4",65.546,4.21],"MP74":["MP4",70.106,6.287],"MP75":["MP4",76.743,2.191],"MP76":["MP4",79.284,6.894],"MP77":["MP4",86.528,3.419],"MP78":["MP4",90.297,6.33],"MP79":["MP4",96.977,5.279],"MP80":["MP4",102.606,7.738],"MP81":["MP5",0.175,5.664],"MP82":["MP5",6.189,7.799],"MP83":["MP5",14.338,5.526],"MP84":["MP5",20.214,8.456],"MP85":["MP5",29.02,8.754],"MP86":["MP5",38.124,6.276],"MP87":["MP5",44.75,6.243],"MP88":["MP5",51.343,4.824],"MP89":["MP5",56.517,5.999],"MP90":["MP5",62.866,8.876],"MP91":["MP5",72.092,7.268],"MP92":["MP5",79.71,1.657],"MP93":["MP5",81.717,5.294],"MP94":["MP5",87.361,4.999],"MP95":["MP5",92.71,6.009],"MP96":["MP5",99.069,7.839],"MP97":["MP5",107.258,2.935],"MP98":["MP5",110.543,4.636],"MP99":["MP5",115.529,7.306],"MP100":["MP5",123.185,9.013],"MP101":["MP6",0.175,8.94],"MP102":["MP6",9.465,4.677],"MP103":["MP6",14.492,3.58],"MP104":["MP6",18.422,2.0],"NT01":["NT1",0.175,4.8],"NT02":["NT1",5.325,6.725],"NT03":["NT1",12.4,4.608],"NT04":["NT1",17.358,5.333],"NT05":["NT1",23.041,5.487],"NT06":["NT1",28.878,6.493],"NT07":["NT1",35.721,1.622],"NT08":["NT1",37.693,5.633],"NT09":["NT1",43.676,9.212],"NT10":["NT1",53.238,4.038],"NT11":["NT1",57.626,4.702],"NT12":["NT1",62.678,6.747],"NT13":["NT1",69.775,6.826],"NT14":["NT1",76.951,4.517],"NT15":["NT1",81.818,3.288],"NT16":["NT1",85.456,5.867],"NT17":["NT1",91.673,4.329],"NT18":["NT1",96.352,7.042],"NT19":["NT1",103.744,4.416],"PU01":["PU1",0.175,2.734],"PU02":["PU1",3.259,3.651],"PU03":["PU1",7.26,4.95],"PU04":["PU1",12.56,2.805],"PU05":["PU1",15.715,3.567],"PU06":["PU1",19.632,6.945],"PU07":["PU1",26.927,2.935],"PU08":["PU1",30.212,1.274],"PU09":["PU1",31.836,5.231],"PU10":["PU1",37.417,5.025],"PU11":["PU1",42.792,8.839],"PU12":["PU1",51.981,5.11],"PU13":["PU1",57.441,2.963],"PU14":["PU1",60.754,3.324],"PU15":["PU1",64.428,3.469],"PU16":["PU1",68.247,1.754],"PU17":["PU1",70.351,2.041],"PU18":["PU1",72.742,3.387],"PU19":["PU1",76.479,5.981],"PU20":["PU1",82.81,0.841],"PU21":["PU2",0.175,1.015],"PU22":["PU2",1.54,1.014],"RG01":["RG1",0.175,8.007],"RG02":["RG1",8.532,7.144],"RG03":["RG1",16.026,4.892],"RG04":["RG1",21.268,6.329],"RG05":["RG1",27.947,4.666],"RG06":["RG1",32.963,7.63],"RG07":["RG1",40.943,4.69],"RG08":["RG1",45.983,6.57],"RG09":["RG1",52.903,4.86],"RG10":["RG1",58.113,8.8],"RG11":["RG1",67.263,3.25],"RG12":["RG1",70.863,2.71],"RG13":["RG1",73.923,0.96],"RG14":["RG1",75.233,1.65],"RG15":["RG1",77.233,1.7],"RG16":["RG1",79.283,1.32],"RG17":["RG1",80.953,2.33],"RG18":["RG1",83.633,2.07],"RG19":["RG1",86.053,2.04],"RG20":["RG1",88.443,2.55],"RG21":["RG2",0.175,2.39],"RG22":["RG2",2.915,1.71],"RG23":["RG2",4.975,1.96],"RG24":["RG2",7.285,1.73],"RG25":["RG2",9.365,0.99],"RM01":["RM1",0.175,2.58],"RM02":["RM1",3.105,4.7],"RM03":["RM1",8.155,5.55],"RM04":["RM1",14.055,5.33],"RM05":["RM1",19.735,4.46],"RM06":["RM1",24.545,2.37],"RM07":["RM1",27.265,2.03],"RM08":["RM1",29.645,4.14],"RM09":["RM1",34.135,2.54],"RM10":["RM1",37.025,2.32],"RM11":["RM1",39.695,1.07],"RM12":["RM1",41.115,2.57],"RM13":["RM1",44.035,1.92],"RM14":["RM1",46.305,1.75],"RM15":["RM1",48.405,3.49],"RM16":["RM1",52.245,1.22],"RM17":["RM1",53.815,4.82],"RM18":["RM1",58.985,3.74],"RM19":["RM1",63.075,3.26],"RM20":["RM1",66.685,8.08],"RM21":["RM2",0.175,2.66],"RM22":["RM2",3.185,8.53],"RM23":["RM2",12.065,7.72],"RM24":["RM2",20.135,1.3],"RM25":["RM2",21.785,1.56],"RM26":["RM2",23.695,3.06],"RM27":["RM2",27.105,5.01],"SA01":["SA1",0.175,4.105],"SA02":["SA1",4.63,6.627],"SA03":["SA1",11.607,1.859],"SA04":["SA1",13.816,5.011],"SA05":["SA1",19.177,1.668],"SA06":["SA1",21.195,4.387],"SA07":["SA1",25.932,1.287],"SA08":["SA1",27.569,2.361],"SA09":["SA1",30.28,1.5],"SA10":["SA1",32.13,0.825],"SA11":["SA1",33.305,4.396],"SA12":["SA1",38.051,4.938],"SA13":["SA1",43.339,1.882],"SA14":["SA1",45.571,3.236],"SA15":["SA1",49.157,4.968],"SA16":["SA1",54.475,4.779],"SA17":["SA1",59.604,2.797],"SA18":["SA1",62.751,11.881],"SA19":["SA1",74.982,3.017],"SA20":["SA1",78.349,4.486],"SA21":["SA2",0.175,3.242],"SA22":["SA2",3.767,3.17],"SP01":["SP1",0.175,6.819],"SP02":["SP1",7.344,5.314],"SP03":["SP1",13.008,6.752],"SP04":["SP1",20.11,6.82],"SP05":["SP1",27.28,6.588],"SP06":["SP1",34.218,1.82],"SP07":["SP1",36.388,2.901],"SP08":["SP1",39.639,1.35],"SP09":["SP1",41.339,1.34],"SP10":["SP1",43.029,1.06],"SP11":["SP1",44.438,10.007],"SP12":["SP1",54.795,5.58],"SP13":["SP1",60.725,12.965],"SP14":["SP1",74.04,5.803],"SP15":["SP1",80.193,8.032],"SP16":["SP1",88.575,6.206],"SP17":["SP1",95.131,8.373],"SP18":["SP1",103.854,6.668],"SP19":["SP1",110.872,5.722],"SP20":["SP1",116.944,7.804],"SP21":["SP2",0.175,5.062],"SP22":["SP2",5.587,5.384],"SP23":["SP2",11.321,6.229],"SP24":["SP2",17.9,4.011],"SP25":["SP2",22.261,3.842],"SP26":["SP2",26.453,4.42],"SP27":["SP2",31.223,5.318],"SP28":["SP2",36.891,0.86],"SP29":["SP2",38.101,9.445],"SP30":["SP2",47.896,10.549],"SP31":["SP2",58.795,7.05],"SP32":["SP2",66.195,1.239],"SP33":["SP2",67.784,2.99],"SP34":["SP2",71.124,2.095],"SP35":["SP2",73.569,5.116],"SP36":["SP2",79.035,5.177],"SP37":["SP2",84.562,5.071],"SP38":["SP2",89.983,2.35],"SP39":["SP2",92.683,1.414],"SP40":["SP2",94.447,8.416],"SP41":["SP3",0.175,5.337],"SP42":["SP3",5.862,7.251],"SP43":["SP3",13.463,3.18],"SP44":["SP3",16.993,2.59],"SP45":["SP3",19.933,7.48],"SP46":["SP3",27.763,8.44],"SP47":["SP3",36.553,5.43],"SP48":["SP3",42.333,8.89],"SP49":["SP3",51.573,5.96],"SP50":["SP3",57.883,8.25],"SP51":["SP3",66.483,7.74],"SP52":["SP3",74.573,5.28],"SP53":["SP3",80.203,7.19],"SP54":["SP3",87.743,5.63],"SP55":["SP3",93.723,6.61],"SP56":["SP3",100.683,3.3],"SP57":["SP3",104.333,5.18],"SP58":["SP3",109.863,5.461],"SP59":["SP3",115.673,3.53],"SP60":["SP3",119.553,4.87],"SP61":["SP4",0.175,2.53],"SP62":["SP4",3.055,1.9],"SP63":["SP4",5.305,6.08],"SP64":["SP4",11.735,9.89],"SP65":["SP4",21.975,4.22],"SP66":["SP4",26.545,4.58],"SP67":["SP4",31.475,3.01],"SP68":["SP4",34.835,7.68],"SP69":["SP4",42.865,4.74],"SP70":["SP4",47.955,1.94],"SP71":["SP4",50.245,2.07],"GP01":["GP1",0.175,2.81],"GP02":["GP1",3.335,7.812],"GP03":["GP1",11.497,4.001],"GP04":["GP1",15.848,3.91],"GP05":["GP1",20.108,1.957],"GP06":["GP1",22.415,6.102],"GP07":["GP1",28.867,3.061],"GP08":["GP1",32.278,1.062],"GP09":["GP1",33.69,7.458],"GP10":["GP1",41.498,15.209],"GP11":["GP1",57.057,6.418],"GP12":["GP1",63.825,8.923],"GP13":["GP1",73.098,0.823],"GP14":["GP1",74.271,6.172],"GP15":["GP1",80.793,8.494],"GP16":["GP1",89.637,4.818],"GP17":["GP1",94.805,3.105],"GP18":["GP1",98.26,5.592],"GP19":["GP1",104.202,7.155],"GP20":["GP1",111.707,7.678],"GP21":["GP2",0.175,4.404],"GP22":["GP2",4.929,9.704],"GP23":["GP2",14.983,5.966],"GP24":["GP2",21.299,6.379],"GP25":["GP2",28.028,9.332],"GP26":["GP2",37.71,7.485],"GP27":["GP2",45.545,7.738],"GP28":["GP2",53.633,5.591],"GP29":["GP2",59.574,4.379],"GP30":["GP2",64.303,5.766],"GP31":["GP2",70.419,7.421],"GP32":["GP2",78.19,5.175],"GP33":["GP2",83.715,4.961],"GP34":["GP2",89.026,7.596],"GP35":["GP2",96.972,5.437],"GP36":["GP2",102.759,7.361],"GP37":["GP2",110.47,5.079],"GP38":["GP2",115.899,5.133],"GP39":["GP2",121.382,7.6],"GP40":["GP2",129.332,7.768],"GP41":["GP3",0.175,7.265],"GP42":["GP3",7.79,6.866],"GP43":["GP3",15.006,5.107],"GP44":["GP3",20.463,8.829],"GP45":["GP3",29.642,7.814],"GP46":["GP3",37.806,4.863],"GP47":["GP3",43.019,7.338],"GP48":["GP3",50.707,4.927],"GP49":["GP3",55.984,6.437],"GP50":["GP3",62.771,8.337],"GP51":["GP3",71.458,3.482],"GP52":["GP3",75.29,4.544],"GP53":["GP3",80.184,6.554],"GP54":["GP3",87.088,5.257],"GP55":["GP3",92.695,8.243],"GP56":["GP3",101.288,3.804],"GP57":["GP3",105.442,8.769],"GP58":["GP3",114.561,1.812],"GP59":["GP3",116.723,1.841],"GP60":["GP3",118.914,2.077],"GP61":["GP4",0.175,2.28],"GP62":["GP4",2.805,1.992],"GP63":["GP4",5.147,1.742],"GP64":["GP4",7.239,2.777],"GP65":["GP4",10.366,0.613],"GP66":["GP4",11.329,0.743],"GP67":["GP4",12.422,1.836],"GP68":["GP4",14.608,2.635],"GP69":["GP4",17.593,1.035],"GP70":["GP4",18.978,0.926],"GP71":["GP4",20.254,2.791],"GP72":["GP4",23.395,6.869],"GP73":["GP4",30.614,7.878],"GP74":["GP4",38.842,7.579],"GP75":["GP4",46.771,5.827],"GP76":["GP4",52.948,4.858],"GP77":["GP4",58.156,1.593],"GP78":["GP4",60.099,7.098],"GP79":["GP4",67.547,7.462],"GP80":["GP4",75.359,2.747],"GP81":["GP5",0.175,5.661],"GP82":["GP5",6.186,4.718],"GP83":["GP5",11.254,6.015],"GP84":["GP5",17.619,8.064],"GP85":["GP5",26.033,5.85],"GP86":["GP5",32.233,5.205],"GP87":["GP5",37.788,5.175],"GP88":["GP5",43.313,5.161],"GP89":["GP5",48.824,6.947],"GP90":["GP5",56.121,8.94],"GP91":["GP5",65.411,5.865],"GP92":["GP5",71.626,4.277],"GP93":["GP5",76.253,7.684],"GP94":["GP5",84.287,6.497],"GP95":["GP5",91.134,5.446],"GP96":["GP5",96.93,1.701],"GP97":["GP5",98.981,6.274],"GP98":["GP5",105.605,5.07],"GP99":["GP5",111.025,4.271],"GP100":["GP5",115.646,2.084],"GP101":["GP6",0.175,3.27],"GP102":["GP6",3.795,2.226],"GP103":["GP6",6.371,0.699],"GP104":["GP6",7.42,2.768],"GP105":["GP6",10.538,4.45],"GP106":["GP6",15.338,11.545],"GP107":["GP6",27.233,12.358],"GP108":["GP6",39.941,9.394],"GP109":["GP6",49.685,6.84],"GP110":["GP6",56.875,7.559]};

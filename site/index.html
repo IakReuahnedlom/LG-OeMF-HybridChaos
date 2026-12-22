@@ -1096,11 +1096,13 @@ async function bankSitzen(x,y,free,Hs,line,spaet){
   return [];
 }
 /* Parkbank: eigene Sitz-Bilder, passgenau auf die schräge Bank gezeichnet (Bild liegt fest auf der Szene) */
-const PBS=[1521,636],PBB={l:1461.48,t:411.22,w:183.09,h:232.03,n:5};
+const PBS=[1521,636],PBB={l:1461.06,t:396.45,w:189.42,h:247.22,n:5};
 async function parkSitzen(){
   await pre('gepard_parkbank.webp');const L=$('lift');sprLast=null;
-  const f=i=>Object.assign(L.style,{left:PBB.l+'px',top:PBB.t+'px',width:PBB.w+'px',height:PBB.h+'px',display:'block',backgroundImage:'url(gepard_parkbank.webp)',backgroundSize:PBB.n*100+'% 100%',backgroundPosition:i/(PBB.n-1)*100+'% 0',transformOrigin:'32.7% 94.7%',transform:i?'':'scale('+(heroH(PBS[1])/201.7).toFixed(3)+')'});
-  f(0);hero.style.visibility='hidden';await wait(160);f(1);await wait(200);f(2);
+  const f=i=>Object.assign(L.style,{left:PBB.l+'px',top:PBB.t+'px',width:PBB.w+'px',height:PBB.h+'px',display:'block',backgroundImage:'url(gepard_parkbank.webp)',backgroundSize:PBB.n*100+'% 100%',backgroundPosition:i/(PBB.n-1)*100+'% 0',transformOrigin:'31.8% 94.9%',transform:i?'':'scale('+(heroH(PBS[1])/201.7).toFixed(3)+')'});
+  /* Erst unsichtbar vorzeichnen, damit das Bild schon dekodiert ist; dann im selben Bild umschalten (kein Flackern) */
+  f(0);L.style.opacity='0.01';const raf=()=>new Promise(r=>requestAnimationFrame(r));for(let i=0;i<4;i++)await raf();
+  L.style.opacity='';hero.style.visibility='hidden';await wait(160);f(1);await wait(200);f(2);
   const st={on:true};const nap=async ms=>{const e=performance.now()+ms;while(st.on&&performance.now()<e)await wait(30);};
   const loop=(async()=>{const q=[[2,2600],[3,2300],[2,1700],[4,3200],[2,2100],[3,1900]];let k=0;await nap(400);while(st.on){const [i,ms]=q[k++%q.length];f(i);await nap(ms);}})();
   st.up=()=>st.p||(st.p=(async()=>{st.on=false;await loop;f(2);await wait(120);f(1);await wait(180);f(0);await wait(160);S.x=PBS[0];S.y=PBS[1];L.style.transformOrigin='';sprOff();if(sitting===st)sitting=null;})());

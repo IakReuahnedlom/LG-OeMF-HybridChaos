@@ -387,10 +387,10 @@ const SC={
  dolinnen:{bg:'dolomiti_innen.webp',y0:822,y1:930,h0:455,h1:510,xmin:160,xmax:1500,yb:760,hb:445},
  roesken:{bg:'roesken_innen.webp',y0:929,y1:930,h0:1000,h1:1000,xmin:720,xmax:720,yo:520,fix:1}
 };
-async function goScene(id,x,y){$('dotlay').innerHTML='';if((S.scene==='roesken')!==(id==='roesken'))bimmel();
-  $('fade').classList.add('on');await Promise.all([wait(380),pre(SC[id].bg),id==='innen'?pre('theke-ov.png'):0,...({heim:['tuer_auf.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp'],roesken:['rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png','dolomiti-tische-ov.png','hinten.webp'],markt:['kuebel-ov.png','radfahrerin2.webp?v=2','radfahrerin3.webp?v=2'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']}[id]||[]).map(pre)]);
+async function goScene(id,x,y){$('dotlay').innerHTML='';const rein=id==='roesken'&&S.scene!=='roesken';if(S.scene==='roesken'&&id!=='roesken')bimmel();
+  $('fade').classList.add('on');await Promise.all([wait(380),pre(SC[id].bg),id==='innen'?pre('theke-ov.png'):0,...({platz:['fx_zip.webp','fx_zip_bg.webp'],rathaus:['fx_fahne.webp','fx_fahne_bg.webp'],heim:['tuer_auf.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp'],roesken:['fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png','dolomiti-tische-ov.png','hinten.webp'],markt:['kuebel-ov.png','radfahrerin2.webp?v=2','radfahrerin3.webp?v=2'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']}[id]||[]).map(pre)]);
   S.scene=id;S.x=x;S.y=y;(S.seen||(S.seen={}))[id]=true;facing=1;hover=null;render();
-  await wait(60);$('fade').classList.remove('on');await wait(300);
+  await wait(60);$('fade').classList.remove('on');if(rein){bimmel();if(wurstGo)wurstGo();}await wait(300);
   if(id==='markt'&&S.f.mtaube&&!S.f.mtweg)setTimeout(mtbFlee,600);
   return [];
 }
@@ -573,17 +573,19 @@ ATM.abend=function(A){const d=document.createElement('div');d.id='abend';Object.
   return p=>{d.style.display=p>=.15?'':'none';d.style.opacity=p.toFixed(3);};};
 
 /* Rahmen im Spiel: Ortsbindung, Wiederholung, Fortschritt fürs Abendlicht */
-let wsT=null,abendF=null;
+let wsT=null,abendF=null,wurstGo=null;
 function wespeT(){clearTimeout(wsT);if(S.scene!=='heim'||ambSc!=='heim')return;if(!document.hidden)ATM.wespe($('amb'));wsT=setTimeout(wespeT,rndF(30,55)*1000);}
 const DRAUSSEN=['sport','heim','park','platz','markt','rathaus','laden','dol'];
-function abend(){if(!abendF)abendF=ATM.abend($('stage'));const n=Object.values(S.f||{}).filter(Boolean).length;abendF(DRAUSSEN.includes(S.scene)?Math.min(1,n/45):0);}
-function atmo(sc){const A=$('amb');clearTimeout(wsT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+/* Fortschritt = gelöste Rätselschritte (keine "schon gesehen"-Merker, keine, die wieder zurückgesetzt werden). Beim Ausbau von Kapitel 2 hier ergänzen. */
+const ABEND_F=['open','fed','strong','awake','key','knot','greased','uhr','sled','coin','laub','klappe','tbweg','weg','pdRez','spiesso','mzDeal','rosette','gurke','glasok','wurst','rezept','probe','hundeweg'];
+function abend(){if(!abendF)abendF=ATM.abend($('stage'));const n=ABEND_F.filter(k=>S.f&&S.f[k]).length;abendF(DRAUSSEN.includes(S.scene)?Math.min(1,n/ABEND_F.length):0);}
+function atmo(sc){const A=$('amb');clearTimeout(wsT);wurstGo=null;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(sc==='sport'){ATM.regner(A);ATM.faehnchen(A);}
   if(sc==='heim')wsT=setTimeout(wespeT,rndF(3,12)*1000);
   if(sc==='park'){ATM.muecken(A,[1400,400]);ATM.muecken(A,[1020,330]);}
   if(sc==='platz'){ATM.seilrutsche(A);ATM.glitzer(A,()=>S.scene==='platz'?Math.max(0,1-Math.hypot(S.x-1330,S.y-720)/450):0);}
   if(sc==='rathaus')ATM.fahne(A);
-  if(sc==='roesken')setTimeout(ATM.wurst(A),250);}
+  wurstGo=sc==='roesken'?ATM.wurst(A):null;}
 /* ---------- Passanten am Markt: einzeln, quer über den Platz hinter der Bank ---------- */
 /* Tiefe am Markt: wer mit den Füßen weiter vorne ist als der Gepard, kommt in die Ebene über ihm */
 function amb2(){let e=$('amb2');if(!e){e=document.createElement('div');e.id='amb2';hero.after(e);}return e;}
@@ -984,7 +986,7 @@ const HS=[
  /* Mühlenplatz */
  {id:'tosport',sc:'platz',n:'Zum Eiscafé',to:'dol',r:[690,430,140,110],st:[760,565],exit:'up',show:()=>!!S.f.uhr,go:()=>goScene('dol',90,870)},
  {id:'topark',sc:'platz',n:'Zum Calisthenics-Park',to:'park',r:[0,540,80,150],st:[90,630],exit:'left',go:()=>goScene('park',1540,760)},
- {id:'brunnen',sc:'platz',n:'Mühlsteinbrunnen',r:[1225,240,360,500],st:[1070,830],
+ {id:'brunnen',sc:'platz',n:'Mühlsteinbrunnen',r:[1225,240,360,500],st:()=>S.x>1400?[1450,790]:[1070,830],
   look:['Ein Mühlstein als Brunnen. Die Stadt hatte Geld übrig und keinen Geschmack, und hat beides restlos ausgegeben.','Das Wasser läuft seit Jahren im Kreis. Wie die Diskussionen auf unserer Jahreshauptversammlung.'],
   use:['Daraus trinken? Hier waschen sich Tauben, Hunde und nach Karneval so mancher Jeck.'],
   with:{shaker:fillAtBrunnen,klappe:scareTauben,klappeg:scareTauben,kork:[['me','Einen Kronkorken in den Brunnen werfen und was wünschen? Ich wünsch mir, dass der Wirt beim nächsten Sommerfest Pfand nimmt.']],
@@ -1016,7 +1018,7 @@ const HS=[
   look:['Ein Kronkorken zwischen den Pflastersteinen. Überlebender vom Sommerfest. Seine Kollegen liegen vermutlich im Gully.'],
   use:async()=>{await reachTo(1161.5,615);await bueck(false,()=>{S.f.kork=true;S.inv.push('kork');drawInv();drawProps();drawHS();});
     return [['me','Ich nehm den Kronkorken mit. Sammeln ist auch eine Sportart. Zumindest bei Heinz.']];}},
- {id:'bank',sc:'platz',n:'Bank',r:[1052,470,86,62],st:[1000,572],
+ {id:'bank',sc:'platz',n:'Bank',r:[1052,470,86,62],st:v=>v==='use'?[1097,540,'deep']:[1000,572],
   look:['Eine Bank am Spielplatz. Hier sitzt man, starrt aufs Handy und tut so, als wär das Regeneration.'],
   use:()=>bankSitzen(1097,540,'deep',110,'Gut, reicht. Wer hier zu lange sitzt, wird irgendwann in den Vorstand gewählt.',true)},
  {id:'schild',sc:'platz',n:'Schild',r:[831,376,44,158],st:[850,575],
@@ -1032,7 +1034,9 @@ const HS=[
   look:['Eine Laterne. Geht jeden Abend pünktlich an. Damit ist sie zuverlässiger als die halbe Crew und die komplette Bahn.'],
   use:async()=>{await walkTo(587,526,'deep');facing=-1;place();await leanAnim();return ['Ich lehn mich lässig dagegen. Niemand guckt. Natürlich nicht.'];},
   with:{lappen:greaseKnot,tuch:greaseKnot}},
- {id:'tau',sc:'platz',n:'Battle Rope',r:[452,488,132,52],st:[612,585],show:()=>!S.f.rope,ul:()=>S.f.greased?'Nehmen':'Benutzen',
+ {id:'tau',sc:'platz',n:'Battle Rope',r:[452,488,132,52],
+  /* mit Knoten läuft reachTo selbst an die richtige Seite; vorher erst zum Battle-Rope-Platz */
+  st:v=>v!=='look'&&S.f.knot?[S.x,S.y,'deep']:[612,585],show:()=>!S.f.rope,ul:()=>S.f.greased?'Nehmen':'Benutzen',
   look:()=>S.f.greased?['Der Knoten glänzt jetzt wie Heinz\' Stirn im Hochsommer.']:S.f.knot?['Der Knoten sitzt wie festgeschweißt. Den hat jemand gebunden, der beruflich Schiffe vertäut oder Ehen schließt.']:['Ein Battle Rope, ordnungsgemäß an der Laterne festgemacht. Endlich mal jemand, der Übungen nach Anleitung aufbaut.'],
   use:()=>useRope(),
   with:{lappen:greaseKnot,tuch:greaseKnot}},
@@ -1100,7 +1104,7 @@ const HS=[
  {id:'ball2',sc:'sport',n:'Wall Ball',r:[40,434,44,44],st:[160,560],show:()=>!!S.f.balltop,
   look:['Da liegt der Wall Ball. Er hat seinen Job gemacht.'],
   use:['Den lass ich liegen. Sechs Kilo schlepp ich heute nicht zweimal durch die Gegend.']},
- {id:'ball',sc:'sport',n:'Wall Ball',r:[1192,600,92,92],st:[1250,700],show:()=>!S.f.ball,ul:()=>'Nehmen',
+ {id:'ball',sc:'sport',n:'Wall Ball',r:[1192,600,92,92],st:v=>v==='use'&&S.y>=SC.sport.y0?[S.x,S.y,true]:[1250,700],show:()=>!S.f.ball,ul:()=>'Nehmen',
   look:['Ein Wall Ball. Sechs Kilo. Man wirft ihn an die Wand und er kommt zurück. Wie Probleme.'],
   use:take('ball',['Ich nehm den Ball mit. Sechs Kilo Handgepäck. Mein Physio wird sich freuen.'],false,[1238,650,false,false,22])},
  {id:'mast',sc:'sport',n:'Flutlicht',r:[1588,60,48,390],st:[1560,560],
@@ -1123,7 +1127,7 @@ const HS=[
   look:['Der Schlitten steht jetzt da, wo er niemandem im Weg ist. Bis der Nächste nach dem Training aufgibt.'],
   use:['Noch eine Runde? Meine Unterarme haben gerade gekündigt.'],
   with:{rope:pullSled}},
- {id:'bin',sc:'heim',n:'Mülltonne',r:[527,430,297,150],st:[872,762],
+ {id:'bin',sc:'heim',n:'Mülltonne',r:[527,430,297,150],st:v=>v==='use'?[787,760]:[872,762],
   look:()=>S.f.pudelWill&&!S.f.rosette?['Die Vereinsmülltonne. Ganz unten blitzt was Blaues.']:['Die Vereinsmülltonne. Letzte Ruhestätte aller Neujahrsvorsätze.'],
   use:()=>useBin(),
   with:{shaker:[['me','Wegwerfen? Das wäre Umweltverschmutzung. Also noch mehr als jetzt schon.']]}},
@@ -1137,14 +1141,16 @@ const HS=[
   use:['Ich hab heute schon einen Kirchturm nicht erklettert. Das reicht für die Woche.']},
  {id:'kuhr',sc:'markt',n:'Kirchturmuhr',r:[402,166,34,34],st:[440,775],
   look:['Die Kirchturmuhr sagt fünf vor acht. Die Vereinsuhr sagt immer noch acht vor acht. Eine von beiden lügt, und ich tippe auf den Verein.']},
- {id:'mbank',sc:'markt',n:'Bank',r:[170,795,1340,140],st:[900,785],
+ {id:'mbank',sc:'markt',n:'Bank',r:[170,795,1340,140],
+  /* Ziel hängt davon ab, was er vorhat: Sitzen vorne, Spieß hinten, Ansehen von der Seite, auf der er gerade steht */
+  st:(v,s)=>v==='use'?[300,905,'front']:v==='with'&&s==='spiess'?[915,785]:mkSeite(200,1450),
   look:['Eine Bank, so lang wie eine Stadtratssitzung. Und ungefähr genauso bequem.'],
   use:()=>bankSitzen(300,905,'front',0,'Warm. Die Sonne hat sie den ganzen Tag vorgeheizt. Wie eine Sauna, nur mit Tauben.'),
   with:{spiess:()=>layTaube()}},
  {id:'kaugummi',sc:'markt',n:'Kaugummi',r:[610,880,62,40],st:()=>S.f.mtaube?[590,938,'front']:[538,938,'front'],show:()=>!S.f.kaugummi,ul:()=>'Nehmen',
   look:()=>S.f.mtaube?['Unter der Bank klebt ein Kaugummi. Weich und warm. Erkelenz hat mir heute schon Ekligeres angeboten.']:['Unter der Bank klebt ein Kaugummi. Genau darüber sitzt die Dicke vom Mühlenplatz. Wie ein Erkelenzer Stadtrat auf einem Haushaltsposten.'],
   use:()=>S.f.mtaube?take('kaugummi',['Mit zwei Fingern und ohne nachzudenken. Vor allem ohne nachzudenken.'],false)():hackAnim()},
- {id:'mtaube',sc:'markt',n:'Taube',r:[590,790,100,80],st:[560,785],show:()=>!S.f.mtaube,
+ {id:'mtaube',sc:'markt',n:'Taube',r:[590,790,100,80],st:(v,s)=>v==='use'?[528,938,'front']:v==='with'&&s==='spiess'?[915,785]:mkSeite(480,700),show:()=>!S.f.mtaube,
   look:['Die Dicke vom Mühlenplatz. Sie ist mir in die Stadt gefolgt. Ich fühle mich geschmeichelt und bedroht.'],
   use:pushTaube,
   with:{klappeg:[['me','KLACK!'],['me','Sie blinzelt. Ich glaube, sie hat mir gerade eine Fünf gegeben.']],spiess:()=>layTaube()}},
@@ -1243,7 +1249,7 @@ const HS=[
   look:['P. Der meistgelesene Buchstabe im Kreis Heinsberg.']},
  /* Eiscafé Dolomiti innen */
  {id:'dolin2dol',sc:'dolinnen',n:'Nach draußen',r:[450,895,600,46],st:[750,925],exit:'down',go:()=>goScene('dol',855,815)},
- {id:'doleis',sc:'dolinnen',n:'Eistheke',r:[380,445,860,360],st:[800,840],
+ {id:'doleis',sc:'dolinnen',n:'Eistheke',r:[380,445,860,360],st:(v,s)=>v==='with'&&s==='angel'&&S.f.coin?[300,860]:[800,840],
   look:['Achtzehn Sorten. Ich bin ein Gepard. Für so was hab ich keine Willenskraft, nur Krallen.'],
   use:['Salva guckt mich an wie jemand, der Pfotenabdrücke auf seiner Scheibe persönlich nimmt.'],
   with:{angel:()=>freezeGum(),rezept:()=>salvaKette(),wurst:()=>salvaKette()}},
@@ -1260,7 +1266,7 @@ const HS=[
   look:['Holzbänke. Hier hat halb Erkelenz schon Spaghetti-Eis gegessen und es danach abgestritten.']},
  {id:'dolminz',sc:'dolinnen',n:'Kiste',r:[1470,650,175,160],st:[1440,860],
   look:['Eine Kiste Minze. Entweder für die Getränke, oder Salva hat sehr frischen Atem.']},
- {id:'salva',sc:'dolinnen',n:'Salva',r:[749,310,162,140],st:[580,850],
+ {id:'salva',sc:'dolinnen',n:'Salva',r:[749,310,162,140],st:(v,s)=>v==='with'&&s==='angel'&&S.f.coin?[300,860]:[580,850],
   look:()=>S.f.hundeweg?['Salva. Er hat jetzt sieben neue Stammkunden und tut so, als würde ihn das stören. Er summt dabei.']:['Salva. Er steht hinter seiner Theke wie ein Kapitän auf der Brücke. Nur mit Waffeln.'],
   use:()=>talkSalva(),talk:()=>talkSalva(),
   with:{angel:()=>freezeGum(),rezept:()=>salvaKette(),wurst:()=>salvaKette(),glas:[['salva','Das nimmst du schön wieder mit. Hier riecht es nach Vanille, und so bleibt das.']],
@@ -2237,6 +2243,8 @@ function place(){
 }
 let walking=null;
 let routeId=0;
+/* Markt: Punkt an der Bank auf der Seite, auf der der Gepard gerade steht (vorne oder hinten), möglichst nah an ihm */
+function mkSeite(a,b){const c=SC.markt,x=Math.max(a,Math.min(b,S.x));return S.y>c.y1+3?[x,Math.max(880,S.y),'front']:[x,785];}
 async function walkTo(x,y,free,fast){
   if(sitting)await sitting.up();
   const c=SC[S.scene],id=++routeId;fastWalk=!!fast;
@@ -2428,7 +2436,7 @@ async function run(lines){for(const [w,t] of lines)if(VO[t])loadVoice(VO[t]);for
 /* ---------- Interaktion ---------- */
 async function act(h,verb){
   busy=true;hideMenu();const pq=h.id==='h_pudel'&&verb!=='look';if(pq&&amb){amb.pq=true;ambUpd();}
-  {const st=typeof h.st==='function'?h.st():h.st;await walkTo(st[0],st[1],st[2],verb==='go'||h.exit);}
+  {const st=typeof h.st==='function'?h.st(verb,sel):h.st;await walkTo(st[0],st[1],st[2],verb==='go'||h.exit);}
   if(verb==='go'){await h.go();busy=false;updLabel();return;}
   facing=(h.r[0]+h.r[2]/2)<S.x?-1:1;place();
   let out;

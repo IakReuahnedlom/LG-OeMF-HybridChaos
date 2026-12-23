@@ -46,6 +46,12 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #amb .fl i{position:absolute;top:-3px;width:6px;height:5px;border-radius:50%;background:rgba(220,230,240,.75);animation:fflap .03s linear infinite alternate}
 #amb .fl i:first-of-type{left:-2px;transform-origin:100% 100%}#amb .fl i:last-of-type{left:5px;transform-origin:0 100%}
 #amb .fl.sitzt i{animation:none;top:-1px}
+#amb .wsp{position:absolute;left:0;top:0;width:11px;height:6px;will-change:transform}
+#amb .wsp b{position:absolute;left:1px;top:1px;width:10px;height:5px;border-radius:50%;background:repeating-linear-gradient(90deg,#e8b417 0 2px,#1d1a18 2px 3.4px)}
+#amb .wsp i{position:absolute;top:-3px;width:6px;height:4px;border-radius:50%;background:rgba(225,232,240,.7);animation:wspf .025s linear infinite alternate}
+#amb .wsp i:first-of-type{left:0;transform-origin:100% 100%}#amb .wsp i:last-of-type{left:5px;transform-origin:0 100%}
+#amb .wsp.sitzt i{animation:none;top:-1px;opacity:.85}
+@keyframes wspf{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}
 @keyframes fflap{to{scale:1 .25}}
 #amb .eh{position:absolute;left:0;top:0;height:54px;aspect-ratio:198/120;background:url(eichhorn.webp) 0 0/500% 100% no-repeat;will-change:transform;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 #amb .kov,#amb2 .kov{position:absolute;left:1470px;top:490px;width:202px;height:350px;background:url(kuebel-ov.png) no-repeat;z-index:795}
@@ -398,11 +404,11 @@ function render(){
   $('hape').style.display=L&&thekeOk?'block':'none';if(L&&!thekeOk)pre('theke-ov.png').then(()=>{thekeOk=true;if(S.scene==='innen')$('hape').style.display='block';});
   const D=S.scene==='dolinnen',K=S.scene==='roesken';$('salva').style.display=$('dolov').style.display=D?'block':'none';$('salvaA').style.display=$('dolAov').style.display=S.scene==='dol'?'block':'none';$('metz').style.display=$('rkov').style.display=K?'block':'none';
   hero.style.display=SC[S.scene].nohero?'none':'';
-  drawGully();drawProps();drawDogs();drawHS();place();updLabel();tauben();mTaube();ambVis();
+  drawGully();drawProps();drawDogs();drawHS();place();updLabel();tauben();mTaube();ambVis();abend();
   $('peekw').style.display=S.scene==='rathaus'?'block':'none';
 }
 /* ---------- Ambiente: Baumkronen, Blätter, Sonne, Kühlschrank ---------- */
-const KR={"dol":[["krone_dolomiti_0.webp",1060,412,552,148,269,141]],"platz":[["krone_brunnenplatz_0.webp",0,0,740,210,0,0],["krone_brunnenplatz_1.webp",1300,0,372,210,372,0]],"heim":[["krone_vereinsheim_0.webp",0,0,760,300,0,0]],"park":[["krone_park_0.webp",0,0,780,300,0,0],["krone_park_1.webp",1020,0,652,340,652,0]],"markt":[["krone_marktplatz_0.webp",0,0,720,210,0,0],["krone_marktplatz_1.webp",1160,0,512,430,512,120]],"rathaus":[["krone_rathaus_0.webp",0,0,620,330,0,0],["fahne_rathaus.webp",1244,338,34,190,5,3,1.4],["krone_rathaus_1.webp",1300,0,372,150,372,0]],"laden":[["krone_laden_aussen_0.webp",0,0,440,120,0,0],["krone_laden_aussen_1.webp",1130,0,542,300,542,0]]};
+const KR={"dol":[["krone_dolomiti_0.webp",1060,412,552,148,269,141]],"platz":[["krone_brunnenplatz_0.webp",0,0,740,210,0,0],["krone_brunnenplatz_1.webp",1300,0,372,210,372,0]],"heim":[["krone_vereinsheim_0.webp",0,0,760,300,0,0]],"park":[["krone_park_0.webp",0,0,780,300,0,0],["krone_park_1.webp",1020,0,652,340,652,0]],"markt":[["krone_marktplatz_0.webp",0,0,720,210,0,0],["krone_marktplatz_1.webp",1160,0,512,430,512,120]],"rathaus":[["krone_rathaus_0.webp",0,0,620,330,0,0],["krone_rathaus_1.webp",1300,0,372,150,372,0]],"laden":[["krone_laden_aussen_0.webp",0,0,440,120,0,0],["krone_laden_aussen_1.webp",1130,0,542,300,542,0]]};
 const GLARE={platz:[1500,60],park:[1560,40],markt:[1560,60],laden:[80,40],sport:[1580,50]};
 let ambSc=null,blT=null;
 function ambVis(){const sc=S.scene;if(sc===ambSc)return;ambSc=sc;const A=$('amb');A.innerHTML='';amb2().innerHTML='';clearTimeout(blT);
@@ -412,7 +418,7 @@ function ambVis(){const sc=S.scene;if(sc===ambSc)return;ambSc=sc;const A=$('amb'
   const g=GLARE[sc];if(g){const d=document.createElement('div');d.className='glare';
     Object.assign(d.style,{left:(g[0]-260)+'px',top:(g[1]-260)+'px',width:'520px',height:'520px',background:'radial-gradient(circle,rgba(255,236,190,.44),rgba(255,214,150,.14) 35%,rgba(255,214,150,0) 68%)'});A.appendChild(d);}
   if(KR[sc]&&sc!=='dol')blT=setTimeout(blatt,1500+Math.random()*4000);
-  clearTimeout(vgT);if(SKYM[sc])skyMask(SKYM[sc]);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);clearTimeout(psT);clearTimeout(rkT);if(sc==='roesken')rkBau();if(sc==='markt'){const k=document.createElement('div');k.className='kov';A.appendChild(k);const k2=k.cloneNode();k2.id='kov2';amb2().appendChild(k2);kovTief();rfT=setTimeout(radler,3000+Math.random()*8000);psA.clear();psMisch();psVor();psT=setTimeout(passant,1500+Math.random()*4000);}if(sc==='park'){ehT=setTimeout(eichhorn,5000+Math.random()*10000);teich();}if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
+  clearTimeout(vgT);if(SKYM[sc])skyMask(SKYM[sc]);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);clearTimeout(psT);clearTimeout(rkT);if(sc==='roesken')rkBau();atmo(sc);if(sc==='markt'){const k=document.createElement('div');k.className='kov';A.appendChild(k);const k2=k.cloneNode();k2.id='kov2';amb2().appendChild(k2);kovTief();rfT=setTimeout(radler,3000+Math.random()*8000);psA.clear();psMisch();psVor();psT=setTimeout(passant,1500+Math.random()*4000);}if(sc==='park'){ehT=setTimeout(eichhorn,5000+Math.random()*10000);teich();}if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
   $('fridge').style.display=sc==='innen'?'block':'none';lgPlan();}
 /* C13: Teich im Park, kleine helle Lichtstriche treiben über das Wasser (nur innerhalb der Wassermaske) */
 const TEICH=[110,465,190,80];let tcImg=null;
@@ -453,6 +459,131 @@ function wolke(i){const sc=S.scene;if(!WS.includes(sc)||sc!==ambSc)return;
   (function st(t){if(!e.isConnected)return;const q=(t-t0)/1000/T,x=-w+(1672+w)*q;
     e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     if(q<1)requestAnimationFrame(st);else{e.remove();wolke();}})(performance.now());}
+/* ---------- Atmosphäre: Regner, Fähnchen, Wespe, Mücken, Brunnen, Seilrutsche, Fahne, Würste, Abendlicht. Jede Funktion hängt ihre Elemente an A und läuft, solange sie im Dokument sind. */
+const ATM={};
+const rndF=(a,b)=>a+Math.random()*(b-a);
+function fxCnv(A,x,y,w,h,z){const c=document.createElement('canvas');c.width=w;c.height=h;Object.assign(c.style,{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',pointerEvents:'none'});if(z!=null)c.style.zIndex=z;A.appendChild(c);return c;}
+function fxLoop(el,f){let last=performance.now();(function st(t){if(!el.isConnected)return;const dt=Math.min(.05,(t-last)/1000);last=t;f(t/1000,dt);requestAnimationFrame(st);})(last);}
+
+/* Sportplatz: Perspektive aus dem Bild (Horizont y 432, Kamera 0,77 m hoch) */
+const SPGP={yh:432,H:.766,f:1000,cx:836};
+function spgP(X,Y,Z){const s=SPGP.f/Z;return [SPGP.cx+X*s,SPGP.yh+(SPGP.H-Y)*s,s];}
+
+/* 1) Versenkregner: fährt hoch, Strahl wandert ruckweise über einen Halbkreis nach hinten, fährt wieder ein */
+ATM.regner=function(A,o={}){const c=fxCnv(A,0,380,1672,300),g=c.getContext('2d');
+  const X0=4.6,Z0=11.3,P=[],F=SPGP.f,YH=SPGP.yh,HC=SPGP.H;let st='aus',tS=0,hgt=0,phi=.35,dirp=1,tick=0,acc=0,leer=false;const T0=performance.now()/1000;
+  const plan=o.sofort?1.5:rndF(8,20);let next=T0+plan;
+  fxLoop(c,(t,dt)=>{
+    if(st==='aus'&&t>next){st='hoch';tS=t;}
+    if(st==='hoch'){hgt=Math.min(.08,(t-tS)/.5*.08);if(hgt>=.08){st='an';tS=t;}}
+    if(st==='an'){tick+=dt;if(tick>.16){tick=0;phi+=dirp*.09;if(phi>Math.PI-.35){dirp=-1;}if(phi<.35&&dirp<0){dirp=1;}}
+      /* Tropfen pro Sekunde statt pro Bild, damit 30-, 60- und 120-Hz-Geräte gleich aussehen */
+      acc+=840*dt;for(;acc>=1;acc--){const a=phi+rndF(-.05,.05),el=rndF(.32,.5),v=7.2*rndF(.35,1.04);P.push({x:X0,y:hgt+.03,z:Z0,vx:Math.cos(a)*Math.cos(el)*v,vy:Math.sin(el)*v,vz:Math.sin(a)*Math.cos(el)*v,s:rndF(.7,1.2)});}
+      if(t-tS>(o.dauer||8)){st='runter';tS=t;}}
+    if(st==='runter'){hgt=Math.max(0,.08-(t-tS)/.5*.08);if(hgt<=0&&!P.length){st='aus';next=t+rndF(25,45);}}
+    /* Pause: einmal leeren, dann nichts mehr zeichnen */
+    if(st==='aus'&&!P.length){if(!leer){g.clearRect(0,0,1672,300);leer=true;}return;}leer=false;
+    g.clearRect(0,0,1672,300);
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.vy-=9.81*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+      if(p.y<=0){if(!p.sp){p.sp=1;p.vy=rndF(.4,.9);p.vx*=.15;p.vz*=.15;p.y=0;p.l=.18;}}
+      if(p.sp){p.l-=dt;if(p.l<=0){P.splice(i,1);continue;}}}
+    for(let k=0;k<2;k++){g.fillStyle=k?'rgba(232,244,255,.35)':'rgba(232,244,255,.62)';
+      for(const p of P){if(!!p.sp!==!!k)continue;const s=F/p.z,r=Math.max(.6,s*.018*p.s);g.fillRect(SPGP.cx+p.x*s-r,YH+(HC-p.y)*s-380-r,r*2,r*2);}}
+    if(hgt>0){const [hx,hy,s]=spgP(X0,0,Z0),w=s*.07,h=s*hgt;g.fillStyle='#3b3f42';g.fillRect(hx-w/2,hy-380-h,w,h);g.fillStyle='#1d1f21';g.fillRect(hx-w*.7,hy-380-h-s*.012,w*1.4,s*.02);}
+  });};
+
+/* 2) Fähnchen an der Mittellinie (1 m hinter der Seitenlinie), Wimpel flattert */
+ATM.faehnchen=function(A){const [bx,by,s]=spgP(0,0,SPGP.f/((461-SPGP.yh)/SPGP.H)),c=fxCnv(A,bx-6,by-s*1.6,40,s*1.6+4),g=c.getContext('2d');
+  const ph=s*1.5,W=s*.45,Hh=s*.34;
+  fxLoop(c,(t)=>{g.clearRect(0,0,40,c.height);
+    g.strokeStyle='#e9e4da';g.lineWidth=2;g.beginPath();g.moveTo(6,c.height-2);g.lineTo(6,c.height-2-ph);g.stroke();
+    g.strokeStyle='rgba(40,40,40,.6)';g.lineWidth=.6;g.beginPath();g.moveTo(7,c.height-2);g.lineTo(7,c.height-2-ph);g.stroke();
+    const top=c.height-2-ph+1,wind=.6+.4*Math.sin(t*.7);
+    g.beginPath();g.moveTo(6.5,top);
+    for(let i=0;i<=10;i++){const u=i/10;g.lineTo(6.5+u*W*wind+0,top+Math.sin(t*7-u*4)*u*2.2);}
+    for(let i=10;i>=0;i--){const u=i/10;g.lineTo(6.5+u*W*wind,top+Hh*(1-u*.25)+Math.sin(t*7-u*4)*u*2.2+u*(1-wind)*4);}
+    g.closePath();const gr=g.createLinearGradient(6,0,6+W,0);gr.addColorStop(0,'#c8202a');gr.addColorStop(1,'#e4343c');g.fillStyle=gr;g.fill();
+    g.strokeStyle='rgba(60,10,10,.7)';g.lineWidth=.7;g.stroke();});};
+
+/* 3) Wespe an der Mülltonne: fliegt Zickzack um den Deckel, landet ab und zu, krabbelt ein Stück */
+ATM.wespe=function(A,o={}){const e=document.createElement('div');e.className='wsp';e.innerHTML='<i></i><b></b><i></i>';A.appendChild(e);
+  const K=[540,800,360,450],LID=[[548,438],[600,433],[660,432],[720,433],[790,438]];
+  let x=o.sofort?560:-20,y=o.sofort?400:rndF(380,430),vx=0,vy=0,tx=rndF(K[0],K[1]),ty=rndF(K[2],K[3]-25),sit=0,krab=0,gone=false;const end=performance.now()/1000+(o.dauer||rndF(14,22));
+  fxLoop(e,(t,dt)=>{if(sit>t){if(krab){x=Math.max(550,Math.min(788,x+krab*dt*14));e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${krab<0?-1:1})`;}return;}
+    e.classList.remove('sitzt');krab=0;gone=t>end;if(gone){tx=-80;ty=300;}
+    const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy)||1;
+    vx+=(dx/d*700+rndF(-1,1)*1900)*dt;vy+=(dy/d*700+rndF(-1,1)*1900)*dt;const v=Math.hypot(vx,vy),mx=gone?380:230;if(v>mx){vx*=mx/v;vy*=mx/v;}
+    x+=vx*dt;y+=vy*dt;
+    if(!gone&&d<12){if(ty>=430&&Math.random()<.8){sit=t+rndF(1.2,3.2);vx=vy=0;x=tx;y=ty;e.classList.add('sitzt');krab=Math.random()<.5?rndF(-1,1):0;}
+      if(Math.random()<.45){const L=LID[Math.floor(Math.random()*LID.length)];tx=L[0]+rndF(-8,8);ty=L[1];}else{tx=rndF(K[0],K[1]);ty=rndF(K[2],K[3]-25);}}
+    e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scaleX(${vx<0?-1:1})`;
+    if(gone&&x<-60)e.remove();});};
+
+/* 4) Mückenschwärme im Gegenlicht */
+ATM.muecken=function(A,ort){const [cx,cy]=ort,c=fxCnv(A,cx-110,cy-90,220,180),g=c.getContext('2d');
+  const M=[];for(let i=0;i<24;i++)M.push({x:rndF(-30,30),y:rndF(-25,25),vx:0,vy:0,p:rndF(0,6)});let ox=0,oy=0;
+  fxLoop(c,(t,dt)=>{ox=Math.sin(t*.23)*22;oy=Math.sin(t*.31+1)*12;g.clearRect(0,0,220,180);
+    const hell=.7+.3*Math.sin(t*.4);
+    for(const m of M){m.vx+=(-(m.x-ox)*2.2+rndF(-1,1)*260)*dt;m.vy+=(-(m.y-oy)*2.2+rndF(-1,1)*260)*dt;const dm=Math.pow(.96,dt*60);m.vx*=dm;m.vy*=dm;m.x+=m.vx*dt;m.y+=m.vy*dt;
+      const a=(.5+.5*Math.abs(Math.sin(t*9+m.p)))*hell;g.fillStyle=`rgba(255,240,200,${(a*.35).toFixed(2)})`;g.fillRect(109+m.x,89+m.y,4,4);g.fillStyle=`rgba(255,250,225,${a.toFixed(2)})`;g.fillRect(110+m.x,90+m.y,2,2);}});};
+
+/* 5a) Brunnen: Glitzern im Sprühnebel, stärker je näher der Gepard steht */
+ATM.glitzer=function(A,nah){const c=fxCnv(A,1220,440,260,320),g=c.getContext('2d'),P=[];let acc=0,leer=false;
+  fxLoop(c,(t,dt)=>{const k=nah();acc+=k*70*dt;for(;acc>=1;acc--)P.push({x:rndF(40,200),y:rndF(220,300),l:0,T:rndF(.3,.7)});
+    if(!P.length){if(!leer){g.clearRect(0,0,260,320);leer=true;}return;}leer=false;
+    g.clearRect(0,0,260,320);
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;const q=p.l/p.T;if(q>=1){P.splice(i,1);continue;}
+      const a=Math.sin(q*Math.PI)*.95,r=1+Math.sin(q*Math.PI)*3.2;g.fillStyle=`rgba(255,255,255,${a})`;
+      g.fillRect(p.x-r,p.y-.5,r*2,1);g.fillRect(p.x-.5,p.y-r,1,r*2);g.fillStyle=`rgba(255,255,255,${a*.9})`;g.fillRect(p.x-1,p.y-1,2,2);}});};
+
+/* 5b) Seilrutsche schwingt nach: gedämpfte Pendelbewegung um die Laufkatze */
+ATM.seilrutsche=function(A,o={}){const b=document.createElement('div'),s=document.createElement('div');
+  Object.assign(b.style,{position:'absolute',left:'380px',top:'410px',width:'50px',height:'110px',background:'url(fx_zip_bg.webp)',zIndex:-1});
+  Object.assign(s.style,{position:'absolute',left:'380px',top:'410px',width:'50px',height:'110px',background:'url(fx_zip.webp)',transformOrigin:'24px 2px',zIndex:-1});
+  A.appendChild(b);A.appendChild(s);let t0=performance.now()/1000+(o.sofort?.3:rndF(5,15));
+  fxLoop(s,(t)=>{const q=t-t0;if(q<0){if(s.style.transform)s.style.transform='';return;}
+    const a=4.2*Math.exp(-q/3.2)*Math.sin(q*2*Math.PI/1.7);s.style.transform=`rotate(${a.toFixed(2)}deg)`;
+    if(q>14){t0=t+rndF(25,50);s.style.transform='';}});};
+
+/* 6) Stadtfahne: meist schlaff, ab und zu eine Böe, die sie kurz anhebt */
+ATM.fahne=function(A,o={}){const b=document.createElement('div');Object.assign(b.style,{position:'absolute',left:'1224px',top:'320px',width:'80px',height:'230px',background:'url(fx_fahne_bg.webp)',zIndex:-1});A.appendChild(b);
+  const im=new Image();im.src='fx_fahne.webp';const c=fxCnv(A,1224,320,80,230,-1),g=c.getContext('2d');let gust=o.sofort?1.2:rndF(10,25),gs=-99;const T0=performance.now()/1000;
+  let still=false;
+  fxLoop(c,(t)=>{if(!im.complete||!im.naturalWidth)return;const q=t-T0;if(q>gust){gs=q;gust=q+rndF(18,35);}
+    const e=q-gs,G=e<4?Math.sin(Math.min(1,e/4)*Math.PI)**1.5:0,A0=G*3.4;
+    /* Ohne Böe hängt sie schlaff: einmal zeichnen und dann in Ruhe lassen */
+    if(G===0){if(!still){g.clearRect(0,0,80,230);g.drawImage(im,0,0);still=true;}return;}still=false;
+    g.clearRect(0,0,80,230);
+    for(let x=18;x<60;x++){const u=(x-18)/42,dy=Math.sin(q*(2.2+G*3)-u*5)*A0*u,dx=-G*u*u*1.5;
+      g.drawImage(im,x,0,1,230,x+dx,dy-G*u*4,1,230);
+      const sh=Math.cos(q*(2.2+G*3)-u*5)*A0*.05;if(Math.abs(sh)>.005){g.globalCompositeOperation='source-atop';g.fillStyle=sh>0?`rgba(255,255,255,${sh*.6})`:`rgba(0,0,0,${-sh})`;g.fillRect(x+dx,0,1.2,230);g.globalCompositeOperation='source-over';}}});};
+
+/* 7) Rösken: Würste schaukeln, wenn die Türglocke geht */
+ATM.wurst=function(A){const PV=[[23,8],[55,2],[83,10]],WU=[];
+  const b=document.createElement('div');Object.assign(b.style,{position:'absolute',left:'1080px',top:'180px',width:'110px',height:'190px',background:'url(fx_wurst_bg.webp)'});A.appendChild(b);
+  PV.forEach(([px,py],i)=>{const s=document.createElement('div');Object.assign(s.style,{position:'absolute',left:'1080px',top:'180px',width:'110px',height:'190px',background:`url(fx_wurst${i}.webp)`,transformOrigin:`${px}px ${py}px`});A.appendChild(s);WU.push({s,t0:-99,a:0,T:rndF(1.5,1.9)});});
+  fxLoop(b,(t)=>{for(const w of WU){const q=t-w.t0;const a=q<0||q>9?0:w.a*Math.exp(-q/2.4)*Math.sin(q*2*Math.PI/w.T);const v=a?`rotate(${a.toFixed(2)}deg)`:'';if(w.s.style.transform!==v)w.s.style.transform=v;}});
+  return ()=>{const t=performance.now()/1000;WU.forEach((w,i)=>{w.t0=t+i*.12+rndF(0,.1);w.a=rndF(2.2,3.2)*(i%2?-1:1);});};};
+
+/* 8) Abendlicht: wärmer und etwas dunkler, je weiter das Spiel ist (p 0..1) */
+ATM.abend=function(A){const d=document.createElement('div');d.id='abend';Object.assign(d.style,{position:'absolute',inset:'0',pointerEvents:'none',zIndex:19});
+  /* Bewusst ohne mix-blend-mode (kostet auf dem Handy jedes Bild einen Vollbild-Durchgang): eine normale, halbtransparente Ebene */
+  d.style.background='radial-gradient(ellipse 75% 70% at 50% 45%,rgba(40,15,30,0) 55%,rgba(40,15,30,.44) 100%),linear-gradient(180deg,rgba(233,165,94,.45) 0%,rgba(200,130,70,.36) 30%,rgba(70,49,0,.3) 50%,rgba(82,30,0,.34) 100%)';
+  A.appendChild(d);
+  return p=>{d.style.display=p>=.15?'':'none';d.style.opacity=p.toFixed(3);};};
+
+/* Rahmen im Spiel: Ortsbindung, Wiederholung, Fortschritt fürs Abendlicht */
+let wsT=null,abendF=null;
+function wespeT(){clearTimeout(wsT);if(S.scene!=='heim'||ambSc!=='heim')return;if(!document.hidden)ATM.wespe($('amb'));wsT=setTimeout(wespeT,rndF(30,55)*1000);}
+const DRAUSSEN=['sport','heim','park','platz','markt','rathaus','laden','dol'];
+function abend(){if(!abendF)abendF=ATM.abend($('stage'));const n=Object.values(S.f||{}).filter(Boolean).length;abendF(DRAUSSEN.includes(S.scene)?Math.min(1,n/45):0);}
+function atmo(sc){const A=$('amb');clearTimeout(wsT);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(sc==='sport'){ATM.regner(A);ATM.faehnchen(A);}
+  if(sc==='heim')wsT=setTimeout(wespeT,rndF(3,12)*1000);
+  if(sc==='park'){ATM.muecken(A,[1400,400]);ATM.muecken(A,[1020,330]);}
+  if(sc==='platz'){ATM.seilrutsche(A);ATM.glitzer(A,()=>S.scene==='platz'?Math.max(0,1-Math.hypot(S.x-1330,S.y-720)/450):0);}
+  if(sc==='rathaus')ATM.fahne(A);
+  if(sc==='roesken')setTimeout(ATM.wurst(A),250);}
 /* ---------- Passanten am Markt: einzeln, quer über den Platz hinter der Bank ---------- */
 /* Tiefe am Markt: wer mit den Füßen weiter vorne ist als der Gepard, kommt in die Ebene über ihm */
 function amb2(){let e=$('amb2');if(!e){e=document.createElement('div');e.id='amb2';hero.after(e);}return e;}
@@ -1804,7 +1935,7 @@ const talkPudel=()=>{if(S.f.rezept)return [['pudel','Jetzt fehlt nur noch das Ei
   ...(S.f.pudelWill?[['Erster in was genau?',[['x','Das ist zweitrangig. Ich kenne mich mit zweitrangig aus.']]]]:[]),
   ['Mach’s gut.',[['x','Wir gehen hier nicht weg. Der Mops würde es auch gar nicht schaffen.']],'end']]);};
 const BIN=[['klappe','klappe','eine Startklappe mit einem schlackernden Brett'],['rosette','rosette','eine Siegerrosette für den ersten Platz'],['glas','gurke','ein leeres Gurkenglas']];
-async function binDive(){
+async function binDive(){document.querySelectorAll('#amb .wsp').forEach(e=>e.remove());
   await walkRaw(787,760);facing=-1;place();await pre('tonne_wuehlen.webp?v=2');
   const L=$('lift'),F=i=>Object.assign(L.style,{left:'445px',top:'325px',width:'430px',height:'445px',display:'block',backgroundImage:'url(tonne_wuehlen.webp?v=2)',backgroundPosition:`${i/7*100}% 0`});
   hero.style.visibility='hidden';
@@ -2153,7 +2284,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const IMG={};
 function pre(u){if(!IMG[u]){const i=new Image();i.src=u;IMG[u]=(i.decode?i.decode():Promise.resolve()).catch(()=>{});}return Promise.race([IMG[u],wait(4000)]);}
 /* Vorladen erst nach dem load-Event und nacheinander (2 gleichzeitig), damit die Startseite nicht auf ~25 MB Sprites wartet */
-const PRE_Q=['idle.webp?v=2','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','hape_geste.webp','salva_geste.webp','metz_geste.webp','tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','fuellen.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp?v=2','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','spiess.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail.webp?v=5','deckel-lift.webp','deckel-flug.webp','klimmzug.webp?v=2','pfosten.webp','kroko.webp','knien.webp?v=2','tonne_wuehlen.webp?v=2','tonne_offen.webp','schluessel_gully.webp','wallball.webp','schlitten.webp','ball.webp','bande-ov.png','shaker.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','spiess_bank.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp?v=3','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp?v=2','hund_pudel_sitz.webp','hund_pudel_sitz_l.webp','hund_basset_sitz.webp','hund_basset_sitz_l.webp','hund_bulldogge_sitz.webp','hund_bulldogge_sitz_l.webp','hund_mops_sitz.webp','hund_mops_sitz_l.webp','hund_dackel_sitz.webp','hund_dackel_sitz_l.webp','hund_corgi_sitz.webp','hund_corgi_sitz_l.webp','hund_chihuahua_sitz.webp','hund_chihuahua_sitz_l.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp?v=2','gepard_geben_hinten.webp','hund_pudel_rezept.webp'];
+const PRE_Q=['idle.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','hape_geste.webp','salva_geste.webp','metz_geste.webp','tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','fuellen.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp?v=2','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','spiess.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail.webp?v=5','deckel-lift.webp','deckel-flug.webp','klimmzug.webp?v=2','pfosten.webp','kroko.webp','knien.webp?v=2','tonne_wuehlen.webp?v=2','tonne_offen.webp','schluessel_gully.webp','wallball.webp','schlitten.webp','ball.webp','bande-ov.png','shaker.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','spiess_bank.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp?v=3','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp?v=2','hund_pudel_sitz.webp','hund_pudel_sitz_l.webp','hund_basset_sitz.webp','hund_basset_sitz_l.webp','hund_bulldogge_sitz.webp','hund_bulldogge_sitz_l.webp','hund_mops_sitz.webp','hund_mops_sitz_l.webp','hund_dackel_sitz.webp','hund_dackel_sitz_l.webp','hund_corgi_sitz.webp','hund_corgi_sitz_l.webp','hund_chihuahua_sitz.webp','hund_chihuahua_sitz_l.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp?v=2','gepard_geben_hinten.webp','hund_pudel_rezept.webp'];
 function preQueue(){let n=0;const nx=()=>{const u=PRE_Q.shift();if(!u)return;n++;pre(u).then(()=>{n--;setTimeout(nx,30);});};nx();nx();}
 if(document.readyState==='complete')setTimeout(preQueue,300);else addEventListener('load',()=>setTimeout(preQueue,300),{once:true});
 let skip=null;/* ---------- Sprachaufnahmen ---------- */

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hybrid Chaos">
 <meta name="theme-color" content="#111111">
-<link rel="preload" as="image" href="gehen.webp" fetchpriority="high">
+<link rel="preload" as="image" href="gehen.webp?v=2" fetchpriority="high">
 <link rel="preload" as="image" href="lauf.webp" fetchpriority="high">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -46,6 +46,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #amb .fl.sitzt i{animation:none;top:-1px}
 @keyframes fflap{to{scale:1 .25}}
 #amb .eh{position:absolute;left:0;top:0;height:54px;aspect-ratio:198/120;background:url(eichhorn.webp) 0 0/500% 100% no-repeat;will-change:transform;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+#amb .ps{position:absolute;left:0;top:0;background-repeat:no-repeat;background-size:800% 100%;will-change:transform}
 #amb .rf{position:absolute;left:0;top:0;height:86px;aspect-ratio:144/150;background:url(radfahrerin.webp) 0 0/400% 100% no-repeat;will-change:transform}
 #amb .glare{position:absolute;border-radius:50%;will-change:opacity;animation:glp 7s ease-in-out infinite alternate}
 @keyframes glp{0%{opacity:.35}100%{opacity:.75}}
@@ -124,7 +125,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #idle{position:absolute;bottom:0;left:50%;height:calc(100% * 540 / 484);aspect-ratio:488/540;transform:translateX(-50%);background:url(idle.webp?v=2) 0 0/800% 100% no-repeat;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25));opacity:0;pointer-events:none}
 #hero.idle #stand{visibility:hidden}#hero.idle #idle{opacity:1}
 #hero.running #stand{display:none}#hero.running #run{display:block}
-#walk{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:231/300;background:url(gehen.webp) 0 0/800% 100% no-repeat;display:none;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
+#walk{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:231/300;background:url(gehen.webp?v=2) 0 0/800% 100% no-repeat;display:none;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
 #hero.walking #stand,#hero.walking #standb{display:none!important}#hero.walking #walk{display:block}
 #standb{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:283/484;transform:translateX(-50%);background:url(hinten.webp) 0 0/400% 100% no-repeat;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25));display:none}
 #hero.xl #standb{background-image:url(hinten_xl.webp)}
@@ -402,7 +403,7 @@ function ambVis(){const sc=S.scene;if(sc===ambSc)return;ambSc=sc;const A=$('amb'
   const g=GLARE[sc];if(g){const d=document.createElement('div');d.className='glare';
     Object.assign(d.style,{left:(g[0]-260)+'px',top:(g[1]-260)+'px',width:'520px',height:'520px',background:'radial-gradient(circle,rgba(255,236,190,.44),rgba(255,214,150,.14) 35%,rgba(255,214,150,0) 68%)'});A.appendChild(d);}
   if(KR[sc]&&sc!=='dol')blT=setTimeout(blatt,1500+Math.random()*4000);
-  clearTimeout(vgT);if(SKYM[sc])skyMask(SKYM[sc]);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);if(sc==='markt')rfT=setTimeout(radler,3000+Math.random()*8000);if(sc==='park'){ehT=setTimeout(eichhorn,5000+Math.random()*10000);teich();}if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
+  clearTimeout(vgT);if(SKYM[sc])skyMask(SKYM[sc]);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);clearTimeout(psT);if(sc==='markt'){rfT=setTimeout(radler,3000+Math.random()*8000);psA.clear();psMisch();psT=setTimeout(passant,1500+Math.random()*4000);}if(sc==='park'){ehT=setTimeout(eichhorn,5000+Math.random()*10000);teich();}if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
   $('fridge').style.display=sc==='innen'?'block':'none';lgPlan();}
 /* C13: Teich im Park, kleine helle Lichtstriche treiben über das Wasser (nur innerhalb der Wassermaske) */
 const TEICH=[110,465,190,80];let tcImg=null;
@@ -443,6 +444,24 @@ function wolke(i){const sc=S.scene;if(!WS.includes(sc)||sc!==ambSc)return;
   (function st(t){if(!e.isConnected)return;const q=(t-t0)/1000/T,x=-w+(1672+w)*q;
     e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     if(q<1)requestAnimationFrame(st);else{e.remove();wolke();}})(performance.now());}
+/* ---------- Passanten am Markt: einzeln, quer über den Platz hinter der Bank ---------- */
+const PSG=[{u:'passant_1.webp',w:326,h:448,s:.97,q:[0,1,2,3,4,5,6,7],ft:.14,st:.36},{u:'passant_2.webp',w:257,h:444,s:1.04,q:[0,1,2,3,4,5,6,7],ft:.14,st:.35},{u:'passant_3.webp',w:373,h:440,s:.98,q:[0,1,2,3,4,5,6,7],ft:.14,st:.34},{u:'passant_4.webp',w:392,h:448,s:1.02,q:[0,1,2,3,4,5,6,7],ft:.14,st:.34}];
+const PSQ=[0,1,2,4,5,6];let psT=null,psL=[];const psA=new Set();
+function psMisch(){psL=PSG.map((_,i)=>i);for(let i=psL.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[psL[i],psL[j]]=[psL[j],psL[i]];}}
+function passant(k){clearTimeout(psT);if(S.scene!=='markt'||ambSc!=='markt')return;
+  psT=setTimeout(passant,6000+Math.random()*9000);
+  if(k==null){if(psA.size>=2)return;if(!psL.some(i=>!psA.has(i)))psMisch();const j=psL.findIndex(i=>!psA.has(i));if(j<0)return;k=psL.splice(j,1)[0];}
+  else if(psA.has(k))return;
+  psA.add(k);const fertig=()=>{e.remove();psA.delete(k);};
+  const o=PSG[k],e=document.createElement('div');e.className='ps';$('amb').appendChild(e);
+  const y=772+Math.random()*16,H=heroH(y)*1.08*o.s,W=H*o.w/o.h,dir=Math.random()<.5?1:-1,q=o.q||PSQ,ft=o.ft||.17,v=H*(o.st||.32)/(q.length/2*ft);
+  Object.assign(e.style,{width:W+'px',height:H+'px',backgroundImage:`url(${o.u})`,zIndex:Math.round(y)});
+  const x0=dir>0?-W:1672+W,t0=performance.now();
+  (function st(t){if(!e.isConnected||S.scene!=='markt'){fertig();return;}
+    const sx=(t-t0)/1000,x=x0+dir*v*sx;if(dir>0?x>1672+W:x<-2*W){fertig();return;}
+    const f=q[Math.floor(sx/ft)%q.length];e.style.backgroundPosition=`${f/7*100}% 0`;
+    e.style.transform=`translate(${(x-W/2).toFixed(1)}px,${(y-H*.985).toFixed(1)}px) scaleX(${dir})`;
+    requestAnimationFrame(st);})(t0);}
 /* ---------- Radfahrerin über den Marktplatz ---------- */
 let rfT=null;
 function radler(){if(S.scene!=='markt'||ambSc!=='markt'||document.querySelector('#amb .rf'))return;

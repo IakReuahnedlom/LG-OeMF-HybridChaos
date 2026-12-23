@@ -26,6 +26,8 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 .hs.debug{outline:3px dashed #f0f}
 .taube{position:absolute;display:none;pointer-events:none;background:0 0/1100% 100% no-repeat;z-index:2}
 #amb{position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate}
+/* zweite Ebene direkt über dem Gepard: Markt-Passanten, die vor ihm laufen */
+#amb2{position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate;z-index:10}
 #lauf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #lauf .lg{position:absolute;left:0;top:0;background:0 0/800% 100% no-repeat;will-change:transform}
 #lauf .lg.vorn::after{content:'';position:absolute;left:22%;width:56%;bottom:-2.2%;height:4.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,10,0,.32),rgba(40,10,0,0));z-index:-1}
@@ -46,15 +48,15 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #amb .fl.sitzt i{animation:none;top:-1px}
 @keyframes fflap{to{scale:1 .25}}
 #amb .eh{position:absolute;left:0;top:0;height:54px;aspect-ratio:198/120;background:url(eichhorn.webp) 0 0/500% 100% no-repeat;will-change:transform;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
-#amb .kov{position:absolute;left:1470px;top:490px;width:202px;height:350px;background:url(kuebel-ov.png) no-repeat;z-index:795}
+#amb .kov,#amb2 .kov{position:absolute;left:1470px;top:490px;width:202px;height:350px;background:url(kuebel-ov.png) no-repeat;z-index:795}
 #amb .ws{z-index:900}
 #amb .rks{position:absolute;left:0;top:230px;width:300px;height:711px;overflow:hidden}
 #amb .rks i{position:absolute;display:block}
 #amb .rkb{left:2px;top:268px;width:225px;height:106px;background:url(rk-baum-ov.webp)}
 #amb .rkf{left:0;top:0;width:300px;height:711px;background:url(rk-fenster-ov.webp)}
 #amb .rp{position:absolute;left:0;top:0;background-repeat:no-repeat;will-change:transform}
-#amb .ps{position:absolute;left:0;top:0;background-repeat:no-repeat;background-size:800% 100%;will-change:transform}
-#amb .rf{position:absolute;left:0;top:0;height:86px;aspect-ratio:144/150;background:url(radfahrerin2.webp?v=2) 0 0/800% 100% no-repeat;will-change:transform}
+#amb .ps,#amb2 .ps{position:absolute;left:0;top:0;background-repeat:no-repeat;background-size:800% 100%;will-change:transform}
+#amb .rf,#amb2 .rf{position:absolute;left:0;top:0;height:86px;aspect-ratio:144/150;background:url(radfahrerin2.webp?v=2) 0 0/800% 100% no-repeat;will-change:transform}
 #amb .glare{position:absolute;border-radius:50%;will-change:opacity;animation:glp 7s ease-in-out infinite alternate}
 @keyframes glp{0%{opacity:.35}100%{opacity:.75}}
 #fridge{position:absolute;left:426px;top:405px;width:63px;height:236px;border-radius:3px;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(215,240,255,.30),rgba(200,235,255,.12) 60%,rgba(200,235,255,.05));box-shadow:0 0 14px 4px rgba(200,235,255,.10);opacity:0;display:none}
@@ -403,14 +405,14 @@ function render(){
 const KR={"dol":[["krone_dolomiti_0.webp",1060,412,552,148,269,141]],"platz":[["krone_brunnenplatz_0.webp",0,0,740,210,0,0],["krone_brunnenplatz_1.webp",1300,0,372,210,372,0]],"heim":[["krone_vereinsheim_0.webp",0,0,760,300,0,0]],"park":[["krone_park_0.webp",0,0,780,300,0,0],["krone_park_1.webp",1020,0,652,340,652,0]],"markt":[["krone_marktplatz_0.webp",0,0,720,210,0,0],["krone_marktplatz_1.webp",1160,0,512,430,512,120]],"rathaus":[["krone_rathaus_0.webp",0,0,620,330,0,0],["fahne_rathaus.webp",1244,338,34,190,5,3,1.4],["krone_rathaus_1.webp",1300,0,372,150,372,0]],"laden":[["krone_laden_aussen_0.webp",0,0,440,120,0,0],["krone_laden_aussen_1.webp",1130,0,542,300,542,0]]};
 const GLARE={platz:[1500,60],park:[1560,40],markt:[1560,60],laden:[80,40],sport:[1580,50]};
 let ambSc=null,blT=null;
-function ambVis(){const sc=S.scene;if(sc===ambSc)return;ambSc=sc;const A=$('amb');A.innerHTML='';clearTimeout(blT);
+function ambVis(){const sc=S.scene;if(sc===ambSc)return;ambSc=sc;const A=$('amb');A.innerHTML='';amb2().innerHTML='';clearTimeout(blT);
   (KR[sc]||[]).forEach(([f,x,y,w,h,ox,oy,am],i)=>{const d=document.createElement('div');d.className='kr';
     Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',backgroundImage:`url(${f})`,transformOrigin:`${ox}px ${oy}px`});
     d.style.setProperty('--d',(4.6+i*1.7+Math.random())+'s');d.style.setProperty('--o',(-Math.random()*5)+'s');d.style.setProperty('--a',(am||(h>320?.13:w>600?.18:.26))+'deg');A.appendChild(d);});
   const g=GLARE[sc];if(g){const d=document.createElement('div');d.className='glare';
     Object.assign(d.style,{left:(g[0]-260)+'px',top:(g[1]-260)+'px',width:'520px',height:'520px',background:'radial-gradient(circle,rgba(255,236,190,.44),rgba(255,214,150,.14) 35%,rgba(255,214,150,0) 68%)'});A.appendChild(d);}
   if(KR[sc]&&sc!=='dol')blT=setTimeout(blatt,1500+Math.random()*4000);
-  clearTimeout(vgT);if(SKYM[sc])skyMask(SKYM[sc]);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);clearTimeout(psT);clearTimeout(rkT);if(sc==='roesken')rkBau();if(sc==='markt'){const k=document.createElement('div');k.className='kov';A.appendChild(k);rfT=setTimeout(radler,3000+Math.random()*8000);psA.clear();psMisch();psVor();psT=setTimeout(passant,1500+Math.random()*4000);}if(sc==='park'){ehT=setTimeout(eichhorn,5000+Math.random()*10000);teich();}if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
+  clearTimeout(vgT);if(SKYM[sc])skyMask(SKYM[sc]);if(SKY[sc])vgT=setTimeout(voegel,4000+Math.random()*8000);if(WS.includes(sc))for(let i=0;i<3;i++)wolke(i);clearTimeout(flT);clearTimeout(dmT);clearTimeout(ehT);clearTimeout(rfT);clearTimeout(psT);clearTimeout(rkT);if(sc==='roesken')rkBau();if(sc==='markt'){const k=document.createElement('div');k.className='kov';A.appendChild(k);const k2=k.cloneNode();k2.id='kov2';amb2().appendChild(k2);kovTief();rfT=setTimeout(radler,3000+Math.random()*8000);psA.clear();psMisch();psVor();psT=setTimeout(passant,1500+Math.random()*4000);}if(sc==='park'){ehT=setTimeout(eichhorn,5000+Math.random()*10000);teich();}if(FLY[sc])flT=setTimeout(fliege,3000+Math.random()*6000);if(sc==='dolinnen')dmT=setTimeout(dampf,1500);
   $('fridge').style.display=sc==='innen'?'block':'none';lgPlan();}
 /* C13: Teich im Park, kleine helle Lichtstriche treiben über das Wasser (nur innerhalb der Wassermaske) */
 const TEICH=[110,465,190,80];let tcImg=null;
@@ -452,6 +454,11 @@ function wolke(i){const sc=S.scene;if(!WS.includes(sc)||sc!==ambSc)return;
     e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     if(q<1)requestAnimationFrame(st);else{e.remove();wolke();}})(performance.now());}
 /* ---------- Passanten am Markt: einzeln, quer über den Platz hinter der Bank ---------- */
+/* Tiefe am Markt: wer mit den Füßen weiter vorne ist als der Gepard, kommt in die Ebene über ihm */
+function amb2(){let e=$('amb2');if(!e){e=document.createElement('div');e.id='amb2';hero.after(e);}return e;}
+function tief(e,fy){const t=fy>S.y?amb2():$('amb');if(e.parentNode!==t)t.appendChild(e);}
+/* Kübel-Overlay auch in der oberen Ebene, damit Passanten dort weiter hinter den Kübeln bleiben; aus, wenn der Gepard selbst vor den Kübeln steht */
+function kovTief(){const k=$('kov2');if(k)k.style.display=S.y>800&&S.x+heroH(S.y)*.35>1470?'none':'';}
 const PSG=[{u:'passant_1.webp',w:218,h:300,s:.97,q:[0,1,2,3,4,5,6,7],ft:.14,st:.36},{u:'passant_2.webp',w:174,h:300,s:1.04,q:[0,1,2,3,4,5,6,7],ft:.14,st:.35},{u:'passant_3.webp',w:254,h:300,s:.98,q:[0,1,2,3,4,5,6,7],ft:.14,st:.34},{u:'passant_4.webp',w:262,h:300,s:1.02,q:[0,1,2,3,4,5,6,7],ft:.14,st:.34}];
 const PSQ=[0,1,2,4,5,6];let psT=null,psL=[];const psA=new Set();
 const PSI={};function psVor(){for(const o of PSG){if(PSI[o.u])continue;const i=new Image();i.src=o.u;PSI[o.u]=i;if(i.decode)i.decode().catch(()=>{});}}
@@ -461,14 +468,14 @@ function passant(k){clearTimeout(psT);if(S.scene!=='markt'||ambSc!=='markt')retu
   if(k==null){if(psA.size>=2)return;if(!psL.some(i=>!psA.has(i)))psMisch();const j=psL.findIndex(i=>!psA.has(i));if(j<0)return;k=psL.splice(j,1)[0];}
   else if(psA.has(k))return;
   psA.add(k);const fertig=()=>{e.remove();psA.delete(k);};
-  const o=PSG[k],e=document.createElement('div');e.className='ps';$('amb').appendChild(e);
+  const o=PSG[k],e=document.createElement('div');e.className='ps';$('amb').appendChild(e);tief(e,772);
   const y=772+Math.random()*16,H=heroH(y)*1.08*o.s,W=H*o.w/o.h,dir=Math.random()<.5?1:-1,q=o.q||PSQ,ft=o.ft||.17,v=H*(o.st||.32)/(q.length/2*ft);
   Object.assign(e.style,{width:W+'px',height:H+'px',backgroundImage:`url(${o.u})`,zIndex:Math.round(y)});
   const x0=dir>0?-W:1672+W,t0=performance.now();
   (function st(t){if(!e.isConnected||S.scene!=='markt'){fertig();return;}
     const sx=(t-t0)/1000,x=x0+dir*v*sx;if(dir>0?x>1672+W:x<-2*W){fertig();return;}
     const f=q[Math.floor(sx/ft)%q.length];e.style.backgroundPosition=`${f/7*100}% 0`;
-    e.style.transform=`translate(${(x-W/2).toFixed(1)}px,${(y-H*.985).toFixed(1)}px) scaleX(${dir})`;
+    e.style.transform=`translate(${(x-W/2).toFixed(1)}px,${(y-H*.985).toFixed(1)}px) scaleX(${dir})`;tief(e,y);
     requestAnimationFrame(st);})(t0);}
 /* ---------- Rösken: Straße vor dem Fenster ----------
    Die Straße läuft von vorne links nach hinten rechts in einen Fluchtpunkt bei (566|527).
@@ -506,7 +513,7 @@ function rkStr(){clearTimeout(rkT);if(S.scene!=='roesken'||ambSc!=='roesken')ret
 let rfT=null,rfL=0;
 /* zwei Radlerinnen teilen sich die Strecke, immer abwechselnd und nie gleichzeitig */
 const RFS=[{u:'radfahrerin3.webp?v=2',n:8,ar:162/170,ft:95},{u:'radfahrerin2.webp?v=2',n:8,ar:162/170,ft:95}];
-function radler(){if(S.scene!=='markt'||ambSc!=='markt'||document.querySelector('#amb .rf'))return;
+function radler(){if(S.scene!=='markt'||ambSc!=='markt'||document.querySelector('#amb .rf,#amb2 .rf'))return;
   const e=document.createElement('div');e.className='rf';$('amb').appendChild(e);
   rfL=1-rfL;const R=RFS[rfL];Object.assign(e.style,{backgroundImage:`url(${R.u})`,backgroundSize:R.n*100+'% 100%',aspectRatio:String(R.ar)});
   /* Weg: von rechts vorne (Arkaden) in die Gasse zwischen Kirche und Arkaden, oder umgekehrt */
@@ -517,7 +524,7 @@ function radler(){if(S.scene!=='markt'||ambSc!=='markt'||document.querySelector(
     const f=Math.floor((t-t0)/R.ft)%R.n;
     e.style.height=h+'px';e.style.opacity=u>.82?Math.max(0,(1-u)/.18):1;
     e.style.backgroundPosition=`${f/(R.n-1)*100}% 0`;
-    e.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(bot-h+(R.n===4?(f%2)*.5:0)).toFixed(1)}px) scaleX(${rein?-1:1})`;
+    e.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(bot-h+(R.n===4?(f%2)*.5:0)).toFixed(1)}px) scaleX(${rein?-1:1})`;tief(e,bot);
     requestAnimationFrame(st);})(t0);}
 /* ---------- Eichhörnchen im Park ---------- */
 let ehT=null;
@@ -1405,6 +1412,8 @@ async function useRope(){
     return [['me','Flutsch. Und los ist er.'],['me','Ich nehm das Tau mit. Wer so was rumliegen lässt, hat es nicht anders verdient.']];}
   if(S.f.knot){await toKnot();await bueck();return [['me','Ich zerr nochmal dran. Der Knoten zerrt zurück.']];}
   await battleRope();
+  /* nicht quer über die am Boden liegenden Seile: erst nach vorne auf den Weg, dann von vorne an den Knoten */
+  await walkRaw(S.x,578,'deep');await walkRaw(505,578,'deep');
   await toKnot();await say('me','So. Aufgewärmt. Jetzt nehm ich das Ding mit.');await bueck();
   S.f.knot=true;
   return [['me','Der Knoten sitzt wie festgeschweißt. Den hat jemand gebunden, der beruflich Schiffe vertäut oder Ehen schließt.']];
@@ -1417,12 +1426,15 @@ async function greaseKnot(){
   return [['me','Ich reib den Knoten mit dem Tuch ein. Gründlich. Wie ein Bodybuilder vor dem Wettkampf.'],['me','Der Knoten gibt nach. Fett löst Probleme. Das hätte mir mal einer früher sagen sollen.']];
 }
 let sprLast=null;
+/* Tür-Sheets sind etwas dunkler gemalt als die Standfigur: angleichen (gemessen am Fell) */
+const SPRB={'tuer_auf.webp':1.06,'lauf_rein.webp':1.07,'lauf_raus.webp':1.05,'stoppuhr6.webp':1.03};
+const sprF=(url,k=1)=>{const b=(SPRB[url]||1)*k;return b===1?'':`brightness(${b.toFixed(3)}) drop-shadow(0 10px 6px rgba(0,0,0,.25))`;};
 function SPR(url,i,x,y,o,flip){sprLast={url,i,x,y,o,flip};const L=$('lift'),h=heroH(y)*o.ch/o.fig,w=h*o.cw/o.ch,l=x-w*(flip?o.cw-o.ax:o.ax)/o.cw;
-  Object.assign(L.style,{left:l+'px',top:(y-h*o.ay/o.ch)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:`url(${url})`,backgroundSize:`${(o.n||8)*100}% 100%`,backgroundPosition:`${i/((o.n||8)-1)*100}% 0`,transform:flip?'scaleX(-1)':''});return {l,t:y-h*o.ay/o.ch,k:w/o.cw,flip};}
+  Object.assign(L.style,{left:l+'px',top:(y-h*o.ay/o.ch)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:`url(${url})`,backgroundSize:`${(o.n||8)*100}% 100%`,backgroundPosition:`${i/((o.n||8)-1)*100}% 0`,transform:flip?'scaleX(-1)':'',filter:sprF(url)});return {l,t:y-h*o.ay/o.ch,k:w/o.cw,flip};}
 /* Übergang zur Standfigur: Standfigur so setzen, dass ihre Füße genau unter denen des letzten Animationsbilds stehen */
 function sprOff(){const L=$('lift'),q=sprLast;sprLast=null;
   if(q&&q.o.F&&L.style.display==='block'&&L.style.backgroundImage.includes(q.url)){const H=heroH(q.y),fp=q.x+(q.flip?-1:1)*q.o.F[q.i]*H/q.o.fig,nx=fp-27.3/484*heroH(S.y);if(Math.abs(nx-S.x)<.25*H)S.x=nx;}
-  L.style.display='none';L.style.backgroundImage='';L.style.transform='';hero.style.visibility='';place();}
+  L.style.display='none';L.style.backgroundImage='';L.style.transform='';L.style.filter='';hero.style.visibility='';place();}
 const WB={cw:480,ch:444,ax:230,ay:433,fig:420,F:[3.1,4.1,0.4,2.9,6.6,6.7,-0.1,-0.8]},SP={cw:444,ch:443,ax:262,ay:417,fig:420,F:[-77.3,-78.6,-77.5,-77.7,-75.8,-77.5,-83.1,-85.1]},SPEND=[[3,259],[2,257],[3,257],[3,257],[4,259],[2,256],[3,257],[3,340]],SPEY=[[259.5,0],[257,0],[257,0],[257,0],[259.5,0],[256.5,0],[257.5,0],[340.5,.17]],SPPH=[0,16,2,15,0,1,2,17],SPG=[[145,249],[68,250],[212,250],[57,258],[222,257],[56,258],[164,238]];
 async function ballCage(){
   if(S.f.pfeife)return [['me','Der Käfig hat genug durchgemacht.']];
@@ -1709,14 +1721,14 @@ function tuerBlatt(){let d=$('tuerblatt');if(d)return d;
   d.appendChild(k);stage.appendChild(L);stage.appendChild(d);return d;}
 const LI={cw:345,ch:612,ax:191,ay:606,fig:600,n:4},LO={cw:322,ch:618,ax:186,ay:612,fig:600,n:4};
 function tuerAuf(p,ms){const d=tuerBlatt();return d.animate([{transform:getComputedStyle(d).transform==='none'?'perspective(1100px) rotateY(0deg)':getComputedStyle(d).transform,filter:getComputedStyle(d).filter},{transform:`perspective(1100px) rotateY(${78*p}deg)`,filter:`brightness(${1-.45*p})`}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});}
-function tuerWeg(){['tuerblatt','tuerloch'].forEach(i=>{const e=$(i);if(e)e.remove();});const L=$('lift');L.style.clipPath='';L.style.filter='';L.style.opacity='';}
+function tuerWeg(){['tuerblatt','tuerloch'].forEach(i=>{const e=$(i);if(e)e.remove();});const L=$('lift');L.style.clipPath='';L.style.filter=sprLast?sprF(sprLast.url):'';L.style.opacity='';}
 /* Figur an der Tür: d>0 = so tief im Raum (0..1); hinter dem Rahmen geclippt, im Dunkeln abgedunkelt */
 function tuerSPR(url,i,x,y,o,d){const L=$('lift');SPR(url,i,x,y,o,false);
   if(d>0){const k=1-.16*d,h=parseFloat(L.style.height)*k,w=parseFloat(L.style.width)*k,l=x-w*o.ax/o.cw,t=y-h*o.ay/o.ch;
     Object.assign(L.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
     const cl=Math.max(0,953-l),ct=Math.max(0,250-t),cr=Math.max(0,l+w-1127),cb=Math.max(0,t+h-682);
-    L.style.clipPath=`inset(${ct}px ${cr}px ${cb}px ${cl}px)`;L.style.filter=`brightness(${(1-.8*d).toFixed(2)})`;L.style.opacity=Math.min(1,1.6-1.6*d).toFixed(2);}
-  else{L.style.clipPath='';L.style.filter='';L.style.opacity='';}}
+    L.style.clipPath=`inset(${ct}px ${cr}px ${cb}px ${cl}px)`;L.style.filter=`brightness(${((1-.8*d)*(SPRB[url]||1)).toFixed(3)})`;L.style.opacity=Math.min(1,1.6-1.6*d).toFixed(2);}
+  else{L.style.clipPath='';L.style.opacity='';}}
 function tuerStaub(on){if(!on){clearInterval(tuerStaub.t);return;}
   const puff=(big)=>{const e=document.createElement('div'),w=big?90+Math.random()*90:4+Math.random()*5,x0=975+Math.random()*115,y0=big?560+Math.random()*110:500+Math.random()*170,
       dx=(Math.random()-.5)*(big?140:120),dy=big?-30-Math.random()*60:-20-Math.random()*90,a=big?.32+Math.random()*.18:.8;
@@ -1727,7 +1739,9 @@ function tuerStaub(on){if(!on){clearInterval(tuerStaub.t);return;}
   const burst=()=>{const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)setTimeout(()=>puff(true),i*90);for(let i=0;i<6;i++)setTimeout(()=>puff(false),Math.random()*400);};
   burst();tuerStaub.t=setInterval(burst,650);}
 /* Sheet-Wechsel ohne Flackern: altes Bild bleibt stehen, bis das neue dekodiert ist */
-async function sprSwap(url,draw){const L=$('lift'),c=L.cloneNode(false);c.removeAttribute('id');L.after(c);
+async function sprSwap(url,draw){const L=$('lift'),c=L.cloneNode(false),cs=getComputedStyle(L);c.removeAttribute('id');
+  /* Klon ohne id verliert die #lift-Regeln: Lage, Ebene und Schatten mitgeben, sonst blitzt er oben links auf */
+  Object.assign(c.style,{position:'absolute',zIndex:cs.zIndex,backgroundRepeat:'no-repeat',filter:cs.filter,pointerEvents:'none'});L.after(c);
   const im=new Image();im.src=url;try{await im.decode();}catch(e){}
   draw();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));c.remove();}
 async function openDoor(){
@@ -1760,7 +1774,11 @@ async function openDoor(){
   G(4);await wait(420);G(5);await wait(260);
   sprOff();
   await say('me','Ab in die Stadt, bevor die Läden zumachen. Bestzeit wär drin. Nur ohne Beweis.');
-  await wait(300);await cutscene();const ch=chapter(2,'Fiffi, Flávio und die Fleischfachverkäuferin');await wait(120);cutWeg();await ch;return [];
+  await wait(300);await cutscene();
+  /* Kapitel 2 beginnt dort, wo die Cutscene endet: auf dem Markt (Szenenwechsel unter dem Video) */
+  await goScene('markt',1240,705);const ch=chapter(2,'Fiffi, Flávio und die Fleischfachverkäuferin');await wait(120);cutWeg();await ch;
+  if(!S.f.mk){S.f.mk=true;await run([['me','Der Markt. Kirche, Rathaus und eine Bank, die länger ist als die Warteschlange im Bürgerbüro.']]);}
+  return [];
 }
 
 /* ---------- Kapitel 2: Flávio, Dialoge, Finale ---------- */
@@ -2077,7 +2095,7 @@ let bob=0,running=false,fastWalk=false,lastTap=[0,0,0];const runEl=$('run'),walk
 /* Geh- und Laufbild sofort laden; solange eins fehlt, gleitet er in der Standpose statt unsichtbar zu sein */
 const GANG={};for(const u of ['gehen.webp','lauf.webp']){const i=new Image();GANG[u]={i,ok:false};i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>GANG[u].ok=true);};i.src=u==='gehen.webp'?'gehen.webp?v=3':u;}
 function place(){
-  if(amb)ambUpd();
+  if(amb)ambUpd();if(S.scene==='markt')kovTief();
   const h=heroH(S.y),w=h;$('bandeov').style.display=S.scene==='sport'&&S.y<456?'block':'none';$('tafelov').style.display=S.scene==='park'&&S.y<848?'block':'none';$('pfahlov').style.display=S.scene==='platz'&&S.y<536?'block':'none';$('stammov').style.display=S.scene==='platz'&&S.y<514?'block':'none';{const bo=S.scene==='platz'&&S.y<735;$('brunnov').style.display=bo?'block':'none';$('water').style.zIndex=bo?14:'';}
   hero.style.height=h+'px';hero.style.width=w+'px';
   hero.style.zIndex=behindTheke?4:10;
@@ -2203,12 +2221,16 @@ const NPCG={hape:{img:'hape_geste.webp',n:1,P:80,cw:364,hf:1,ms:[2200]},salva:{i
 let npcgOn=null,npcgLast=performance.now();
 function npcgEl(id){const el=$(id);if(!el)return null;let g=el.querySelector('.npcg');if(!g){const c=NPCG[id];g=document.createElement('i');g.className='npcg';
   Object.assign(g.style,{left:(-c.P/c.cw*100)+'%',width:((c.cw+2*c.P)/c.cw*100)+'%',height:(c.hf*100)+'%',backgroundImage:`url(${c.img})`,backgroundSize:`${c.n*100}% 100%`});el.appendChild(g);}return g;}
-function npcgStop(){if(!npcgOn)return;const el=$(npcgOn);if(el){el.style.backgroundImage='';const g=el.querySelector('.npcg');if(g)g.style.opacity='0';}npcgOn=null;npcgLast=performance.now();}
+/* Wechsel ohne Flackern: Standbild erst wieder einblenden, zwei Bilder später die Geste ausblenden (das Standbild muss dann schon gemalt sein) */
+const raf2=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
+function npcgStop(){if(!npcgOn)return;const id=npcgOn,el=$(id);npcgOn=null;npcgLast=performance.now();if(el){if(el.dataset.bp!=null){el.style.backgroundPosition=el.dataset.bp;delete el.dataset.bp;}const g=el.querySelector('.npcg');if(g)raf2(()=>{if(npcgOn!==id)g.style.opacity='0';});}}
 function npcgOk(id){const el=$(id);if(!el||getComputedStyle(el).display==='none')return false;
   if(el.style.backgroundImage||el.className.trim())return false;const bp=el.style.backgroundPosition;if(bp&&!/^0(%|px)? 0/.test(bp))return false;
   if(id==='hape'&&hapeHold)return false;return !busy&&!$('bubble').classList.contains('on')&&!document.hidden;}
 function npcgPlay(id){(async()=>{const c=NPCG[id],el=$(id),g=npcgEl(id),f=Math.floor(Math.random()*c.n);
-  npcgOn=id;await pre(c.img);if(npcgOn!==id||!npcgOk2(id)){if(npcgOn===id)npcgStop();return;}g.style.backgroundPosition=c.n>1?`${f/(c.n-1)*100}% 0`:'0 0';g.style.opacity='1';el.style.backgroundImage='none';
+  npcgOn=id;await pre(c.img);if(npcgOn!==id||!npcgOk2(id)){if(npcgOn===id)npcgStop();return;}g.style.backgroundPosition=c.n>1?`${f/(c.n-1)*100}% 0`:'0 0';g.style.opacity='1';await new Promise(raf2);if(npcgOn!==id){g.style.opacity='0';return;}
+  /* Standbild nur aus dem Kasten schieben statt es zu entfernen: so bleibt es dekodiert und kommt ohne unscharfes Zwischenbild zurück */
+  el.dataset.bp=el.style.backgroundPosition;el.style.backgroundPosition='0 -9999px';
   const t0=performance.now();while(npcgOn===id&&performance.now()-t0<c.ms[f]){await wait(100);if(!npcgOk2(id)){break;}}
   if(npcgOn===id)npcgStop();})();}
 function npcgOk2(id){const el=$(id);return el&&getComputedStyle(el).display!=='none'&&!busy&&!$('bubble').classList.contains('on')&&!el.classList.contains('npctalk')&&!(id==='hape'&&hapeHold);}

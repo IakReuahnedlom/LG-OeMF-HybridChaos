@@ -392,10 +392,19 @@ const SC={
 /* Bilder, die eine Szene sofort zeigt: beim Betreten entpacken */
 const SZB={platz:['fx_zip.webp','fx_zip_bg.webp'],rathaus:['fx_fahne.webp','fx_fahne_bg.webp'],heim:['tuer_auf.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp'],roesken:['fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_schale.webp','gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png','dolomiti-tische-ov.png','hinten.webp'],markt:['kuebel-ov.png','radfahrerin2.webp?v=2','radfahrerin3.webp?v=2'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']};
 const szBilder=id=>(SZB[id]||[]).map(u=>pre(u));
+/* Erst aufblenden, wenn alles Sichtbare geladen ist, sonst ploppen Figuren nach (hoechstens 4 s, siehe pre) */
+async function bilderDa(){const U=new Set();
+  for(const e of stage.querySelectorAll('*')){if(!e.getClientRects().length)continue;const c=getComputedStyle(e);if(c.visibility==='hidden')continue;
+    if(e.tagName==='IMG'&&e.src)U.add(e.src);for(const m of c.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g))if(!m[1].startsWith('data:'))U.add(m[1]);}
+  await Promise.all([...U].map(u=>pre(u)));
+  await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(200)]);}
+/* Hunde schon eine Szene vorher herunterladen */
+function hundeVor(id){if(S.f.hundeweg){if(id==='laden'||id==='dol')Object.values(DOGSIT).forEach(c=>{c.dogs.forEach(([n,,,l])=>lade(`hund_${n}_sitz${l?'_l':''}.webp`));c.eis.forEach(e=>lade(`eis_hund_${e[2]}.webp`));});}
+  else if(['heim','platz','markt','rathaus','roesken','innen','dol'].includes(id))DOGS.forEach(d=>lade(`hund_${d.id}.webp`));}
 async function goScene(id,x,y){$('dotlay').innerHTML='';const rein=id==='roesken'&&S.scene!=='roesken';if(S.scene==='roesken'&&id!=='roesken')bimmel();
   $('fade').classList.add('on');await Promise.all([wait(380),pre(SC[id].bg),id==='innen'?pre('theke-ov.png'):0,...szBilder(id)]);
   S.scene=id;S.x=x;S.y=y;(S.seen||(S.seen={}))[id]=true;facing=1;hover=null;render();
-  await wait(60);$('fade').classList.remove('on');if(rein){bimmel();if(wurstGo)wurstGo();}await wait(300);
+  await Promise.all([wait(60),bilderDa()]);$('fade').classList.remove('on');hundeVor(id);if(rein){bimmel();if(wurstGo)wurstGo();}await wait(300);
   if(id==='markt'&&S.f.mtaube&&!S.f.mtweg)setTimeout(mtbFlee,600);
   return [];
 }
@@ -2648,7 +2657,7 @@ function boot(d){setTimeout(()=>szBilder(S.scene),0);
   if(S.scene==='sport'&&S.y<SC.sport.y0){S.x=1100;S.y=545;}
   if(!S.x||!S.y||!isFinite(S.x)||!isFinite(S.y)){S.x=W/2;S.y=(SC[S.scene].y0+SC[S.scene].y1)/2;}/* kaputte Position aus altem Spielstand */
   sel=null;drawInv();render();
-  if(d&&d.S&&d.S.started)$('intro').classList.remove('on');
+  if(d&&d.S&&d.S.started){const F=$('fade');F.style.transition='none';F.classList.add('on');F.offsetWidth;F.style.transition='';$('intro').classList.remove('on');bilderDa().then(()=>{F.classList.remove('on');hundeVor(S.scene);});}
   if(S.done)finish();
 }
 async function chapter(n,title){const c=$('chap');c.querySelector('b').textContent='Kapitel '+n;c.querySelector('span').textContent=title;

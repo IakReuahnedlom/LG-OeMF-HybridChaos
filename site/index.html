@@ -113,8 +113,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #rkov{position:absolute;left:940px;top:520px;width:260px;height:421px;background:url(roesken-ov.png?v=2) no-repeat;display:none;pointer-events:none;z-index:4}
 .npctalk{animation:npct .32s ease-in-out infinite alternate}@keyframes npct{to{transform:scaleY(1.012) rotate(.4deg)}}
 #dogs .dog,#dogzug .dog{position:absolute;background-repeat:no-repeat;background-size:400% 100%;pointer-events:none;filter:drop-shadow(0 5px 4px rgba(0,0,0,.22))}
-#dogzug .dog{background-size:800% 100%;will-change:transform}
-#dogs .dog.dreh{background-position:0 0!important}
+#dogzug .dog{will-change:transform}
 #dogs #dog-pudel.rezept{background-image:url(hund_pudel_rezept.webp)!important;background-size:800% 100%;animation:none}
 #dogs #dog-pudel.npctalk{background-image:url(hund_pudel_spricht.webp)!important;background-size:800% 100%;animation:none}
 #thekeov{position:absolute;left:680px;top:500px;width:740px;height:350px;background:url(theke-ov.png) no-repeat;display:none;pointer-events:none;z-index:4}
@@ -2104,28 +2103,36 @@ async function metzGlas(){
 }
 /* Abmarsch: [Start ms, Doppelschritt ms, Weg je Doppelschritt, Breite, Hoehe, linker Rand stehend (Breite), linker Rand laufend, Fuss], Masse in Hundehoehen */
 const DOGZUG={pudel:[100,500,.393,.9134,1.0439,.0524,.075,-.0064],dackel:[500,300,.2821,1.2528,1.0651,.0114,.0449,-.0141],corgi:[1050,300,.3112,.8951,.9731,.0252,.0271,-.0119],chihuahua:[2400,240,.4128,.787,.9451,.0294,.0275,-.0064],bulldogge:[1600,400,.3846,1.1022,1.0572,.0354,.0412,-.0094],basset:[700,420,.2598,1.1698,.9913,.0383,.0317,-.0135],mops:[3000,340,.3452,1.0047,1.0653,.0261,.0356,-.0055]};
-const dogLauf=()=>Promise.all(DOGS.flatMap(d=>[pre(`hund_${d.id}_l.webp`),pre(`hund_${d.id}_lauf.webp`)]));
+/* Leinwaende statt Hintergrundbilder: ein Bildtausch per background-image laesst den Hund im Browser fuer 1-2 Bilder verschwinden */
+const dogBild=u=>new Promise(r=>{const i=new Image(),f=()=>i.naturalWidth&&window.createImageBitmap?createImageBitmap(i).then(r,()=>r(i)):r(i);i.onerror=f;i.onload=()=>i.decode?i.decode().then(f,f):f();i.src=u;setTimeout(f,4000);});
+const dogLauf=async()=>Object.fromEntries(await Promise.all(DOGS.map(async d=>[d.id,await Promise.all([dogBild(`hund_${d.id}_l.webp`),dogBild(`hund_${d.id}_lauf.webp`)])])));
+function dogLeinwand(img,n,css){const c=document.createElement('canvas'),iw=img.naturalWidth||img.width||0,w=c.width=Math.max(1,Math.round(iw/n)),h=c.height=Math.max(1,img.naturalHeight||img.height),x=c.getContext('2d');let alt=-1;
+  c.className='dog';c.style.cssText=css+';visibility:hidden';
+  return {c,z:k=>{if(k===alt||!iw)return;alt=k;x.clearRect(0,0,w,h);x.drawImage(img,k*iw/n,0,iw/n,h,0,0,w,h);}};}
 /* Eigene Ebene: Die Hunde laufen weiter aus dem Bild, waehrend man schon wieder spielen kann */
-function dogZug(){
-  const Z=$('dogzug'),L=[...DOGS].sort((a,b)=>a.y-b.y).map(d=>{const [t0,cyc,s,w,h,ox,nx,fu]=DOGZUG[d.id],H=d.H,e=document.createElement('div');e.className='dog';
-    const x=d.x-d.W/2+ox*d.W;e.style.cssText=`left:${x-nx*H}px;top:${d.y-(h+fu)*H}px;width:${w*H}px;height:${h*H}px;background-image:url(hund_${d.id}_lauf.webp);visibility:hidden`;
-    Z.appendChild(e);return {d,e,t0,cyc,s:s*H,ende:x+w*H+10};});
+function dogZug(B){
+  const Z=$('dogzug');Z.innerHTML='';
+  const L=[...DOGS].sort((a,b)=>a.y-b.y).map(d=>{const [t0,cyc,s,w,h,ox,nx,fu]=DOGZUG[d.id],H=d.H,x=d.x-d.W/2+ox*d.W;
+    const st=dogLeinwand(B[d.id][0],4,`left:${d.x-d.W/2}px;top:${d.y-d.H}px;width:${d.W}px;height:${d.H}px`);
+    const e=dogLeinwand(B[d.id][1],8,`left:${x-nx*H}px;top:${d.y-(h+fu)*H}px;width:${w*H}px;height:${h*H}px`);
+    st.z(0);e.z(0);Z.append(st.c,e.c);return {d,st,e,t0,cyc,s:s*H,ende:x+w*H+10};});
   const T0=performance.now();
   const tick=()=>{if(S.scene!=='laden'){Z.innerHTML='';return;}
     const t=performance.now()-T0;let da=0;
-    for(const o of L){if(o.weg)continue;da++;if(t<o.t0)continue;const alt=$('dog-'+o.d.id);
-      if(t<o.t0+240){if(alt){alt.classList.remove('npctalk','rezept');alt.style.backgroundImage=`url(hund_${o.d.id}_l.webp)`;alt.classList.add('dreh');}continue;}
+    for(const o of L){if(o.weg)continue;da++;if(t<o.t0)continue;const alt=$('dog-'+o.d.id),zi=o.d.y>S.y?11:9;
       if(alt)alt.style.visibility='hidden';
+      if(t<o.t0+240){o.st.c.style.zIndex=zi;o.st.c.style.visibility='';continue;}
+      if(o.st.c.parentNode)o.st.c.remove();
       const u=t-o.t0-240,v=o.s/o.cyc,x=u<300?v*u*u/600:v*(u-150);
-      if(x>o.ende){o.weg=true;o.e.remove();continue;}
-      o.e.style.visibility='';o.e.style.zIndex=o.d.y>S.y?11:9;o.e.style.backgroundPosition=`${Math.floor(x/o.s*8)%8/7*100}% 0`;o.e.style.transform=`translateX(${-x}px)`;}
+      if(x>o.ende){o.weg=true;o.e.c.remove();continue;}
+      o.e.z(Math.floor(x/o.s*8)%8);o.e.c.style.zIndex=zi;o.e.c.style.visibility='';o.e.c.style.transform=`translateX(${-x}px)`;}
     if(da)requestAnimationFrame(tick);};
   tick();return wait(DOGZUG.mops[0]+500);
 }
 async function dogsLeave(){
   const bereit=dogLauf();
   await run([['me','Leberwurst-Eis. Nach Fiffis Originalrezept.'],['pudel','Das ...'],['pudel','Das ist es.'],['me','Nachschub gibt es im Dolomiti. Die Aachener Straße runter.'],['pudel','Abmarsch!']]);
-  drop('probe');await bereit;await dogZug();
+  drop('probe');await dogZug(await bereit);
   S.f.hundeweg=true;drawDogs();drawHS();
   return [['me','Sieben Hunde, ein Gurkenglas, null Diskussion.'],['me','Salva hat jetzt sieben neue Stammkunden. Ob er will oder nicht.'],['me','Der Mops war als Letzter weg. Für ihn war das ein Halbmarathon.']];
 }
@@ -2148,7 +2155,9 @@ function drawDogSit(){const C=$('dogsit');if(!dsOn()){C.innerHTML='';return;}con
   const EH=(fr)=>c.eis.filter(e=>!!(c.ef||e[3])===fr).map(([x,y,v])=>{const w=c.ew,h=Math.round(w*EISA[v]);return `<div class="eis${fr?' ef':''}" style="left:${x-w/2}px;top:${y-h}px;width:${w}px;height:${h}px;background-image:url(eis_hund_${v}.webp)"></div>`;}).join('');
   C.innerHTML=EH(false)+c.dogs.map(([id,x,y,fl,kk],i)=>{const h=Math.round(DSIT[id][0]*(kk||c.k)),w=Math.round(h*DSIT[id][1]);return `<div class="dog" id="ds-${id}" style="left:${x-w/2}px;top:${y-h}px;width:${w}px;height:${h}px;background-image:url(hund_${id}_sitz${fl?'_l':''}.webp);animation-delay:-${(i*0.7).toFixed(1)}s"></div>`;}).join('')+(c.ov?`<div class="stov" style="left:${c.ov[1]}px;top:${c.ov[2]}px;width:${c.ov[3]}px;height:${c.ov[4]}px;background-image:url(${c.ov[0]})"></div>`:'')+EH(true);}
 function drawDogs(){drawDogSit();const C=$('dogs');if(!dogOn()){C.innerHTML='';return;}
-  if(!C.children.length)C.innerHTML=DOGS.map(d=>`<div class="dog" id="dog-${d.id}" style="left:${d.x-d.W/2}px;top:${d.y-d.H}px;width:${d.W}px;height:${d.H}px;background-image:url(hund_${d.id}.webp)"></div>`).join('');
+  if(!C.children.length)C.innerHTML=DOGS.map(d=>`<div class="dog" id="dog-${d.id}" style="left:${d.x-d.W/2}px;top:${d.y-d.H}px;width:${d.W}px;height:${d.H}px;background-image:url(hund_${d.id}.webp)"></div>`).join('')
+    /* Haelt die drei Pudelbilder geladen, sonst ist er beim Tausch kurz weg */
+    +['','_spricht','_rezept'].map(n=>`<div style="position:absolute;left:0;top:0;width:90px;height:90px;visibility:hidden;background-image:url(hund_pudel${n}.webp)"></div>`).join('');
   DOGS.forEach(d=>{const e=$('dog-'+d.id);if(e)e.style.zIndex=d.y>S.y?11:9;});}
 setInterval(()=>{if(!dogOn()&&!dsOn())return;DOGS.forEach(d=>{const de=$('dog-'+d.id);if(de&&(de.classList.contains('npctalk')||de.classList.contains('rezept')))return;d.t++;const L=d.seq.reduce((a,b)=>a+b[1],0);let t=d.t%L,f=0;for(const [fr,n] of d.seq){if(t<n){f=fr;break;}t-=n;}
   const e=$('dog-'+d.id);if(e)e.style.backgroundPosition=`${f/3*100}% 0`;});},100);

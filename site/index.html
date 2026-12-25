@@ -156,7 +156,8 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #shadow{position:absolute;left:50%;bottom:-6%;width:70%;height:9%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);border-radius:50%}
 .prop{position:absolute;pointer-events:none;transition:top .6s cubic-bezier(.5,0,1,1)}
 .prop svg{width:100%;height:100%;display:block;overflow:visible}
-#bubble{position:absolute;max-width:620px;background:var(--pap);color:var(--ink);border:5px solid var(--ink);border-radius:36px;padding:18px 28px;font:600 34px/1.25 Fredoka,sans-serif;box-shadow:0 8px 0 rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translate(-50%,-100%) scale(.9);transition:opacity .15s,transform .15s;z-index:20}
+#stage{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#bubble{position:absolute;width:max-content;max-width:620px;background:var(--pap);color:var(--ink);border:5px solid var(--ink);border-radius:36px;padding:18px 28px;font:600 34px/1.25 Fredoka,sans-serif;box-shadow:0 8px 0 rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translate(-50%,-100%) scale(.9);transition:opacity .15s,transform .15s;z-index:20}
 #bubble.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 #bubble::after{content:"";position:absolute;left:var(--tx,50%);bottom:-26px;width:34px;height:34px;background:var(--pap);border-right:5px solid var(--ink);border-bottom:5px solid var(--ink);transform:translateX(-50%) rotate(45deg) skew(8deg,8deg)}
 #bubble b{display:block;font:400 26px/1 "Luckiest Guy",sans-serif;color:#d2232a;letter-spacing:.5px;margin-bottom:6px}
@@ -1150,7 +1151,7 @@ const HS=[
  {id:'clock',sc:'sport',n:'Vereinsuhr',r:[728,300,58,62],st:[760,540],
   look:['Acht vor acht. Die Vereinsuhr geht seit 2009 nach. Keiner stellt sie, weil keiner für irgendwas zuständig sein will.'],
   use:['Ich könnte sie vorstellen. Dann kämen trotzdem alle zu spät, nur mit besserem Gewissen.']},
- {id:'kiosk',sc:'sport',n:'Büro des Platzwarts',r:[688,380,80,60],st:[730,545],
+ {id:'kiosk',sc:'sport',n:'Büro des Platzwarts',r:[688,380,80,60],st:[792,453,'back'],/* hinter der Bande direkt am Fenster */
   look:()=>S.f.awake?['Heinz ist wach. Er sieht aus wie ein Mann, der das zutiefst bereut.']:['Im Kassenhäuschen schnarcht Platzwart Heinz. Klingt wie ein Rudergerät, das jemand im Keller vergessen hat.'],
   use:async()=>S.f.awake?talkHeinz():(await walkTo(792,453,'back'),await knock(),[['me','Ich klopfe.'],['heinz','Chrrrr ... Abseits ... chrrrr ...'],['me','Er schläft. Aber mit Meinung.']]),
   talk:()=>S.f.awake?talkHeinz():[['me','Heinz? HEINZ!'],['heinz','Chrrr ... mmh ... noch eins ...'],['me','Keine Reaktion. Mit meinem Toaster hatte ich schon lebhaftere Gespräche.']],
@@ -2733,6 +2734,11 @@ function hapeTalk(long){let last=0,hold=0,g=null,gi=0;const pool=[1,2,4,7,9,11,0
     let i;do{i=pool[Math.floor(Math.random()*pool.length)];}while(i===last);last=i;hpF(i);},120);
   hpF(1);return id;}
 function hapeStop(id){clearInterval(id);hpF(0);}
+/* Sicherheitsnetz: tatsächliche Größe nachmessen (Schrift kann später laden) und die Blase ganz im Bild halten */
+function blaseRein(bx){let n=0;const f=()=>{if(!bubble.classList.contains('on'))return;stage.scrollLeft=stage.scrollTop=0;
+  const w=bubble.offsetWidth,h=bubble.offsetHeight,x=parseFloat(bubble.style.left),y=parseFloat(bubble.style.top),cx=Math.max(w/2+20,Math.min(W-w/2-20,x)),cy=Math.min(H-30,Math.max(h+20,y));
+  if(Math.abs(cx-x)>1||Math.abs(cy-y)>1){bubble.style.left=cx+'px';bubble.style.top=cy+'px';bubble.style.setProperty('--tx',Math.max(6,Math.min(94,50+(bx-cx)/w*100))+'%');}
+  if(n++<4)setTimeout(f,150);};f();}
 function say(who,text){
   return new Promise(res=>{
     let bx,by,name='';
@@ -2750,8 +2756,8 @@ function say(who,text){
     const bw=Math.min(940,bubble.offsetWidth||600);
     const cx=Math.max(bw/2+20,Math.min(W-bw/2-20,bx));
     bubble.style.left=cx+'px';bubble.style.top=Math.max(by,bubble.offsetHeight+40)+'px';
-    bubble.style.setProperty('--tx',(50+(bx-cx)/bw*100)+'%');
-    bubble.classList.add('on');
+    bubble.style.setProperty('--tx',Math.max(6,Math.min(94,50+(bx-cx)/bw*100))+'%');
+    bubble.classList.add('on');blaseRein(bx);
     let t,au=null,mt=null,ht=null,st=null,fin=false;const nt=$({salva:'salva',metz:'metz',pudel:$('dog-pudel')?'dog-pudel':'ds-pudel'}[who]||'x');
     /* Mund erst bewegen, wenn der Ton wirklich anfängt */
     const anim=async()=>{if(nt&&nt.id!=='ds-pudel')await pre({salva:$('salva').classList.contains('ent')?'salva_entsetzt.webp':'salva_spricht.webp',metz:'metzgerin_spricht.webp',pudel:'hund_pudel_spricht.webp'}[who]);if(fin)return;if(nt)nt.classList.add('npctalk');if(who==='salva')st=salvaMund(text);else if(who==='pudel'&&nt&&nt.id==='dog-pudel')st=pudelMund(nt);else if(who==='metz'&&nt)st=metzMund(nt,text);mt=who==='me'&&!SC[S.scene].nohero?talkStart():null;ht=who==='hape'?hapeTalk(text.length>45):null;};

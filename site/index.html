@@ -1066,7 +1066,7 @@ const HS=[
   look:()=>S.f.greased?['Der Knoten glänzt jetzt wie Heinz\' Stirn im Hochsommer.']:S.f.knot?['Der Knoten sitzt wie festgeschweißt. Den hat jemand gebunden, der beruflich Schiffe vertäut oder Ehen schließt.']:['Ein Battle Rope, ordnungsgemäß an der Laterne festgemacht. Endlich mal jemand, der Übungen nach Anleitung aufbaut.'],
   use:()=>useRope(),
   with:{lappen:greaseKnot,tuch:greaseKnot}},
- {id:'gully',sc:'platz',n:()=>S.f.open?'Offener Gully':'Gullydeckel',r:[20,712,300,85],st:[318,762],
+ {id:'gully',sc:'platz',n:()=>S.f.open?'Offener Gully':'Gullydeckel',r:[20,712,300,85],st:()=>S.f.open&&!S.f.key&&(!S.f.croc||S.f.fed)?[308,812]:[318,762],
   look:()=>S.f.key?['Ein offener Gully. Irgendwo da unten verdaut Günther. Nicht ganz das Dienstagabendprogramm, das ich geplant hatte.']
    :S.f.fed?['Unten glitzert der Schlüssel. Und irgendwo darunter schläft Günther seinen Shake aus.']
    :S.f.open?['Ein Loch im Boden, unten glitzert der Schlüssel. Wirkt alles sehr vertrauenswürdig.']
@@ -1123,7 +1123,7 @@ const HS=[
    shaker:[['me','Ich halt ihm das nicht unter die Nase. Ich will ihn wecken, nicht obduzieren lassen.']],
    shake:[['me','Ich halt ihm das nicht unter die Nase. Ich will ihn wecken, nicht obduzieren lassen.']]}},
  {id:'toheim',sc:'sport',n:'Zum Vereinsheim',to:'heim',r:[1040,378,150,58],st:[1100,545],exit:'up',go:async()=>{await goScene('heim',-110,795);await walkRaw(190,795);return [];}},
- {id:'cage',sc:'sport',n:'Hammerwurfkäfig',r:[0,312,124,156],st:()=>S.f.pfeife?[133,468,'back']:[55,470,'back'],
+ {id:'cage',sc:'sport',n:'Hammerwurfkäfig',r:[0,312,124,156],st:()=>S.f.pfeife?[133,468,'back']:[160,505,'back'],
   look:()=>S.f.pfeife?['Der Hammerwurfkäfig. Netz kaputt, Würde intakt. Bei mir ist es genau andersrum.']:['Oben im Netz hängt eine Trillerpfeife. Drei Meter hoch. Ich bin schnell, aber nicht hoch. Ein bekanntes Problem.'],
   use:async()=>{if(S.f.pfeife){await walkTo(133,468,'back');facing=-1;place();await leanAnim();return ['Ich lehn mich an. Das zählt als Cool-down.'];}
     await walkTo(55,470,'back');await jumpCage();return ['Ich springe. Ich verfehle. Ich tu so, als hätte ich mich nur gedehnt.'];},
@@ -1611,21 +1611,28 @@ const WB={cw:480,ch:444,ax:230,ay:433,fig:420,F:[3.1,4.1,0.4,2.9,6.6,6.7,-0.1,-0
 async function ballCage(){
   if(S.f.pfeife)return [['me','Der Käfig hat genug durchgemacht.']];
   await say('me','Wall Ball. Tief in die Hocke, explodieren, Wurf. Wie im Training, nur mit Ziel.');
-  await walkTo(230,560);await walkRaw(185,482,'back');facing=-1;place();await pre('wallball.webp');
+  await walkTo(230,560);await walkRaw(185,482,'back');facing=-1;place();await pre('wallball2.webp');
   drop('ball');const x=S.x,y=S.y;hero.style.visibility='hidden';
-  for(const [i,ms] of [[0,300],[1,260],[2,420],[3,170]]){SPR('wallball.webp',i,x,y,WB);await wait(ms);}
-  const g=SPR('wallball.webp',4,x,y,WB),bs=85*g.k,b=document.createElement('div');b.className='prop';b.innerHTML=ART.ball;
-  const bx=g.l+73*g.k-bs/2,by=g.t+45*g.k-bs/2;
+  const h=heroH(y),k0=h/420,wl=x-270*k0,wt=y-508*k0;
+  const W=i=>Object.assign($('lift').style,{left:wl+'px',top:wt+'px',width:580*k0+'px',height:520*k0+'px',display:'block',backgroundImage:'url(wallball2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});
+  for(const [i,ms] of [[0,420],[1,130],[2,430],[3,110],[4,90],[5,100]]){W(i);await wait(ms);}
+  W(6);const bs=101*k0,b=document.createElement('div');b.className='prop';b.innerHTML=ART.ball;
+  const bx=wl+192*k0-bs/2,by=wt+92*k0-bs/2;
   Object.assign(b.style,{left:bx+'px',top:by+'px',width:bs+'px',height:bs+'px',zIndex:12});stage.appendChild(b);
   const tx=66-bs/2-bx,ty=334-bs/2-by;
   const fl=b.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${tx*.55}px,${ty-120}px) rotate(-200deg)`,offset:.55},{transform:`translate(${tx}px,${ty}px) rotate(-320deg)`}],{duration:750,easing:'ease-out',fill:'forwards'}).finished;
-  await wait(140);SPR('wallball.webp',5,x,y,WB);await wait(220);SPR('wallball.webp',6,x,y,WB);
+  await wait(190);W(7);await wait(120);W(8);await wait(210);W(7);await wait(110);W(9);
   await fl;
-  const k=$('p-pfeife');if(k){k.style.transition='top .5s ease-in';k.style.top='448px';}
+  const k=$('p-pfeife');
+  /* Pfeife fällt mit, außen am Netz, nicht im Käfig */
+  const pf=k&&k.cloneNode(true);if(pf){pf.removeAttribute('id');pf.style.zIndex=9;stage.appendChild(pf);k.style.visibility='hidden';const Q=[];
+    /* senkrecht außen am Netz herunter, ein kleiner Aufpraller, dann kippt sie ins Gras */
+    for(let t=0;t<=1.001;t+=.05){const a=Math.min(1,t/.7),v=Math.max(0,(t-.7)/.3);Q.push({transform:`translate(${3*v}px,${152*a*a-7*4*v*(1-v)}px) rotate(${Math.sin(a*9)*10*(1-a)+78*v}deg) scale(${1+.25*a})`});}
+    pf.animate(Q,{duration:800,easing:'linear',fill:'forwards'});}
   await b.animate([{left:bx+'px',top:by+'px',transform:getComputedStyle(b).transform},{left:'52px',top:'446px',transform:'rotate(-420deg)',width:'20px',height:'20px'}],{duration:650,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}).finished.catch(()=>{});
-  b.remove();S.f.balltop=true;drawProps();
-  SPR('wallball.webp',7,x,y,WB);await wait(900);sprOff();
-  await reachTo(66.5,456,false,'back');await bueck(false,()=>{S.f.pfeife=true;S.inv.push('pfeife');drawProps();drawInv();});await wait(250);
+  b.remove();S.f.balltop=true;drawProps();{const q=$('p-pfeife');if(q)q.style.visibility='hidden';}
+  W(10);await wait(950);sprOff();$('lift').style.backgroundSize='';
+  await reachTo(70,485,false,'back');await bueck(false,()=>{if(pf)pf.remove();S.f.pfeife=true;S.inv.push('pfeife');drawProps();drawInv();});await wait(250);
   await walkRaw(200,560);
   return [['me','Eine Trillerpfeife. Das Lieblingsinstrument aller Menschen, die man im Sportunterricht gehasst hat.'],['me','Den Ball lass ich da liegen. Soll sich der Hammerwerfer drum kümmern. Er wirft ja auch sonst gern Sachen weg.']];
 }
@@ -1793,32 +1800,35 @@ async function liftCover(){
 function hop(x,y,ms){const sx=S.x,sy=S.y;return new Promise(r=>{let t0=null;
   const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms),e=1-(1-k)*(1-k);S.x=sx+(x-sx)*e;S.y=sy+(y-sy)*e;place();
     hero.style.transform+=` translateY(${-Math.sin(k*Math.PI)*70}px)`;if(k<1)requestAnimationFrame(st);else{place();r();}};requestAnimationFrame(st);});}
+/* Arm im Schacht: alles unterhalb der vorderen Lochkante verdeckt der Rand (l/t = Ecke des Bogens auf der Bühne) */
+const LOCH=(l,t)=>'polygon('+[[-300,300],[900,300],[900,1000],[258,1000],[258,783],[286,783],[286,745],[281,755],[270,764],[258,771],[240,776],[226,780],[212,783],[194,786],[170,789],[140,793],[100,795],[60,792],[20,780],[-300,780]].map(p=>`${p[0]-l}px ${p[1]-t}px`).join()+')';
 async function keyUp(){
-  facing=-1;place();await Promise.all([pre('knien.webp?v=2'),pre('schluessel_gully.webp')]);
-  const L=$('lift'),x0=S.x,y0=S.y,KN=(img,i)=>{const h=heroH(y0)*436/411,w=h*480/436;
-    Object.assign(L.style,{left:(x0-w*230/480)+'px',top:(y0-h*426/436)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:`url(${img})`,backgroundPosition:`${i/7*100}% 0`});};
-  hero.style.visibility='hidden';KN('knien.webp?v=2',0);await wait(150);KN('knien.webp?v=2',1);await wait(250);
+  facing=-1;place();await Promise.all([pre('knien2.webp'),pre('schluessel2.webp')]);
+  await walkRaw(308,812,'deep');facing=-1;place();
+  const L=$('lift'),x=S.x,y=S.y,k=heroH(y)/411;
+  const K=(img,n,r,i,tief)=>Object.assign(L.style,{left:(x-281*k)+'px',top:(y-452*k)+'px',width:560*k+'px',height:500*k+'px',display:'block',backgroundImage:`url(${img})`,backgroundSize:`${n*100}% ${r*100}%`,backgroundPosition:`${i%n/(n-1)*100}% ${i>=n?100:0}%`,clipPath:tief?LOCH(x-281*k,y-452*k):''});
+  hero.style.visibility='hidden';K('knien2.webp',6,2,0);await wait(220);K('knien2.webp',6,2,1);await wait(240);
   const sp=say('me','Ich nehm den Schlüssel. Langsam. Kein Blickkontakt. Wie beim Jobcenter.');
-  for(const [i,ms] of [[0,200],[1,550],[2,900],[3,700],[4,500],[5,800],[6,350],[7,500]]){
-    KN('schluessel_gully.webp',i);
-    if(i===3){S.f.key=true;drawProps();}
-    await wait(ms);}
-  L.style.display='none';L.style.backgroundImage='';hero.style.visibility='';facing=-1;place();
+  /* langsam hinein, tasten, greifen */
+  for(const [i,ms] of [[2,650],[3,480],[2,420],[3,380],[2,420]]){K('knien2.webp',6,2,i,true);await wait(ms);}
+  S.f.key=true;drawProps();
+  for(const [i,ms] of [[0,380],[1,320],[2,850],[3,260],[4,900]]){K('schluessel2.webp',5,1,i,i<1);await wait(ms);}
+  L.style.display='none';L.style.backgroundImage='';L.style.backgroundSize='';L.style.clipPath='';hero.style.visibility='';facing=-1;place();
   S.inv.push('key');drawInv();await sp;
 }
 async function crocUp(){
   await say('me','Ich greif da jetzt rein. Was soll in einem dunklen Loch in Erkelenz schon lauern?');
   facing=-1;place();await Promise.all([pre('kroko.webp'),pre('kroko-raus.webp'),pre('knien2.webp')]);
   /* Bogen 6x2, Zelle 560x500, stehend 411, Anker 281/452 */
-  const L=$('lift'),KN=(i,x,y,lift=0)=>{const k=heroH(y)/411;
-    Object.assign(L.style,{left:(x-281*k)+'px',top:(y-452*k-lift)+'px',width:560*k+'px',height:500*k+'px',display:'block',backgroundImage:'url(knien2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});};
+  const L=$('lift'),KN=(i,x,y,lift=0,tief)=>{const k=heroH(y)/411;
+    Object.assign(L.style,{left:(x-281*k)+'px',top:(y-452*k-lift)+'px',width:560*k+'px',height:500*k+'px',display:'block',backgroundImage:'url(knien2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`,clipPath:tief?LOCH(x-281*k,y-452*k):''});};
   const x0=S.x,y0=S.y,x1=500,y1=880,kr=$('kroko');
   /* Krokodil schiebt sich im Loch hoch statt zu springen: jedes Bild startet tiefer */
   const raus=async(i,tief,ms)=>{KF('kroko-raus.webp',i);await kr.animate([{transform:`translateY(${tief}px)`},{transform:'translateY(0)'}],{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});};
   KN(0,x0,y0);hero.style.visibility='hidden';
-  for(const [i,ms] of [[0,260],[1,200],[2,420],[3,330],[2,230],[3,230],[2,260],[3,480]]){KN(i,x0,y0);await wait(ms);}
+  for(const [i,ms] of [[0,260],[1,200],[2,420],[3,330],[2,230],[3,230],[2,260],[3,480]]){KN(i,x0,y0,0,i>1);await wait(ms);}
   S.f.croc=true;$('kwrap').style.display='block';raus(0,80,420);await wait(260);
-  KN(4,x0,y0);await wait(520);
+  KN(4,x0,y0,0,true);await wait(520);
   KN(5,x0,y0);await wait(150);KN(6,x0,y0);await wait(130);
   await Promise.all([new Promise(r=>{let t0=null;const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/460),e=1-(1-k)*(1-k);
     KN(k<.4?7:8,x0+(x1-x0)*e,y0+(y1-y0)*e,Math.sin(k*Math.PI)*70);if(k<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);}),
@@ -1987,13 +1997,24 @@ const talkPudel=()=>{if(S.f.rezept)return [['pudel','Jetzt fehlt nur noch das Ei
   ['Mach’s gut.',[['x','Wir gehen hier nicht weg. Der Mops würde es auch gar nicht schaffen.']],'end']]);};
 const BIN=[['klappe','klappe','eine Startklappe mit einem schlackernden Brett'],['rosette','rosette','eine Siegerrosette für den ersten Platz'],['glas','gurke','ein leeres Gurkenglas']];
 async function binDive(){document.querySelectorAll('#amb .wsp').forEach(e=>e.remove());clearTimeout(wsT);wsT=setTimeout(wespeT,rndF(20,40)*1000);
-  await walkRaw(766,760);facing=-1;place();await Promise.all([pre('tonne_wuehlen.webp?v=2'),pre('tonne_offen.webp')]);
-  const L=$('lift'),F=i=>Object.assign(L.style,{left:'445px',top:'325px',width:'430px',height:'445px',display:'block',backgroundImage:'url(tonne_wuehlen.webp?v=2)',backgroundPosition:`${i/7*100}% 0`});
-  hero.style.visibility='hidden';
-  const D=$('tdeckel');
-  for(const [i,ms] of [[0,450],[1,400],[2,350],[3,300],[4,300],[5,320],[3,280],[4,300],[5,450],[6,650],[7,450]]){F(i);D.style.display=i>=1&&i<=6?'block':'none';await wait(ms);}
-  D.style.display='none';
-  L.style.display='none';L.style.backgroundImage='';S.x=766;S.y=760;hero.style.visibility='';facing=-1;place();
+  await Promise.all([pre('tonne2.webp'),pre('tonne_offen.webp'),pre('tonne_muell.webp')]);
+  await walkRaw(690,760,'back');
+  const L=$('lift'),D=$('tdeckel'),F=(i,h=0)=>Object.assign(L.style,{left:'470px',top:185-h+'px',width:'440px',height:'610px',display:'block',backgroundImage:'url(tonne2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});
+  /* Müll fliegt im Bogen aus der Tonne (n 0 Papier, 1 Bananenschale) */
+  const M=(n,x0,y0,x1,h,y1,ms,w=84)=>{const b=document.createElement('div');b.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${w}px;background:url(tonne_muell.webp) ${n*100}% 0/200% 100% no-repeat;pointer-events:none;z-index:${y1<500?10:12}`;stage.appendChild(b);
+    const K=[];for(let t=0;t<=1.001;t+=.1)K.push({transform:`translate(${x0+(x1-x0)*t-w/2}px,${y0+(y1-y0)*t-4*h*t*(1-t)-w/2}px) rotate(${(x1>x0?1:-1)*t*400}deg)`,opacity:t>.95&&y1>500?0:1});
+    return b.animate(K,{duration:ms,easing:'linear',fill:'forwards'}).finished.catch(()=>{}).then(()=>b.remove());};
+  hero.style.visibility='hidden';F(0);await wait(280);
+  F(1);D.style.display='block';await wait(320);
+  F(0);await wait(120);F(2);await wait(300);F(3);await wait(260);
+  F(9,34);await wait(110);F(4);await wait(300);F(5);await wait(200);
+  F(6);await wait(200);F(7);M(0,650,470,470,150,750,850);await wait(230);F(6);await wait(230);F(7);await wait(230);
+  F(8);await wait(260);F(8,9);M(1,700,430,690,190,430,900);await wait(200);F(8);await wait(260);
+  F(7);await wait(220);F(6);await wait(220);F(5);await wait(180);F(9);await wait(220);
+  F(10);await wait(520);F(11);await wait(750);
+  L.style.display='none';L.style.backgroundImage='';L.style.backgroundSize='';S.x=690;S.y=760;facing=-1;hero.style.visibility='';place();
+  await M(1,690,345,640,60,470,420,88);D.style.display='none';await wait(120);
+  await walkRaw(766,760);facing=-1;place();
 }
 async function useBin(){
   const need={klappe:(S.f.attack&&!S.f.tbweg)||!!S.f.wette,rosette:!!S.f.pudelWill,glas:!!S.f.mzDeal};
@@ -2407,9 +2428,9 @@ const HALT=new Set();function halte(u){if(HALT.has(u))return;HALT.add(u);let h=$
 const zweiBilder=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(200)]);
 function pre(u){if(!IMG[u]){halte(u);const i=new Image();i.src=u;IMG[u]=(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(zweiBilder);}return Promise.race([IMG[u],wait(4000)]);}
 /* Vorladen erst nach dem load-Event und nacheinander (2 gleichzeitig), damit die Startseite nicht auf ~25 MB Sprites wartet */
-const PRE_Q=['gepard_schale.webp','idle.webp?v=2','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','hape_geste.webp','salva_geste.webp','metz_geste.webp','tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','fuellen.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp?v=2','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','spiess.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko.webp','knien.webp?v=2','knien2.webp','tonne_wuehlen.webp?v=2','tonne_offen.webp','schluessel_gully.webp','wallball.webp','schlitten.webp','ball.webp','bande-ov.png','shaker.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','spiess_bank.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp?v=3','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp?v=2','hund_pudel_sitz.webp','hund_pudel_sitz_l.webp','hund_basset_sitz.webp','hund_basset_sitz_l.webp','hund_bulldogge_sitz.webp','hund_bulldogge_sitz_l.webp','hund_mops_sitz.webp','hund_mops_sitz_l.webp','hund_dackel_sitz.webp','hund_dackel_sitz_l.webp','hund_corgi_sitz.webp','hund_corgi_sitz_l.webp','hund_chihuahua_sitz.webp','hund_chihuahua_sitz_l.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp?v=2','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp'];
+const PRE_Q=['gepard_schale.webp','idle.webp?v=2','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','hape_geste.webp','salva_geste.webp','metz_geste.webp','tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','fuellen.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp?v=2','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','spiess.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko.webp','knien.webp?v=2','knien2.webp','tonne2.webp','tonne_muell.webp','tonne_offen.webp','schluessel2.webp','wallball2.webp','schlitten.webp','ball.webp','bande-ov.png','shaker.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','spiess_bank.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp?v=3','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp?v=2','hund_pudel_sitz.webp','hund_pudel_sitz_l.webp','hund_basset_sitz.webp','hund_basset_sitz_l.webp','hund_bulldogge_sitz.webp','hund_bulldogge_sitz_l.webp','hund_mops_sitz.webp','hund_mops_sitz_l.webp','hund_dackel_sitz.webp','hund_dackel_sitz_l.webp','hund_corgi_sitz.webp','hund_corgi_sitz_l.webp','hund_chihuahua_sitz.webp','hund_chihuahua_sitz_l.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp?v=2','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp'];
 /* Diese Bilder nur herunterladen: der Code wartet vor dem Zeigen selbst mit pre() darauf. Alles vorab entpackt wären ~380 MB. */
-const LADE=new Set(['gepard_schale.webp','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','rutsche.webp','battlerope2.webp','sledpull2.webp','fuellen.webp','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','sportplatz.webp','vereinsheim2.webp','park.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko.webp','knien.webp?v=2','knien2.webp','tonne_wuehlen.webp?v=2','tonne_offen.webp','schluessel_gully.webp','wallball.webp','gepard_muenze.webp?v=3','hape_muenze.webp','taubeF3.webp','taubenangriff2.webp?v=2','rathaus.webp?v=2','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp']);
+const LADE=new Set(['gepard_schale.webp','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','rutsche.webp','battlerope2.webp','sledpull2.webp','fuellen.webp','kombi2.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','sportplatz.webp','vereinsheim2.webp','park.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko.webp','knien.webp?v=2','knien2.webp','tonne2.webp','tonne_muell.webp','tonne_offen.webp','schluessel2.webp','wallball2.webp','gepard_muenze.webp?v=3','hape_muenze.webp','taubeF3.webp','taubenangriff2.webp?v=2','rathaus.webp?v=2','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp']);
 const lade=u=>new Promise(r=>{halte(u);const i=new Image();i.onload=i.onerror=r;i.src=u;});
 let preKick=null;
 function preQueue(){let n=0;const nx=async()=>{if(n>=2)return;n++;await szFrei();const u=PRE_Q.shift();if(!u){n--;return;}(LADE.has(u)?lade(u):pre(u)).then(()=>{n--;setTimeout(nx,30);});};preKick=()=>{nx();nx();};preKick();}

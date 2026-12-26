@@ -74,10 +74,9 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 .hs.exit.left::after{transform:translate(-30%,-50%) rotate(135deg)}.hs.exit.right::after{transform:translate(-70%,-50%) rotate(-45deg)}
 #gopen{position:absolute;left:0;top:690px;width:350px;height:140px;background:url(gully-offen.webp) 0 0/100% 100%;display:none;pointer-events:none}
 #kwrap{position:absolute;left:0;top:400px;width:400px;height:420px;overflow:hidden;pointer-events:none;display:none;z-index:6;clip-path:path('M0 0 H400 V356 H280 A132 26 -4 0 1 17 373 H0 Z')}
-#kroko{position:absolute;left:14px;top:86px;width:340px;height:340px;background:url(kroko.webp) 0 0/800% 200% no-repeat;transform-origin:50% 82%}
-#kroko.breath{animation:kbreath 2.6s ease-in-out infinite}
+#kroko{position:absolute;left:14px;top:86px;width:340px;height:340px;background:url(kroko2.webp) 0 0/800% 400% no-repeat;transform-origin:164px 222px}
 /* Schatten im Gully: dunkelt nur das Krokodil selbst zur Gully-Kante hin ab */
-#kshade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(25,15,5,0) 62%,rgba(25,15,5,.6) 84%);-webkit-mask:url(kroko.webp) 0 0/800% 200% no-repeat;mask:url(kroko.webp) 0 0/800% 200% no-repeat}
+#kshade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(25,15,5,0) 62%,rgba(25,15,5,.6) 84%);-webkit-mask:url(kroko2.webp) 0 0/800% 400% no-repeat;mask:url(kroko2.webp) 0 0/800% 400% no-repeat}
 #pfahlov{position:absolute;left:833px;top:380px;width:39px;height:160px;background:url(pfahl-ov.png) no-repeat;z-index:13;display:none;pointer-events:none}
 #brunnov{position:absolute;left:1215px;top:390px;width:385px;height:370px;background:url(brunnen-ov.png) no-repeat;z-index:13;display:none;pointer-events:none}
 #stammov{position:absolute;left:885px;top:365px;width:21px;height:184px;background:url(stamm-ov.png) no-repeat;z-index:13;display:none;pointer-events:none}
@@ -147,6 +146,10 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #hero[style*="visibility: hidden"] #stand,#hero[style*="visibility: hidden"] #standb{visibility:visible;opacity:.01}
 #hero.running #stand{display:none}#hero.running #run{display:block}
 #walk{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:231/300;background:url(gehen.webp?v=3) 0 0/800% 100% no-repeat;display:none;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
+/* Gang von hinten und von vorne: Zelle 400x600, Figur 560 hoch, Boden bei 588 */
+#gangh,#gangv{position:absolute;bottom:calc(100% * -12 / 560);left:50%;height:calc(100% * 600 / 560);aspect-ratio:400/600;transform:translateX(-50%);display:none;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
+#gangh{background:url(gang_h.webp) 0 0/800% 100% no-repeat}#gangv{background:url(gang_v.webp) 0 0/600% 100% no-repeat}
+#hero.gh #gangh,#hero.gv #gangv{display:block}#hero.gh #walk,#hero.gh #run,#hero.gv #walk,#hero.gv #run{display:none!important}
 #hero.walking #stand,#hero.walking #standb{display:none!important}#hero.walking #walk{display:block}
 #standb{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:283/484;transform:translateX(-50%);background:url(hinten.webp) 0 0/400% 100% no-repeat;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25));display:none}
 #hero.xl #standb{background-image:url(hinten_xl.webp)}
@@ -224,7 +227,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
     <div id="bandeov"></div><div id="tafelov"></div><div id="pfahlov"></div><div id="stammov"></div><div id="brunnov"></div>
     <div id="pull"></div>
     <div id="pfosten"></div>
-    <div id="hero"><div id="shadow"></div><div id="stand" role="img" aria-label="Der Gepard"></div><div id="idle"></div><div id="standb"></div><img id="gebenI" alt=""><div id="geben"></div><div id="gebenV"></div><div id="walk"></div><div id="run"></div></div>
+    <div id="hero"><div id="shadow"></div><div id="stand" role="img" aria-label="Der Gepard"></div><div id="idle"></div><div id="standb"></div><img id="gebenI" alt=""><div id="geben"></div><div id="gebenV"></div><div id="walk"></div><div id="run"></div><div id="gangh"></div><div id="gangv"></div></div>
     <div id="bubble"></div>
     <div id="hud"></div>
     <div id="top"><button class="btn rund" id="pausebtn" aria-label="Menü" title="Menü (Esc)"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M7 10h26M7 20h26M7 30h26"/></svg></button><button class="btn rund" id="dots" aria-label="Hotspots zeigen" title="Hotspots zeigen (Leertaste)"><svg viewBox="0 0 40 40" width="40" height="40"><circle cx="9" cy="12" r="4" fill="currentColor"/><circle cx="29" cy="9" r="3" fill="currentColor"/><circle cx="21" cy="24" r="5" fill="currentColor"/><circle cx="8" cy="32" r="3" fill="currentColor"/><circle cx="32" cy="31" r="3.5" fill="currentColor"/></svg></button></div>
@@ -397,7 +400,7 @@ const SC={
  roesken:{bg:'roesken_innen.webp',y0:929,y1:930,h0:1000,h1:1000,xmin:720,xmax:720,yo:520,fix:1}
 };
 /* Bilder, die eine Szene sofort zeigt: beim Betreten entpacken */
-const SZB={platz:['fx_zip.webp','fx_zip_bg.webp'],rathaus:['fx_fahne.webp','fx_fahne_bg.webp','fx_gardine.webp'],heim:['tuer_auf2.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp'],roesken:['fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_schale.webp','gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png?v=2','dolomiti-glasgrund.webp','dolomiti-tische-ov.png','hinten.webp'],markt:['kuebel-ov.png','radfahrerin2.webp?v=2','radfahrerin3.webp?v=2'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']};
+const SZB={platz:['fx_zip.webp','fx_zip_bg.webp'],rathaus:['fx_fahne.webp','fx_fahne_bg.webp','fx_gardine.webp'],heim:['tuer_auf2.webp','stoppuhr6.webp','schluessel_tuer.webp','gang_h.webp','gang_u.webp'],roesken:['fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','gepard_geben_hinten.webp','metzgerin_spricht.webp','metzgerin_fuellen.webp','roesken-ov.png?v=2','hinten_xl.webp'],dolinnen:['gepard_schale.webp','gepard_geben_hinten.webp','salva_probe.webp','salva_entsetzt.webp','salva_spricht.webp','dolomiti-ov.png','dolomiti-theke-ov.png?v=2','dolomiti-glasgrund.webp','dolomiti-tische-ov.png','hinten.webp'],markt:['kuebel-ov.png','radfahrerin2.webp?v=2','radfahrerin3.webp?v=2'],dol:['salva_klein.webp','dolomiti-aussen-ov.png','dolomiti-stuehle-ov.png']};
 const szBilder=id=>(SZB[id]||[]).map(u=>pre(u));
 /* Erst aufblenden, wenn alles Sichtbare geladen ist, sonst ploppen Figuren nach (hoechstens 4 s, siehe pre) */
 async function bilderDa(){const U=new Set();
@@ -415,7 +418,7 @@ function vorholen(id){const N=S.f.uhr?NACHBAR[id]:NACHBAR[id].filter(n=>['platz'
   const neu=new Set(U);for(let k=PRE_Q.length-1;k>=0;k--)if(neu.has(PRE_Q[k]))PRE_Q.splice(k,1);PRE_Q.unshift(...neu);if(preKick)preKick();}
 async function goScene(id,x,y){$('dotlay').innerHTML='';const rein=id==='roesken'&&S.scene!=='roesken';if(S.scene==='roesken'&&id!=='roesken')bimmel();
   $('fade').classList.add('on');szLaedt++;await Promise.all([wait(380),pre(SC[id].bg),id==='innen'?pre('theke-ov.png'):0,]);
-  S.scene=id;S.x=x;S.y=y;(S.seen||(S.seen={}))[id]=true;facing=1;hover=null;render();
+  rueckAus();S.scene=id;S.x=x;S.y=y;(S.seen||(S.seen={}))[id]=true;facing=1;hover=null;render();
   await Promise.all([wait(60),bilderDa()]);szLaedt--;$('fade').classList.remove('on');szBilder(id);vorholen(id);if(rein){bimmel();if(wurstGo)wurstGo();}await wait(300);
   if(id==='markt'&&S.f.mtaube&&!S.f.mtweg)setTimeout(mtbFlee,600);
   return [];
@@ -1028,17 +1031,21 @@ function tauben(){
     S.f.tb=true;TB.forEach((t,i)=>land(t,[0,650,1500][i]));};
   TB[0].tm=setTimeout(go,1500);
 }
-const KF=(sheet,i)=>{const p=`${i/7*100}% ${sheet==='kroko-futter.webp'?100:0}%`;$('kroko').style.backgroundPosition=p;const m=$('kshade').style;m.maskPosition=m.webkitMaskPosition=p;};
+/* Bogen 8x4: 0–7 Auftauchen, 8–15 Füttern, 16–27 Zwischenbilder (16 Maul halb auf, 17 vor dem Schnappen, 18 Arme sinken, 19 Blinzeln, 20 Zunge kommt,
+   21 Biss, 22 Kauen, 23 Schlucken, 24 Backe grün, 25 Augen kreiseln an, 26 Kopf sinkt, 27 Abtauchen mit Fahne, 28 Blinzeln zu 7, 29 Kopf hängt ohne Sterne) */
+/* Ab-/Auftauchen: [Kippwinkel, dx, dy]; der Kopf kippt nach hinten, sonst ist die Schnauze breiter als das Loch */
+const KT=(w,x,y)=>`translate(${x}px,${y}px) rotate(${-w}deg)`;
+const KF=i=>{const p=`${i%8/7*100}% ${Math.floor(i/8)/3*100}%`;$('kroko').style.backgroundPosition=p;const m=$('kshade').style;m.maskPosition=m.webkitMaskPosition=p;};
 function drawGully(){
   const P=S.scene==='platz';
   $('gopen').style.display=P&&S.f.open?'block':'none';
   $('kwrap').style.display=P&&S.f.croc&&!S.f.fed?'block':'none';$('kroko').style.transform='';
-  clearTimeout(crocT);crocT=null;$('kroko').classList.remove('breath');
+  clearTimeout(crocT);crocT=null;
   if(P&&S.f.croc){
-    if(S.f.fed)KF('kroko-futter.webp',7);
+    if(S.f.fed)KF(15);
     else{/* Warten: ruhig atmen, ab und zu sabbern bzw. die Zunge rausstrecken */
-      const L=[[5,1500],[7,650],[5,1100],[6,800],[5,1700],[7,500]];cf=0;KF('kroko-raus.webp',5);$('kroko').classList.add('breath');
-      const nx=()=>{const [i,ms]=L[cf];KF('kroko-raus.webp',i);cf=(cf+1)%L.length;crocT=setTimeout(nx,ms);};crocT=setTimeout(nx,1500);}
+      const L=[[5,1900],[19,120],[5,1300],[6,900],[5,1700],[19,120],[5,220],[19,110],[5,1600]];cf=0;KF(5);
+      const nx=()=>{const [i,ms]=L[cf];KF(i);cf=(cf+1)%L.length;crocT=setTimeout(nx,ms);};crocT=setTimeout(nx,1500);}
   }
 }
 
@@ -1634,6 +1641,28 @@ function ropeTex(cx,tex,pts,kr,ph){let d=0;
 /* Fettiges Tau: die Fäuste rutschen am Seil entlang, der Schlitten bleibt stehen, der Gepard landet auf dem Hintern.
    Danach holt er das Tau ein, der Knoten flutscht dabei von allein von der Öse. */
 const FL={cw:500,ch:480,ax:300,ay:468,fig:440,n:9};
+/* Körperbewegung zwischen den gezeichneten Bildern: k = Neigung um den festen Punkt O, y = Versatz, s = Streckung. m() rechnet Punkte der
+   Figur mit um (Seil in den Fäusten). Nur bei Anstrengung, Fall und Landung benutzen, ruhige Posen bleiben still. U = Größe der Figur */
+function leben(el,U){
+  const B={k:0,y:0,s:1},T=[],Zf=(a,b)=>a+Math.random()*(b-a),pc=document.createElement('canvas');let O=[0,0],mot=null,mt=0,vor=performance.now();
+  pc.width=1672;pc.height=941;Object.assign(pc.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:12});stage.appendChild(pc);const px=pc.getContext('2d');
+  const L={
+    bew(f,o){mot=f;mt=performance.now();if(o)O=o;},
+    m(q){return [q[0]-B.k*(q[1]-O[1]),O[1]+B.y+(q[1]-O[1])*B.s];},
+    tick(){const now=performance.now(),dt=Math.min(.05,(now-vor)/1000);vor=now;const z=mot?mot((now-mt)/1000):{},w=z.hart?1:1-Math.exp(-dt*(z.tempo||14));
+      for(const [n,g] of [['k',0],['y',0],['s',1]])B[n]+=((z[n]===undefined?g:z[n])-B[n])*w;if(z.zk)B.k+=z.zk;
+      px.clearRect(0,0,1672,941);
+      for(let i=T.length-1;i>=0;i--){const q=T[i];q.d+=dt;if(q.d>q.l){T.splice(i,1);continue;}const e=q.d/q.l;q.x+=q.vx*dt;q.y+=q.vy*dt;
+        if(q.a==='s'){q.vx*=1-2.6*dt;px.fillStyle=`rgba(196,180,150,${.4*(1-e)*(1-e)})`;px.beginPath();px.ellipse(q.x,q.y,q.r*(1+e*1.5),q.r*(.7+e),0,0,7);px.fill();}
+        else{q.vy+=620*U*dt;if(q.y>q.g){T.splice(i,1);continue;}px.globalAlpha=Math.min(1,(1-e)*3);px.fillStyle='#cfeaf7';px.strokeStyle='rgba(30,60,80,.75)';px.lineWidth=Math.max(.7,U);px.beginPath();px.ellipse(q.x,q.y,q.r,q.r*1.35,Math.atan2(q.vx,-q.vy),0,7);px.fill();px.stroke();px.globalAlpha=1;}}},
+    setz(){const l=parseFloat(el.style.left)||el.offsetLeft,o=parseFloat(el.style.top)||el.offsetTop;el.style.transformOrigin=(O[0]-l)+'px '+(O[1]-o)+'px';el.style.translate='0 '+B.y+'px';el.style.scale='1 '+B.s;el.style.transform=`skewX(${Math.atan(-B.k)}rad)`;},
+    staub(x0,x1,y,n){for(let i=0;i<n;i++)T.push({a:'s',x:Zf(x0,x1),y:y-Zf(1,7)*U,vx:Zf(-110,110)*U,vy:Zf(-32,-8)*U,r:Zf(8,15)*U,l:Zf(.45,.8),d:0});},
+    schweiss(q,g,n){for(let i=0;i<n;i++)T.push({a:'w',x:q[0]+Zf(-26,26)*U,y:q[1]+Zf(-16,16)*U,vx:Zf(-130,110)*U,vy:Zf(-210,-90)*U,r:Zf(2.4,3.8)*U,l:1.1,d:0,g});},
+    ende(){pc.remove();for(const n of ['translate','scale','transformOrigin','transform'])el.style[n]='';}};
+  return L;}
+/* Streckung, die von Bild zu Bild weiterläuft: D = Körperlänge je Bild, v/n = Länge im Bild davor/danach */
+const ueber=(v,d,n,ms)=>{const g=x=>Math.max(.93,Math.min(1.07,x)),a=g((v+d)/2/d),b=g((d+n)/2/d),T=ms/1000,h=Math.min(T/2,.09);
+  return s=>s<h?a+(1-a)*(s/h)*(2-s/h):s>T-h?1+(b-1)*Math.pow(Math.min(1,(s-T+h)/h),2):1;};
 async function flutsch({cx,tex,x,y,KR,lying,knot,coil,plen,ax,ay,H0}){
   const h=heroH(y),u='gepard_flutsch.webp',sl='sledpull2.webp',fl=v=>Math.max(0,Math.min(1,v)),aus=v=>1-(1-v)*(1-v);
   /* Bücken und Einholen so versetzt, dass die Füße dort bleiben, wo er aufgestanden ist */
@@ -1643,46 +1672,83 @@ async function flutsch({cx,tex,x,y,KR,lying,knot,coil,plen,ax,ay,H0}){
   const linie=(A,B,n)=>{const o=[];for(let i=0;i<=n;i++)o.push([A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n]);return o;};
   const boden=X=>y-3+(747-y)*fl((X-x)/(ax-x));
   let fi=0,los=null,laeuft=true,t0=performance.now(),mal=null;
-  const fest=()=>{const g=SPR(sl,fi,x,y,SL),P=a=>[g.l+a[0]*g.k,g.t+a[1]*g.k],F=P(SLG[fi][0]),R=P(SLG[fi][1]),G=[x-18,y-3],hi=[];
+  /* Körperbewegung zwischen den Bildern: k = Neigung (Füße bleiben stehen), r = Drehung, x/y = Versatz, s = Stauchung.
+     m() rechnet jeden Punkt der Figur mit um, damit das Seil in den Fäusten bleibt */
+  const U=h/440,Li=$('lift'),B={k:0,r:0,x:0,y:0,s:1};let O=[x,y],mot=null,mt=0,vor=performance.now(),anker=[FL.ax/FL.cw,FL.ay/FL.ch];
+  const bew=(f,o)=>{mot=f;mt=performance.now();O=o||[x,y];};
+  const m=q=>{const a=q[0]-O[0],b=(q[1]-O[1]),u=a-B.k*b,v=b*B.s,w=B.r*Math.PI/180;return [O[0]+B.x+u*Math.cos(w)-v*Math.sin(w),O[1]+B.y+u*Math.sin(w)+v*Math.cos(w)];};
+  const koerper=now=>{const dt=Math.min(.05,(now-vor)/1000);vor=now;const z=mot?mot((now-mt)/1000):{},w=z.hart?1:1-Math.exp(-dt*(z.tempo||14));
+    for(const [n,g] of [['k',0],['r',0],['x',0],['y',0],['s',1]])B[n]+=((z[n]===undefined?g:z[n])-B[n])*w;if(z.zk)B.k+=z.zk;};
+  const setz=()=>{if(!sprLast)return;const l=parseFloat(Li.style.left),o=parseFloat(Li.style.top);Li.style.transformOrigin=(O[0]-l)+'px '+(O[1]-o)+'px';Li.style.translate=B.x+'px '+B.y+'px';Li.style.rotate=B.r+'deg';Li.style.scale='1 '+B.s;Li.style.transform=`skewX(${Math.atan(-B.k)}rad)`;};
+  /* Tropfen, Staub und Halme liegen vor der Figur */
+  const pc=document.createElement('canvas');pc.width=1672;pc.height=941;Object.assign(pc.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:12});stage.appendChild(pc);const px=pc.getContext('2d'),T_=[];
+  const Zf=(a,b)=>a+Math.random()*(b-a);
+  const fett=(q,n,w)=>{for(let i=0;i<n;i++)T_.push({a:'f',x:q[0]+Zf(-5,5),y:q[1]+Zf(-4,4),vx:Zf(-60,150)*w,vy:Zf(-190,-30)*w,r:Zf(1.8,3.6),l:1.2,d:0});};
+  const staub=(X,n)=>{for(let i=0;i<n;i++){const l=i%2?1:-1;T_.push({a:'s',x:X+l*Zf(10,60),y:y-Zf(2,10),vx:l*Zf(40,130),vy:Zf(-34,-8),r:Zf(9,17),l:Zf(.55,.85),d:0});}
+    for(let i=0;i<9;i++)T_.push({a:'g',x:X+Zf(-70,70),y:y-6,vx:Zf(-110,110),vy:Zf(-300,-150),r:Zf(6,11),l:1.3,d:0,w:Zf(0,6),vw:Zf(-9,9),c:['#5f8a2f','#7ba33c','#4c7327'][i%3]});};
+  const teile=dt=>{px.clearRect(0,0,1672,941);for(let i=T_.length-1;i>=0;i--){const q=T_[i];q.d+=dt;if(q.d>q.l){T_.splice(i,1);continue;}const e=q.d/q.l;q.x+=q.vx*dt;q.y+=q.vy*dt;
+      if(q.a==='s'){q.vx*=1-2.6*dt;px.fillStyle=`rgba(196,180,150,${.42*(1-e)*(1-e)})`;px.beginPath();px.ellipse(q.x,q.y,q.r*(1+e*1.5),q.r*(.7+e),0,0,7);px.fill();continue;}
+      q.vy+=620*dt;if(q.y>y+4){q.y=y+4;q.vx=q.vy=0;q.vw=0;}px.globalAlpha=Math.min(1,(1-e)*3);
+      if(q.a==='f'){px.fillStyle='#e9dfa6';px.strokeStyle='rgba(70,60,25,.75)';px.lineWidth=1;px.beginPath();px.ellipse(q.x,q.y,q.r,q.y>=y+4?q.r*.5:q.r*1.25,0,0,7);px.fill();px.stroke();}
+      else{q.w+=(q.vw||0)*dt;px.strokeStyle=q.c;px.lineWidth=2.2;px.lineCap='round';px.beginPath();px.moveTo(q.x-Math.cos(q.w)*q.r/2,q.y-Math.sin(q.w)*q.r/2);px.lineTo(q.x+Math.cos(q.w)*q.r/2,q.y+Math.sin(q.w)*q.r/2);px.stroke();}
+      px.globalAlpha=1;}};
+  const fest=()=>{const g=SPR(sl,fi,x,y,SL),P=a=>m([g.l+a[0]*g.k,g.t+a[1]*g.k]),F=P(SLG[fi][0]),R=P(SLG[fi][1]),G=[x-18,y-3],hi=[],zt=(performance.now()-mt)/1000;faust=F;
     for(let n=0;n<=30;n++){const q=n/30,v=1-q,c=[R[0]-14,G[1]+4];hi.push([v*v*R[0]+2*v*q*c[0]+q*q*G[0],v*v*R[1]+2*v*q*c[1]+q*q*G[1]]);}
     let T=linie(F,[ax,ay],60);const e=aus(fl((performance.now()-t0)/380));if(e<1){const L=lying(F,y,60);T=T.map((p,i)=>[L[i][0]+(p[0]-L[i][0])*e,L[i][1]+(p[1]-L[i][1])*e]);}
+    else{const am=(fi%2?7:3.2)*Math.exp(-zt*5)+(fi%2?0:.7);T=T.map((p,i)=>[p[0],p[1]+Math.sin(i/60*Math.PI)*am*Math.sin(zt*46)+(fi%2?Math.sin(i/60*Math.PI)*9*fl(zt*7):0)]);}
     ropeTex(cx,tex,hi,KR,7);seil(linie(R,F,8).concat(T));knot(KR);letzt=T;};
   /* losgelassen: das straffe Seil fällt durch und bleibt am Boden liegen, sein Ende vor den Füßen */
-  let letzt=null;const L0=[];for(let i=0;i<=60;i++){const q=i/60,X=E0[0]+(ax-E0[0])*q,g=boden(X);L0.push([X,g+(E0[1]-g)*Math.pow(1-fl(q/.55),2)*(1+q)+Math.sin(q*9)*5*q*(1-q)*2+(ay-g)*Math.pow(q,14)]);}
+  let letzt=null,faust=null;const L0=[];for(let i=0;i<=60;i++){const q=i/60,X=E0[0]+(ax-E0[0])*q,g=boden(X);L0.push([X,g+(E0[1]-g)*Math.pow(1-fl(q/.55),2)*(1+q)+Math.sin(q*9)*5*q*(1-q)*2+(ay-g)*Math.pow(q,14)]);}
   const fallen=()=>{const e=fl((performance.now()-los)/330),q=e*e;seil(letzt.map((p,i)=>[p[0]+(L0[i][0]-p[0])*aus(e),p[1]+(L0[i][1]-p[1])*q+Math.sin(e*Math.PI)*Math.sin(i/60*Math.PI*3)*9]));knot(KR);};
-  const lp=()=>{if(!laeuft)return;cx.clearRect(0,0,1672,941);if(mal)mal();else if(los!==null)fallen();else fest();requestAnimationFrame(lp);};
+  const lp=()=>{if(!laeuft)return;const now=performance.now(),dt=Math.min(.05,(now-vor)/1000);koerper(now);cx.clearRect(0,0,1672,941);if(mal)mal();else if(los!==null)fallen();else fest();setz();teile(dt);requestAnimationFrame(lp);};
   hero.style.visibility='';cx.canvas.style.zIndex=11;const kalt=await warm([[sl,0,x,y,SL],[sl,1,x,y,SL],...[0,1,2,3,4,5,6,7,8].map(i=>[u,i,x,y,FL]),['bueck.webp',0,bx,y,BK]]);hero.style.visibility='hidden';cx.canvas.style.zIndex=10;t0=performance.now();
   fest();lp();await wait(420);
   let rede=false;const wort=say('me','Ich knote das Tau an den Schlitten und zieh. Es flutscht mir durch die Hände wie ein nasser Aal.').then(()=>{rede=true;});
   /* ziehen, bis der Satz fast durch ist: die Hände wandern, der Schlitten nicht */
   const zug=[[0,420],[1,300],[2,400],[3,300],[4,420],[1,280],[2,360],[3,260],[5,460],[1,240],[2,300],[3,220],[5,420],[6,560]];
-  for(let i=0;i<zug.length;i++){if(rede&&i<zug.length-2)i=zug.length-2;fi=zug[i][0];await wait(zug[i][1]);}
+  for(let i=0;i<zug.length;i++){if(rede&&i<zug.length-2)i=zug.length-2;fi=zug[i][0];const kr=Math.min(1,.25+i/9),zi=fi%2===0||fi===5;
+    /* ziehen: langsam nach hinten legen und vor Anstrengung zittern; umgreifen: nach vorn */
+    bew(zi?s=>({k:-(.02+.075*aus(fl(s/.42)))*(.6+.4*kr),s:1-.012*kr*fl(s/.3),y:0,tempo:11,zk:Math.sin(s*74)*.0022*kr}):s=>({k:.035,s:1.006,tempo:13}));
+    if(zi&&faust&&i>1)fett(faust,i>7?3:2,.6);await wait(zug[i][1]);}
   /* abgerutscht */
   const Z=(i,ms,dx=0,dy=0)=>{SPR(u,i,x+dx,y+dy,FL);return wait(ms);};
-  los=performance.now();await Z(0,190);await Z(1,210,0,0);await Z(2,120,0,-10);await Z(2,90);await Z(2,80,0,-7);await Z(2,90);await Z(3,700);
+  const po=[x-95*U,y],fu=[x-81*U,y];los=performance.now();if(faust)fett(faust,9,1.15);
+  /* Fall: erst reißt es ihn nach hinten, dann kippt er über die Ferse, dann der Aufprall mit zwei kleinen Hüpfern */
+  bew(s=>({k:.03-.17*fl(s/.2)*fl(s/.2),hart:1}));await Z(0,190);
+  bew(s=>{const e=fl(s/.23);return {r:4-11*e*e,x:20*U*e,y:5*U*e*e,hart:1};},fu);await Z(1,225);
+  bew(s=>{const a=.13;if(s<a){const e=s/a;return {r:9*(1-e),x:20*U,y:-30*U*(1-e*e),hart:1};}
+    const q=s-a,hu=q<.2?Math.sin(q/.2*Math.PI)*11:q<.32?Math.sin((q-.2)/.12*Math.PI)*4:0;return {r:-5*Math.exp(-q*9)*Math.cos(q*22),x:20*U*(1-aus(fl(q/.42))),y:-hu*U,s:1-.13*Math.exp(-q*13)*Math.cos(q*30),hart:1};},po);
+  setTimeout(()=>{staub(po[0]-8*U,14);stage.animate([{transform:'translate(0,0)'},{transform:'translate(0,6px)'},{transform:'translate(0,-3px)'},{transform:'translate(0,0)'}],{duration:210});},130);
+  await Z(2,500);
+  /* sitzen: ganz ruhig, nur die gezeichneten Posen wechseln */
+  const still=()=>({hart:1});bew(still,po);await Z(3,800);
   await wort;
   let fertig=false;const zwei=say('me','Bei Hyrox gäbe es dafür eine Strafe. Hier gibt es nur Fett an den Fingern.').then(()=>{fertig=true;});
   await Z(4,1900);
-  for(let n=0;!fertig&&n<3;n++){await Z(5,210);await Z(5,150,2,0);await Z(5,150);await Z(5,150,2,0);if(!fertig)await Z(4,900);}
+  for(let n=0;!fertig&&n<3;n++){await Z(5,840);if(!fertig)await Z(4,900);}
   if(!fertig)await Z(4,60);await zwei;
-  await Z(6,300);await Z(7,240);await Z(8,620);
+  /* aufstehen: Schwung holen, hochdrücken, kurz nachfedern */
+  bew(s=>({k:.08*fl(s/.34),s:1+.01*aus(fl(s/.34)),hart:1}));await Z(6,340);
+  bew(s=>({k:.05-.05*fl(s/.3),s:.93+.09*aus(fl(s/.3)),hart:1}));await Z(7,300);
+  bew(s=>({k:-.03*Math.exp(-s*6)*Math.cos(s*12),s:1-.055*Math.exp(-s*9)*Math.cos(s*17)+.006*Math.sin(s*3.6),hart:1}));await Z(8,760);
   /* Seilende vom Boden aufheben */
-  const B=i=>SPR('bueck.webp',i,bx,y,BK),hd={3:[235,317],4:[240,215],5:[238,165],6:[232,145]};
-  for(const [i,ms] of [[0,70],[1,130],[2,150],[3,260]]){B(i);await wait(ms);}
+  const BU=i=>SPR('bueck.webp',i,bx,y,BK),hd={3:[235,317],4:[240,215],5:[238,165],6:[232,145]};
+  const bo=[bx,y],ST=s=>({s:1-.03*Math.exp(-s*14),hart:1}),NIX=()=>({hart:1});
+  for(const [i,ms] of [[0,70],[1,130],[2,150],[3,260]]){bew(i===3?NIX:s=>({s:1+(i===0?-.03:-.05)*fl(s/.14),k:.03*fl(s/.14),hart:1}),bo);BU(i);await wait(ms);}
   /* E = Seilende am Schlitten; H = Hand; solange es hängt, liegt der Rest am Boden */
   let H=E0,ex=ax,ey=ay,ab=false,rolle=0;const LT=plen(L0);
   const weg=(A,X,Y)=>{const g=boden(A[0]+22),n=60,o=[],p0=[A[0]+3,(A[1]+g)/2],p1=[A[0]+22,g];if(X<p1[0]+30){for(let i=0;i<=n;i++){const q=i/n,v=1-q;o.push([v*v*A[0]+2*v*q*(A[0]+4)+q*q*X,v*v*A[1]+2*v*q*Math.max(Y,A[1])+q*q*Y]);}return o;}
     for(let i=0;i<=14;i++){const q=i/14,v=1-q;o.push([v*v*A[0]+2*v*q*p0[0]+q*q*p1[0],v*v*A[1]+2*v*q*(g-2)+q*q*g]);}
     for(let i=1;i<=46;i++){const q=i/46,X1=p1[0]+(X-p1[0])*q;o.push([X1,ab?boden(X1)+Math.sin(X1*.045)*1.6*(1-q)+(Y-boden(X))*q*q*q:boden(X1)+(Y-boden(X))*Math.pow(q,9)]);}return o;};
-  mal=()=>{if(sprLast&&sprLast.url==='bueck.webp'&&hd[sprLast.i]){const q=hd[sprLast.i],k=h/BK.fig;H=[bx+(q[0]-BK.ax)*k,y-(BK.ay-q[1])*k];}
-    else if(sprLast&&sprLast.url===sl){const g=h/SL.fig,q=SLG[sprLast.i];H=[x2+(q[0][0]-SL.ax)*g,y-(SL.ay-q[0][1])*g];if(q[1]){const R=[x2+(q[1][0]-SL.ax)*g,y-(SL.ay-q[1][1])*g];seil(linie(R,H,8));coil([R[0]+(sprLast.i%2?4:34)*g,R[1]],rolle,y,KR);}}
+  mal=()=>{if(sprLast&&sprLast.url==='bueck.webp'&&hd[sprLast.i]){const q=hd[sprLast.i],k=h/BK.fig;H=m([bx+(q[0]-BK.ax)*k,y-(BK.ay-q[1])*k]);}
+    else if(sprLast&&sprLast.url===sl){const g=h/SL.fig,q=SLG[sprLast.i];H=m([x2+(q[0][0]-SL.ax)*g,y-(SL.ay-q[0][1])*g]);if(q[1]){const R=m([x2+(q[1][0]-SL.ax)*g,y-(SL.ay-q[1][1])*g]);seil(linie(R,H,8));coil([R[0]+(sprLast.i%2?4:34)*g,R[1]],rolle,y,KR);}}
     seil(sprLast&&sprLast.url==='bueck.webp'&&sprLast.i===3?L0:weg(H,ex,ey));if(!ab)knot(KR);};
-  for(const [i,ms] of [[4,170],[5,150],[6,150]]){B(i);await wait(ms);}
-  const neu=()=>{cx.clearRect(0,0,1672,941);mal();};
+  for(const [i,ms] of [[4,170],[5,150],[6,150]]){bew(s=>({s:.965+.045*aus(fl(s/.15)),hart:1}),bo);BU(i);await wait(ms);}
+  const neu=()=>{cx.clearRect(0,0,1672,941);mal();setz();};
   /* Hand über Hand einholen: beim ersten Zug rutscht der Knoten von der Öse */
-  const zieh=(i,nach,ms)=>new Promise(r=>{SPR(sl,i,x2,y,SL);neu();const von=ex,vy=ey,ro=rolle,t=performance.now();const s=()=>{const e=fl((performance.now()-t)/ms),q=aus(e);ex=von+(nach-von)*q;ey=vy+(boden(ex)-vy)*(ab?fl(e*3):0);rolle=ab?LT*(1-fl((ex-x2)/(ax-x2))):ro;if(e<1)requestAnimationFrame(s);else r();};s();});
+  const zieh=(i,nach,ms)=>new Promise(r=>{SPR(sl,i,x2,y,SL);bew(i%2?s=>({k:.045,s:1.006,tempo:16}):s=>({k:-.055*aus(fl(s/.2)),s:.99,tempo:15}),[x2,y]);neu();const von=ex,vy=ey,ro=rolle,t=performance.now();const s=()=>{const e=fl((performance.now()-t)/ms),q=aus(e);ex=von+(nach-von)*q;ey=vy+(boden(ex)-vy)*(ab?fl(e*3):0);rolle=ab?LT*(1-fl((ex-x2)/(ax-x2))):ro;if(e<1)requestAnimationFrame(s);else r();};s();});
   SPR(sl,0,x2,y,SL);neu();await wait(200);await zieh(1,ax,240);ab=true;await zieh(2,ax-190,360);await zieh(3,ax-190,200);await zieh(4,ax-390,340);await zieh(1,ax-390,190);await zieh(2,ax-560,320);await zieh(3,ax-560,190);await zieh(0,x2+40,300);
-  await wait(420);laeuft=false;cx.clearRect(0,0,1672,941);S.x=x2;kalt();SPR(sl,0,x2,y,SL);sprOff();
+  bew(s=>({s:1+.006*Math.sin(s*4),tempo:9}),[x2,y]);await wait(420);laeuft=false;pc.remove();for(const n of ['translate','rotate','scale','transformOrigin','transform'])Li.style[n]='';cx.clearRect(0,0,1672,941);S.x=x2;kalt();SPR(sl,0,x2,y,SL);sprOff();
 }
 async function pullSled(){
   if(S.f.sled)return [['me','Der Schlitten ist weg von der Tür. Mehr will ich von ihm nicht.']];
@@ -1733,7 +1799,7 @@ async function pullSled(){
   const H0=hand();cv.style.zIndex=10;
   const x=S.x,y=S.y,KR=heroH(y)/420;hero.style.visibility='hidden';let fi=0,tight0=null;
   const line=(A,B,n)=>{const o=[];for(let i=0;i<=n;i++)o.push([A[0]+(B[0]-A[0])*i/n,A[1]+(B[1]-A[1])*i/n]);return o;};
-  const draw=()=>{const g=SPR('sledpull2.webp',fi,x,y,SL),k=g.k,P=a=>[g.l+a[0]*k,g.t+a[1]*k],ax=sx+14;
+  let LB=null;const draw=()=>{LB.tick();const g=SPR('sledpull2.webp',fi,x,y,SL),k=g.k,P=a=>LB.m([g.l+a[0]*k,g.t+a[1]*k]),ax=sx+14;
     cx.clearRect(0,0,1672,941);
     if(fi<7){const F=P(SLG[fi][0]),R=SLG[fi][1]?P(SLG[fi][1]):null,B=R||F,G=[x-18,y-3],pts=[];
       for(let n=0;n<=30;n++){const u=n/30,v=1-u,c=[B[0]-14,G[1]+4];pts.push([v*v*B[0]+2*v*u*c[0]+u*u*G[0],v*v*B[1]+2*v*u*c[1]+u*u*G[1]]);}
@@ -1741,12 +1807,21 @@ async function pullSled(){
       let T=line(F,[ax,ay],60);if(tight0!==null){const e=Math.min(1,(performance.now()-tight0)/380),ee=1-(1-e)*(1-e);if(e<1){const Ly=lying(F,y,60);T=T.map((p,i)=>[Ly[i][0]+(p[0]-Ly[i][0])*ee,Ly[i][1]+(p[1]-Ly[i][1])*ee]);}}
       ropeTex(cx,tex,(R?line(R,F,8):[]).concat(T),KR,0);knot(KR);}
     else cx.drawImage(gr,240+sx-SLEND,680,370,120);
-    if(P_)P_.style.left=sx+'px';};
+    if(P_)P_.style.left=sx+'px';LB.setz();};
   if(fett){await flutsch({cx,tex,x,y,KR,lying,knot,coil,plen,ax:sx+14,ay,H0});cv.remove();S.inv.push('rope');drawInv();return [];}
-  const jerk=(d,ms)=>new Promise(r=>{const from=sx;let t0=null;const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms);sx=from+d*(1-(1-k)*(1-k));draw();if(k<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});
-  tight0=performance.now();{const st=performance.now();await new Promise(r=>{const lp=()=>{draw();if(performance.now()-st<420)requestAnimationFrame(lp);else r();};lp();});}
-  for(const [f,d,ms,pause] of [[0,-60,420,120],[1,0,330,60],[2,-70,450,120],[3,0,330,60],[4,-70,450,140],[5,-50,500,180],[6,-118,780,250]]){fi=f;draw();if(d)await jerk(d,ms);else await wait(ms);await wait(pause);}
-  fi=7;draw();await wait(900);
+  const jerk=(d,ms)=>new Promise(r=>{const from=sx;let t0=null;let ls=0;const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/ms);sx=from+d*(1-(1-k)*(1-k));if(P_)P_.style.translate=k<.8?'0 '+(Math.random()*1.6-.8)+'px':'';
+    /* die Kufen schaben über den Boden */if(k<.75&&t-ls>45){ls=t;LB.staub(sx+25,sx+190,752,2);}if(k<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});
+  LB=leben($('lift'),heroH(y)/440);let an=true;const O_=[x,y],dauer=()=>{if(!an)return;draw();requestAnimationFrame(dauer);};
+  LB.bew(()=>({k:-.02,tempo:8}),O_);tight0=performance.now();dauer();await wait(420);
+  for(const [f,d,ms,pause] of [[0,-60,420,120],[1,0,330,60],[2,-70,450,120],[3,0,330,60],[4,-70,450,140],[5,-50,500,180],[6,-118,780,250]]){fi=f;
+    if(!d){LB.bew(()=>({k:.04,s:1.006,tempo:13}));await wait(ms);}
+    else{const kr=.7+f*.07;
+      /* erst dagegenstemmen und zittern, dann gibt der Schlitten nach und er fällt ein Stück nach hinten */
+      LB.bew(s=>s<.2?{k:-.035*kr*Math.min(1,s/.12),s:.988,tempo:22,zk:Math.sin(s*80)*.0024*kr}:{k:-.035-.055*kr*Math.exp(-Math.pow((s-.38)/.2,2)),s:1,tempo:15});
+      await wait(200);if(f>3){const g=SPR('sledpull2.webp',fi,x,y,SL);LB.schweiss(LB.m([g.l+150*g.k,g.t+110*g.k]),y,3);}
+      await jerk(d,ms);}
+    await wait(pause);}
+  fi=7;LB.bew(s=>({s:1-.03*Math.exp(-s*12)*Math.cos(s*14),hart:1}));await wait(900);an=false;LB.ende();if(P_)P_.style.translate='';
   cv.remove();S.f.sled=true;drawProps();drawHS();sprOff();
   return [['me','Weg ist frei. Meine Unterarme gehören jetzt offiziell dem Schlitten.'],['me','Das Tau lass ich dran. Ein Schlitten ohne Tau ist wie Heinz ohne Rücken.']];
 }
@@ -1771,8 +1846,9 @@ async function battleRope(){
         cx.drawImage(tex,Math.floor(c),0,1,22,0,-11*KR,1.7,22*KR);}
       d+=sl;}
     cx.setTransform(1,0,0,1,0,0);};
-  const draw=()=>{const g=SPR('battlerope2.webp',fi,BRX,BRY,BR),k=g.k,now=performance.now(),dt=(now-lt)/1000;lt=now;
-    const f=BRG[Math.min(fi,6)],F=[g.l+f[0]*k,g.t+f[1]*k];
+  const LB=leben($('lift'),heroH(BRY)/440),BD=[506,531,566,486,515,560,498];LB.bew(null,[BRX,BRY]);
+  const draw=()=>{if(!run)return;/* sonst zeichnet ein spätes Bild die Figur nach dem Ende noch einmal hin */LB.tick();const g=SPR('battlerope2.webp',fi,BRX,BRY,BR),k=g.k,now=performance.now(),dt=(now-lt)/1000;lt=now;
+    const f=BRG[Math.min(fi,6)],F=LB.m([g.l+f[0]*k,g.t+f[1]*k]);LB.setz();
     if(hy===null)hy=h1=F[1];const r_=Math.min(1,dt*15);h1+=(F[1]-h1)*r_;hy+=(h1-hy)*r_;hist.push([now,hy]);while(hist.length&&hist[0][0]<now-2000)hist.shift();
     cx.clearRect(0,0,1672,941);
     if(held)for(const j of [1,0]){const S0=[F[0]+1,F[1]+(j?2.5:-2.5)],Ee=E[j],pts=[];
@@ -1786,10 +1862,14 @@ async function battleRope(){
     if(run)requestAnimationFrame(draw);};
   draw();await wait(380);
   const bubble=say('me','Battle Rope. Doppelwelle. Mit Gefühl und sehr viel Wut.');let done=false;bubble.then(()=>done=true);
+  /* Blase höher: sonst liegt ihre Spitze beim Hochreißen auf dem Kopf */{const q=$('bubble');q.style.top=parseFloat(q.style.top)-44+'px';}
   const seq=[1,2,3,4,5,6];let i=0;
-  while(!done||i%seq.length){fi=seq[i%seq.length];i++;await wait(150);}
-  fi=0;await wait(300);dropT=performance.now();await wait(340);held=false;if(tp)tp.style.visibility='';fi=7;await wait(650);
-  run=false;await wait(30);cv.remove();sprOff();
+  while(!done||i%seq.length){const v=fi;fi=seq[i%seq.length];i++;
+    /* der ganze Körper federt mit der Welle: hoch strecken, runter in die Knie */
+    const u=ueber(BD[v],BD[fi],BD[seq[i%seq.length]],150),ab=fi%3===0,auf=fi%3===2;LB.bew(s=>({s:u(s),k:ab?.03-.012*Math.min(1,s/.15):auf?-.022:-.004,tempo:30}));
+    if(ab)LB.staub(480,556,531,2);if(auf&&i>6)LB.schweiss([BRX+4,BRY-heroH(BRY)*.85],BRY,1);await wait(150);}
+  fi=0;LB.bew(()=>({tempo:12}));await wait(300);dropT=performance.now();await wait(340);held=false;if(tp)tp.style.visibility='';fi=7;LB.bew(()=>({tempo:20}));await wait(650);
+  run=false;await wait(30);cv.remove();LB.ende();sprOff();
 }
 async function toKnot(){await reachTo(562,518);}
 async function useRope(){
@@ -1812,7 +1892,7 @@ async function greaseKnot(){
 }
 let sprLast=null;
 /* Tür-Sheets sind etwas dunkler gemalt als die Standfigur: angleichen (gemessen am Fell) */
-const SPRB={'tuer_auf2.webp':1.06,'lauf_rein.webp':1.07,'lauf_raus.webp':1.05,'stoppuhr6.webp':1.03};
+const SPRB={'tuer_auf2.webp':1.06,'stoppuhr6.webp':1.03};
 const sprF=(url,k=1)=>{const b=(SPRB[url]||1)*k;return b===1?'':`brightness(${b.toFixed(3)}) drop-shadow(0 10px 6px rgba(0,0,0,.25))`;};
 function SPR(url,i,x,y,o,flip){sprLast={url,i,x,y,o,flip};const L=$('lift'),h=heroH(y)*o.ch/o.fig,w=h*o.cw/o.ch,l=x-w*(flip?o.cw-o.ax:o.ax)/o.cw;
   Object.assign(L.style,{left:l+'px',top:(y-h*o.ay/o.ch)+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:`url(${url})`,backgroundSize:`${(o.n||8)*100}% 100%`,backgroundPosition:`${i/((o.n||8)-1)*100}% 0`,transform:flip?'scaleX(-1)':'',filter:sprF(url)});return {l,t:y-h*o.ay/o.ch,k:w/o.cw,flip};}
@@ -2048,13 +2128,13 @@ async function keyUp(){
 }
 async function crocUp(){
   await say('me','Ich greif da jetzt rein. Was soll in einem dunklen Loch in Erkelenz schon lauern?');
-  facing=-1;place();await Promise.all([pre('kroko.webp'),pre('knien2.webp')]);
+  facing=-1;place();await Promise.all([pre('kroko2.webp'),pre('knien2.webp')]);
   /* Bogen 6x2, Zelle 560x500, stehend 411, Anker 281/452 */
   const L=$('lift'),KN=(i,x,y,lift=0,tief)=>{const k=heroH(y)/411;
     Object.assign(L.style,{left:(x-281*k)+'px',top:(y-452*k-lift)+'px',width:560*k+'px',height:500*k+'px',display:'block',backgroundImage:'url(knien2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`,clipPath:tief?LOCH(x-281*k,y-452*k):''});};
   const x0=S.x,y0=S.y,x1=500,y1=880,kr=$('kroko');
   /* Krokodil schiebt sich im Loch hoch statt zu springen: jedes Bild startet tiefer */
-  const raus=async(i,tief,ms)=>{KF('kroko-raus.webp',i);await kr.animate([{transform:`translateY(${tief}px)`},{transform:'translateY(0)'}],{duration:ms,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.catch(()=>{});};
+  const raus=async(i,tief,ms,e='cubic-bezier(.2,.7,.3,1)')=>{KF(i);await kr.animate([{transform:`translateY(${tief}px)`},{transform:'translateY(0)'}],{duration:ms,easing:e}).finished.catch(()=>{});};
   await vorab(()=>KN(0,x0,y0));KN(0,x0,y0);hero.style.visibility='hidden';
   for(const [i,ms] of [[0,260],[1,200],[2,420],[3,330],[2,230],[3,230],[2,260],[3,480]]){KN(i,x0,y0,0,i>1);await wait(ms);}
   S.f.croc=true;$('kwrap').style.display='block';raus(0,80,420);await wait(260);
@@ -2062,12 +2142,15 @@ async function crocUp(){
   KN(5,x0,y0);await wait(150);KN(6,x0,y0);await wait(130);
   await Promise.all([new Promise(r=>{let t0=null;const st=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/460),e=1-(1-k)*(1-k);
     KN(k<.4?7:8,x0+(x1-x0)*e,y0+(y1-y0)*e,Math.sin(k*Math.PI)*70);if(k<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);}),
-    (async()=>{await wait(60);await raus(1,62,170);await raus(2,48,150);await raus(3,26,140);})()]);
+    (async()=>{await wait(60);const steig=(i,P,ms,e)=>{KF(i);return kr.animate(P.map(q=>({transform:KT(...q)})),{duration:ms,easing:e}).finished.catch(()=>{});};
+      await steig(1,[[30,-26,82],[22,-12,48],[12,0,18]],260,'linear');await steig(16,[[10,0,48],[0,0,8]],120,'linear');await steig(3,[[0,0,24],[0,0,0]],200,'cubic-bezier(.2,.7,.3,1)');})()]);
   KN(9,x1,y1);await wait(300);KN(10,x1,y1);await wait(260);
-  KN(11,x1,y1);S.x=x1;S.y=y1;KF('kroko-raus.webp',4);L.classList.add('shake');await wait(700);L.classList.remove('shake');
+  KN(11,x1,y1);S.x=x1;S.y=y1;KF(17);await wait(90);KF(4);L.classList.add('shake');await wait(660);L.classList.remove('shake');
   L.style.display='none';L.style.backgroundImage='';L.style.backgroundSize='';hero.style.visibility='';facing=-1;place();
+  /* Brüllen mit offenem Maul, zuschnappen, Arme sinken lassen */
+  KF(17);await wait(80);KF(3);await say('kroko','HRRRAAAAAAH!!');
+  for(const [i,ms] of [[17,90],[4,170],[18,190]]){KF(i);await wait(ms);}
   drawGully();drawHS();
-  await say('kroko','HRRRAAAAAAH!!');
   return [['me','WAAAH! Ein Krokodil. Im Gully. Mit Pupillen in zwei verschiedenen Zeitzonen.'],['me','Das erklärt, warum Heinz nicht selbst reingegriffen hat. Rücken. Na klar.']];
 }
 async function feedCroc(){
@@ -2075,15 +2158,27 @@ async function feedCroc(){
   if(!S.f.croc)return [['me','Den Shake in den Gully kippen? Selbst die Kanalisation hat Standards.']];
   drop('shake');
   await say('me','Bitte schön. Vanille, Jahrgang vor drei Wochen, mit einem Hauch Brunnen.');
-  clearTimeout(crocT);crocT=null;$('kroko').classList.remove('breath');
+  clearTimeout(crocT);crocT=null;
   /* Shaker hinstrecken, das Krokodil schnappt ihn sich */
   await walkTo(462-.072*heroH(880),880);facing=-1;place();await Promise.all([pre(SK),pre(IG)]);
-  {const x=skX(true),y=S.y,F=i=>SPR(SK,i,x,y,SKO,true);await vorab(()=>F(8));F(8);hero.style.visibility='hidden';await wait(300);F(9);await wait(700);
-   KF('kroko-futter.webp',0);F(11);await wait(520);
+  {const x=skX(true),y=S.y,F=i=>SPR(SK,i,x,y,SKO,true);await vorab(()=>F(8));F(8);hero.style.visibility='hidden';KF(5);await wait(300);F(9);await wait(340);
+   /* ducken, Maul auf, zuschnappen */
+   for(const [i,ms] of [[16,150],[2,130]]){KF(i);await wait(ms);}
+   KF(8);F(11);await wait(520);
    /* Er sieht zu, zuckt beim Biss zurück und hält sich die Nase zu, sobald es dampft */
    const xi=x+(IGO.F[0]-SKO.F[11])*heroH(y)/530,G=i=>SPR(IG,i,xi,y,IGO,true),L=$('lift');await sprSwap(IG,()=>G(0));
-   const seq=[[0,420,[[0,420]]],[1,420,[[0,420]]],[2,520,[[1,520]]],[3,600,[[1,180],[2,190],[3,230]]],[4,1100,[[3,250],[4,350],[5,170],[6,170],[5,160]]],[5,800,[[6,170],[5,170],[6,170],[5,170],[4,120]]],[6,1000,[[7,1000]]],[7,700,[[4,300],[8,400]]]];
-   for(const [i,ms,re] of seq){KF('kroko-futter.webp',i);if(i===7)$('kroko').style.transform='translateX(-45px)';L.classList.toggle('shake',i===2);for(const [f,d] of re){G(f);await wait(d);}}
+   /* je Schritt: Bilder des Krokodils und Bilder des Gepards laufen nebeneinander */
+   const seq=[[[[8,300]],[[0,300]]],[[[9,230],[21,200]],[[0,430]]],[[[10,520]],[[1,520]],1],
+    [[[22,560],[23,520]],[[1,660],[2,190],[3,230]]],[[[24,320],[12,1100]],[[3,570],[4,350],[5,170],[6,170],[5,160]]],
+    [[[25,230],[13,640]],[[6,170],[5,170],[6,170],[5,170],[4,190]]],[[[26,280],[14,900]],[[7,1180]]]],kr=$('kroko');
+   const spiel=async(A,f)=>{for(const [i,ms] of A){f(i);await wait(ms);}};
+   for(const [k,g,sch] of seq){L.classList.toggle('shake',!!sch);
+    await Promise.all([spiel(k,KF),spiel(g,G)]);}
+   /* abtauchen, dann kommt erst die Fahne hoch */
+   const zu=(v,n,ms,e)=>kr.animate([{transform:v,filter:'none'},{transform:n,filter:'none'}],{duration:ms,easing:e,fill:'forwards'}).finished.catch(()=>{});
+   G(7);KF(29);await kr.animate([[0,0,0],[10,0,16],[22,0,44],[34,-8,74],[42,-28,104],[48,-46,140],[50,-52,235]].map(q=>({transform:KT(...q),filter:`brightness(${Math.max(.45,1-Math.max(0,q[2]-60)/150)})`})),{duration:620,easing:'cubic-bezier(.45,.05,.8,.75)',fill:'forwards'}).finished.catch(()=>{});await wait(260);
+   G(4);KF(27);await zu('translate(-45px,70px)','translate(-45px,0)',260,'cubic-bezier(.2,.7,.3,1)');
+   KF(15);kr.style.transform='translateX(-45px)';kr.getAnimations().forEach(q=>q.cancel());G(8);await wait(600);
    L.classList.remove('shake');sprOff();}
   await wait(100);
   await say('me','Er hisst die weiße Flagge. Bei dem Geruch hätte ich ehrlich gesagt dasselbe getan.');
@@ -2139,7 +2234,7 @@ function tuerBlatt(){let d=$('tuerblatt');if(d)return d;
   d=document.createElement('div');d.id='tuerblatt';Object.assign(d.style,{position:'absolute',left:'907px',top:'250px',width:'220px',height:'432px',background:"url(vereinsheim2.webp) -907px -250px/1672px 941px",transformOrigin:'0 50%',zIndex:6,pointerEvents:'none'});
   const k=document.createElement('div');k.id='tuerkey';Object.assign(k.style,{position:'absolute',left:(1094-907-9.5)+'px',top:(403-250)+'px',width:'17px',height:'42px',background:'url(schluessel_tuer.webp) 0 0/100% 100%',transformOrigin:'50% 6px',display:'none'});
   d.appendChild(k);stage.appendChild(L);stage.appendChild(d);return d;}
-const LI={cw:345,ch:612,ax:191,ay:606,fig:600,n:4},LO={cw:322,ch:618,ax:186,ay:612,fig:600,n:4};
+const LI={cw:400,ch:600,ax:200,ay:588,fig:560,n:8},LO={cw:400,ch:600,ax:200,ay:588,fig:560,n:6};
 function tuerAuf(p,ms){const d=tuerBlatt();return d.animate([{transform:getComputedStyle(d).transform==='none'?'perspective(1100px) rotateY(0deg)':getComputedStyle(d).transform,filter:getComputedStyle(d).filter},{transform:`perspective(1100px) rotateY(${78*p}deg)`,filter:`brightness(${1-.45*p})`}],{duration:ms,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});}
 function tuerWeg(){['tuerblatt','tuerloch'].forEach(i=>{const e=$(i);if(e)e.remove();});const L=$('lift');L.style.clipPath='';L.style.filter=sprLast?sprF(sprLast.url):'';L.style.opacity='';}
 /* Figur an der Tür: d>0 = so tief im Raum (0..1); hinter dem Rahmen geclippt, im Dunkeln abgedunkelt */
@@ -2167,7 +2262,7 @@ async function sprSwap(url,draw){const L=$('lift'),c=L.cloneNode(false),cs=getCo
 async function openDoor(){
   cutLaden();
   await walkTo(1000,705,true);facing=1;place();
-  await Promise.all(['tuer_auf2.webp','stoppuhr6.webp','schluessel_tuer.webp','lauf_rein.webp','lauf_raus.webp','staub.webp'].map(pre));
+  await Promise.all(['tuer_auf2.webp','stoppuhr6.webp','schluessel_tuer.webp','gang_h.webp','gang_u.webp','staub.webp'].map(pre));
   const x=S.x,y=S.y,F=i=>SPR('tuer_auf2.webp',i,x,y,TU,false),L=$('lift');
   await vorab(()=>F(0));hero.style.visibility='hidden';tuerBlatt();
   F(0);await wait(260);F(1);await wait(320);F(2);await wait(260);F(3);await wait(260);F(4);await wait(200);
@@ -2176,15 +2271,16 @@ async function openDoor(){
   $('tuerkey').style.display='block';$('tuerkey').animate([{transform:'rotate(14deg)'},{transform:'rotate(-9deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}],{duration:900,easing:'ease-out'});
   F(7);await wait(380);{const auf=tuerAuf(1,900);await wait(150);F(1);await wait(190);F(0);await auf;}await wait(200);
   /* rein: 1000/705 -> Schwelle 1017/684, dann ins Dunkle */
-  for(let k=0;k<10;k++){const yy=k<4?705-21*k/3:684-(k-3)*5,xx=k<4?1000+17*k/3:1017,d=k<4?0:(k-3)/6,f=()=>tuerSPR('lauf_rein.webp',k%4,xx,yy,LI,d);
-    if(k===0)await sprSwap('lauf_rein.webp',f);else f();await wait(140);}
+  /* Weg und Schrittbilder laufen getrennt: Lage bei jedem Bildaufbau neu, Schrittbild alle 85 ms */
+  const gang=(url,o,n,ms,lage)=>new Promise(r=>{const t0=performance.now();const st=now=>{const q=Math.min(1,Math.max(0,(now-t0)/ms)),[xx,yy,d]=lage(q);tuerSPR(url,Math.floor(q*ms/85)%n,xx,yy,o,d);if(q<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});
+  await sprSwap('gang_h.webp',()=>tuerSPR('gang_h.webp',0,1000,705,LI,0));
+  await gang('gang_h.webp',LI,8,1530,q=>{const k=q*9;return k<3?[1000+17*k/3,705-21*k/3,0]:[1017,684-(k-3)*5,(k-3)/6];});
   L.style.display='none';tuerStaub(true);
   await say('me','Fundkiste ... Handtuch, Handtuch, eine einzelne Socke, ein Ehering, kein Kommentar ... DA!');
   tuerStaub(false);S.f.uhr=true;S.inv=S.inv.filter(i=>i!=='key');S.inv.push('uhr');drawInv();await wait(500);
   /* raus: aus dem Dunkeln frontal auf die Kamera zu, bis 1017/750 */
-  for(let k=0;k<14;k++){const yy=k<6?654+30*k/5:684+(k-5)*66/8,d=k<6?1-k/5:0;
-    if(k===0){const im=new Image();im.src='lauf_raus.webp';try{await im.decode();}catch(e){}}
-    tuerSPR('lauf_raus.webp',k%4,1017,yy,LO,d);if(k===9)tuerAuf(0,700);await wait(140);}
+  setTimeout(()=>tuerAuf(0,700),1500);
+  await gang('gang_u.webp',LO,6,2040,q=>{const k=q*13;return k<5?[1017,654+30*k/5,1-k/5]:[1017,684+(k-5)*66/8,0];});
   /* Stoppuhr-Posen: Bild 5 liegt deckungsgleich auf der Standfigur (Füße bei x+27.4/484·heroH) */
   const gy=750,fx=1017,gx=fx-27.4*heroH(gy)/484,G=i=>SPR('stoppuhr6.webp',i,fx,gy,ST6,false);
   await sprSwap('stoppuhr6.webp',()=>G(0));await wait(450);tuerWeg();S.x=gx;S.y=gy;
@@ -2570,18 +2666,22 @@ function drawInv(){
 function heroH(y){const c=SC[S.scene];if(c.yk&&y<c.yk){const q=c.h0+(c.yk-c.y0)/(c.y1-c.y0)*(c.h1-c.h0);return c.hk+(Math.max(c.y0,y)-c.y0)/(c.yk-c.y0)*(q-c.hk);}
   if(c.yf&&y>c.y1)return c.h1+(Math.min(y,c.yf)-c.y1)/(c.yf-c.y1)*(c.hf-c.h1);if(c.yb!=null&&y<c.y0)return c.hb+((Math.max(c.yb,y)-c.yb)/(c.y0-c.yb))**(c.pb||1)*(c.h0-c.hb);
   if(y<c.y0)return c.h0+(Math.max(c.y0-90,y)-c.y0)/(c.y1-c.y0)*(c.h1-c.h0);return c.h0+(Math.max(c.y0,Math.min(c.y1,y))-c.y0)/(c.y1-c.y0)*(c.h1-c.h0);}
-let bob=0,running=false,fastWalk=false,lastTap=[0,0,0];const runEl=$('run'),walkEl=$('walk');
+let bob=0,running=false,fastWalk=false,lastTap=[0,0,0];const runEl=$('run'),walkEl=$('walk'),gangH=$('gangh'),gangV=$('gangv');
+/* sicht: 's' Seite, 'h' von hinten, 'v' von vorne. rueck: nach dem Weg nach hinten bleibt er kurz mit dem Rücken zu uns stehen */
+let sicht='s',rueck=0;const rueckAus=()=>{clearInterval(rueck);rueck=0;};
 /* Geh- und Laufbild sofort laden; solange eins fehlt, gleitet er in der Standpose statt unsichtbar zu sein */
-const GANG={};for(const u of ['gehen.webp','lauf.webp']){const i=new Image();GANG[u]={i,ok:false};i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>GANG[u].ok=true);};i.src=u==='gehen.webp'?'gehen.webp?v=3':u;}
+const GANG={};for(const u of ['gehen.webp','lauf.webp','gang_h.webp','gang_v.webp','hinten.webp']){const i=new Image();GANG[u]={i,ok:false};i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(()=>{GANG[u].ok=true;halte(u==='gehen.webp'?'gehen.webp?v=3':u);});};i.src=u==='gehen.webp'?'gehen.webp?v=3':u;}
 function place(){
   if(amb)ambUpd();if(S.scene==='markt')kovTief();
   const h=heroH(S.y),w=h;$('bandeov').style.display=S.scene==='sport'&&S.y<456?'block':'none';$('tafelov').style.display=S.scene==='park'&&S.y<848&&S.y>640&&S.x>780&&S.x<1120?'block':'none';$('pfahlov').style.display=S.scene==='platz'&&S.y<536?'block':'none';$('kwrap').style.zIndex=S.scene==='platz'&&S.y<760?13:'';$('stammov').style.display=S.scene==='platz'&&S.y<514?'block':'none';{const bo=S.scene==='platz'&&S.y<735;$('brunnov').style.display=bo?'block':'none';$('water').style.zIndex=bo?14:'';}
   hero.style.height=h+'px';hero.style.width=w+'px';
   hero.style.zIndex=behindTheke?4:10;
-  hero.classList.toggle('xl',S.scene==='roesken');hero.classList.toggle('back',S.scene==='roesken'||BACKSC.includes(S.scene)&&!behindTheke&&S.x>370&&S.x<1260);
+  hero.classList.toggle('xl',S.scene==='roesken');hero.classList.toggle('back',S.scene==='roesken'||BACKSC.includes(S.scene)&&!behindTheke&&S.x>370&&S.x<1260||!!rueck);
   const hs=$(S.f.sled?'p-hsl2':'p-hsl');if(hs)hs.style.zIndex=S.scene==='heim'&&S.y<741&&S.x>parseFloat(hs.style.left)-60&&S.x<parseFloat(hs.style.left)+350?12:'';
   hero.style.transform=`translate(${S.x-w/2}px,${S.y-h+(SC[S.scene].yo||0)}px)`;if(S.scene==='laden')DOGS.forEach(d=>{const e=$('dog-'+d.id);if(e)e.style.zIndex=d.y>S.y?11:9;});
-  if(running){const f=Math.floor(bob)%8,el=fastWalk?runEl:walkEl;el.style.backgroundPosition=`${f/7*100}% 0`;el.style.transform=`translateX(-50%) scaleX(${facing})`;}
+  hero.classList.toggle('gh',running&&sicht==='h');hero.classList.toggle('gv',running&&sicht==='v');
+  if(running&&sicht!=='s'){const n=sicht==='h'?8:6,el=sicht==='h'?gangH:gangV;el.style.backgroundPosition=`${Math.floor(bob)%n/(n-1)*100}% 0`;}
+  else if(running){const f=Math.floor(bob)%8,el=fastWalk?runEl:walkEl;el.style.backgroundPosition=`${f/7*100}% 0`;el.style.transform=`translateX(-50%) scaleX(${facing})`;}
 }
 let walking=null;
 /* Markt: Punkt an der Bank auf der Seite, auf der der Gepard gerade steht (vorne oder hinten), möglichst nah an ihm */
@@ -2655,17 +2755,23 @@ function walkRaw(x,y,free,via){
     for(let i=1;i<Q.length-1;i++){const [px,py]=Q[i-1],[cx,cy,cr]=Q[i],[nx,ny]=Q[i+1],l1=Math.hypot(cx-px,cy-py),l2=Math.hypot(nx-cx,ny-cy),r=Math.min(cr||60,l1/2,l2/2);
       const p0=[cx+(px-cx)*r/l1,cy+(py-cy)*r/l1],p2=[cx+(nx-cx)*r/l2,cy+(ny-cy)*r/l2];for(let k=0;k<=6;k++){const t=k/6,u=1-t;P.push([u*u*p0[0]+2*u*t*cx+t*t*p2[0],u*u*p0[1]+2*u*t*cy+t*t*p2[1]]);}}
     P.push([x,y]);const Ls=[0];for(let i=1;i<P.length;i++)Ls.push(Ls[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const d=Ls[Ls.length-1];
-    const halt=()=>{bob=0;running=false;hero.classList.remove('running','walking');place();walking=null;res();};
+    const halt=()=>{const h=running&&sicht==='h';bob=0;running=false;hero.classList.remove('running','walking');rueckAus();if(h&&GANG['hinten.webp'].ok){const bis=performance.now()+1100;rueck=setInterval(()=>{if(performance.now()>bis||hero.style.visibility==='hidden'){rueckAus();place();}},50);}place();walking=null;res();};
     if(d<4){halt();return;}
     const at=s=>{let i=1;while(i<Ls.length-1&&Ls[i]<s)i++;const l=Ls[i]-Ls[i-1]||1,k=(s-Ls[i-1])/l;return [P[i-1][0]+(P[i][0]-P[i-1][0])*k,P[i-1][1]+(P[i][1]-P[i-1][1])*k,P[i][0]-P[i-1][0]];};
     facing=at(1)[2]<-1?-1:at(1)[2]>1?1:facing;
-    const cls=fastWalk?'running':'walking',v=(fastWalk?620:290)/1000;let t0=null,weg=0;bob=0;running=true;hero.classList.remove('running','walking');if(GANG[fastWalk?'lauf.webp':'gehen.webp'].ok)hero.classList.add(cls);
+    /* Ansicht je Wegstück: steil nach hinten bzw. vorne eigene Bilder. Mit Hysterese; Stücke unter 0,4 Figurhöhen übernehmen die Nachbaransicht */
+    const N=Math.max(1,Math.ceil(d/8)),A=[];{let a='s';
+      for(let i=0;i<=N;i++){const s=d*i/N,u=at(Math.max(0,s-14)),w=at(Math.min(d,s+14)),vx=Math.abs(w[0]-u[0]),vy=w[1]-u[1],q=Math.abs(vy)/(vx+.01),b=vy<0?'h':'v';
+        if(behindTheke||!GANG[fastWalk?'lauf.webp':'gehen.webp'].ok||!GANG[b==='h'?'gang_h.webp':'gang_v.webp'].ok)a='s';else if(a==='s'?q>1.05:q<.7)a=a==='s'?b:'s';else if(a!=='s')a=b;A.push(a);}
+      const kurz=.4*heroH(S.y);for(let i=0;i<=N;){let j=i;while(j<=N&&A[j]===A[i])j++;const n=i>0?A[i-1]:j<=N?A[j]:A[i];if((j-i)*8<kurz&&!(i===0&&j>N))A.fill(n,i,j);i=j;}}
+    const blick=s=>A[Math.min(N,Math.round(s/d*N))];rueckAus();sicht=blick(0);
+    const cls=fastWalk?'running':'walking',v=(fastWalk?620:290)/1000;let t0=null,weg=0;bob=0;running=true;hero.classList.remove('running','walking');if(GANG[fastWalk?'lauf.webp':'gehen.webp'].ok)hero.classList.add(cls);place();
     const step=t=>{
       if(job.cancel){res();return;}
       if(t0===null)t0=t;
       /* weit hinten im Bild halb so schnell, mit weichem Übergang; Schrittzahl passt immer zur aktuellen Größe */
-      const tief=behindTheke?0:Math.max(0,Math.min(1,(c.y0-S.y)/40)),ds=Math.min(d-weg,(t-t0)*v/(1+tief));t0=t;weg+=ds;
-      const q=at(weg);S.x=q[0];S.y=q[1];if(q[2]<-1)facing=-1;else if(q[2]>1)facing=1;bob+=ds/(heroH(S.y)*(fastWalk?.16:.075));place();
+      const tief=behindTheke?0:Math.max(0,Math.min(1,(c.y0-S.y)/40)),ds=Math.min(d-weg,Math.min(60,t-t0)*v*(sicht==='s'?1:.62)/(1+tief));t0=t;weg+=ds;const sv=sicht;sicht=blick(weg);if(sv!==sicht)bob=0;
+      const q=at(weg);S.x=q[0];S.y=q[1];if(q[2]<-1)facing=-1;else if(q[2]>1)facing=1;bob+=ds/(heroH(S.y)*(sicht==='h'?(fastWalk?.075:.047):sicht==='v'?(fastWalk?.1:.062):fastWalk?.16:.075));place();
       if(weg<d-.01)requestAnimationFrame(step);else{S.x=x;S.y=y;halt();}
     };
     requestAnimationFrame(step);
@@ -2683,9 +2789,9 @@ function pre(u){if(!IMG[u]){halte(u);const i=new Image();i.src=u;IMG[u]=(i.decod
 /* Vor einer Animation: Vorladen anhalten und bis 15 s auf genau diese Bilder warten, sonst waere die Figur bei langsamem Netz kurz weg */
 async function hol(...L){szLaedt++;try{await Promise.all(L.filter(Boolean).map(u=>{pre(u);return Promise.race([IMG[u],wait(40000)]);}));}finally{szLaedt--;}}
 /* Vorladen erst nach dem load-Event und nacheinander (2 gleichzeitig), damit die Startseite nicht auf ~25 MB Sprites wartet */
-const PRE_Q=['gepard_schale.webp','idle.webp?v=2','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_gardine.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','hape_geste.webp','salva_geste.webp','metz_geste.webp','tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','shaker_auf.webp?v=2','gepard_heben.webp','gepard_griff.webp','gepard_seil.webp','gepard_flutsch.webp','gepard_eis.webp','gepard_nimm.webp','spiess_boden.webp','pfeife_haengt.webp','gepard_tuch.webp','gepard_igitt.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp?v=2','kombi3.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko.webp','knien.webp?v=2','knien2.webp','tonne2.webp','tonne_muell.webp','tonne_offen.webp','schluessel2.webp','wallball2.webp','gepard_spiess.webp','gepard_glas.webp','spiess_bank2.webp','schlitten.webp','ball.webp?v=2','bande-ov.png','shaker_neu.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png?v=2','dolomiti-glasgrund.webp','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp?v=3','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp?v=2','hund_pudel_regung.webp','hund_basset_regung.webp','hund_bulldogge_regung.webp','hund_mops_regung.webp','hund_dackel_regung.webp','hund_corgi_regung.webp','hund_chihuahua_regung.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp?v=2','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp'];
+const PRE_Q=['gepard_schale.webp','idle.webp?v=2','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_gardine.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','hape_geste.webp','salva_geste.webp','metz_geste.webp','tafel-ov.png','laeufer_a.webp','laeufer_b.webp','laeufer_c.webp','laeufer_d.webp','staub.webp','pfahl-ov.png','brunnen-ov.png','stamm-ov.png','rutsche.webp','seil_tex.png','battlerope2.webp','sledpull2.webp','shaker_auf.webp?v=2','gepard_heben.webp','gepard_griff.webp','gepard_seil.webp','gepard_flutsch.webp','gepard_eis.webp','gepard_nimm.webp','spiess_boden.webp','pfeife_haengt.webp','gepard_tuch.webp','gepard_igitt.webp','tau_platz.webp','tau_knoten.webp','sprechen.webp?v=2','kombi3.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','tau_boden.webp','kork.webp','pfeife.webp','i_rope.webp','i_pfeife.webp','i_lappen.webp','i_tuch.webp','i_klappe.webp','i_klappeg.webp','i_kork.webp','i_key.webp','brunnenplatz.webp','sportplatz.webp','vereinsheim2.webp','park.webp','lauf.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko2.webp','knien.webp?v=2','knien2.webp','tonne2.webp','tonne_muell.webp','tonne_offen.webp','schluessel2.webp','wallball2.webp','gepard_spiess.webp','gepard_glas.webp','spiess_bank2.webp','schlitten.webp','ball.webp?v=2','bande-ov.png','shaker_neu.webp','cheetah-uhr5.webp','taube1.webp?v=2','taube2.webp?v=2','taube3.webp?v=2','taube_dicke.webp','blatt0.webp','gepard_muenze.webp?v=3','hape_muenze.webp','i_shake.webp','i_spiess2.webp','taubeF1.webp','taubeF2.webp','taubeF3.webp','feder.webp','taubenangriff2.webp?v=2','i_uhr.webp','i_uhrok.webp','i_spiess.webp','i_kaugummi.webp','i_angel.webp','i_muenze.webp','i_batterie.webp','i_chip.webp','mann_peek.webp?v=2','rathaus.webp?v=2','gitterL.webp?v=4','gitter.webp?v=3','schale.webp','hape_talk.webp','hape_run.webp?v=3','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png?v=2','dolomiti-glasgrund.webp','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gehen.webp?v=3','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_sitzen.webp?v=2','hund_pudel_regung.webp','hund_basset_regung.webp','hund_bulldogge_regung.webp','hund_mops_regung.webp','hund_dackel_regung.webp','hund_corgi_regung.webp','hund_chihuahua_regung.webp','eis_hund_1.webp','eis_hund_2.webp','eis_hund_3.webp','eis_hund_4.webp','eis_hund_5.webp','eis_hund_6.webp','i_rosette.webp','i_glas.webp','i_glasok.webp','i_wurst.webp','i_rezept.webp','i_probe.webp','hund_pudel_l.webp','hund_basset_l.webp','hund_bulldogge_l.webp','hund_mops_l.webp','hund_dackel_l.webp','hund_corgi_l.webp','hund_chihuahua_l.webp','hund_pudel.webp','hund_pudel_spricht.webp','hund_basset.webp','hund_bulldogge.webp','hund_mops.webp','hund_dackel.webp','hund_corgi.webp','hund_chihuahua.webp','gepard_geben_vorne.webp?v=2','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp'];
 /* Diese Bilder nur herunterladen: der Code wartet vor dem Zeigen selbst mit pre() darauf. Alles vorab entpackt wären ~380 MB. */
-const LADE=new Set(['gepard_schale.webp','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_gardine.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','rutsche.webp','battlerope2.webp','sledpull2.webp','shaker_auf.webp?v=2','gepard_heben.webp','gepard_griff.webp','gepard_seil.webp','gepard_flutsch.webp','gepard_eis.webp','gepard_nimm.webp','spiess_boden.webp','spiess_bank2.webp','pfeife_haengt.webp','gepard_spiess.webp','gepard_tuch.webp','gepard_glas.webp','gepard_igitt.webp','kombi3.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','sportplatz.webp','vereinsheim2.webp','park.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko.webp','knien.webp?v=2','knien2.webp','tonne2.webp','tonne_muell.webp','tonne_offen.webp','schluessel2.webp','wallball2.webp','gepard_muenze.webp?v=3','hape_muenze.webp','taubeF3.webp','taubenangriff2.webp?v=2','rathaus.webp?v=2','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png?v=2','dolomiti-glasgrund.webp','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp']);
+const LADE=new Set(['gepard_schale.webp','gepard_klopfen_tief.webp?v=2','fx_zip.webp','fx_zip_bg.webp','fx_fahne.webp','fx_fahne_bg.webp','fx_gardine.webp','fx_wurst_bg.webp','fx_wurst0.webp','fx_wurst1.webp','fx_wurst2.webp','kuebel-ov.png','radfahrerin2.webp?v=2','rk-fenster-ov.webp','rk-baum-ov.webp','rk-oma-v.webp?v=2','rk-oma-h.webp?v=2','rk-rad-v.webp?v=3','rk-rad-h.webp?v=3','rk-rad2-v.webp?v=2','rk-rad2-h.webp?v=2','radfahrerin3.webp?v=2','gepard_parkbank.webp','rutsche.webp','battlerope2.webp','sledpull2.webp','shaker_auf.webp?v=2','gepard_heben.webp','gepard_griff.webp','gepard_seil.webp','gepard_flutsch.webp','gepard_eis.webp','gepard_nimm.webp','spiess_boden.webp','spiess_bank2.webp','pfeife_haengt.webp','gepard_spiess.webp','gepard_tuch.webp','gepard_glas.webp','gepard_igitt.webp','kombi3.webp','klappen.webp','pfeifen.webp?v=2','bueck.webp','sportplatz.webp','vereinsheim2.webp','park.webp','gully-offen.webp','deckel-fail2.webp','deckel-lift2.webp','deckel-flug.webp','klimmzug2.webp','pfosten2.webp','kroko2.webp','knien.webp?v=2','knien2.webp','tonne2.webp','tonne_muell.webp','tonne_offen.webp','schluessel2.webp','wallball2.webp','gepard_muenze.webp?v=3','hape_muenze.webp','taubeF3.webp','taubenangriff2.webp?v=2','rathaus.webp?v=2','theke-ov.png','salva_spricht.webp','salva_klein.webp','dolomiti-aussen-ov.png','metzgerin_spricht.webp','dolomiti-ov.png','roesken-ov.png?v=2','dolomiti-theke-ov.png?v=2','dolomiti-glasgrund.webp','dolomiti-stuehle-ov.png','dolomiti-tische-ov.png','hinten.webp','hinten_xl.webp','gepard_hack.webp','dicke_hack.webp','gepard_wedeln.webp','gepard_geben_hinten.webp','hund_pudel_rezept.webp','hund_pudel_lauf.webp','hund_basset_lauf.webp','hund_bulldogge_lauf.webp','hund_mops_lauf.webp','hund_dackel_lauf.webp','hund_corgi_lauf.webp','hund_chihuahua_lauf.webp']);
 const lade=u=>new Promise(r=>{halte(u);const i=new Image();i.onload=i.onerror=r;i.src=u;});
 let preKick=null;
 function preQueue(){let n=0;const nx=async()=>{if(n>=2)return;n++;await szFrei();const u=PRE_Q.shift();if(!u){n--;return;}(LADE.has(u)?lade(u):pre(u)).then(()=>{n--;setTimeout(nx,30);});};preKick=()=>{nx();nx();};preKick();}
@@ -2789,7 +2895,7 @@ async function idlePlay(){idleOn=true;const g=IDLE_G[idleN++%IDLE_G.length],el=$
 setInterval(()=>{if(performance.now()-idleLast>9000+Math.random()*4000&&idleOk())idlePlay();},1000);
 const standEl=$('stand');let mouthLast=0;
 const mouth=i=>{standEl.style.backgroundPosition=`${i/7*100}% 0`;};
-function talkStart(){if(hero.classList.contains('back')){let l=0;const id=setInterval(()=>{let i;do{i=1+Math.floor(Math.random()*3);}while(i===l);l=i;backF(i);},420);backF(1+Math.floor(Math.random()*3));return id;}const id=setInterval(()=>{const pool=[1,2,3,4,5,7,2,1,3,5];let i;
+function talkStart(){if(rueck){rueckAus();place();}if(hero.classList.contains('back')){let l=0;const id=setInterval(()=>{let i;do{i=1+Math.floor(Math.random()*3);}while(i===l);l=i;backF(i);},420);backF(1+Math.floor(Math.random()*3));return id;}const id=setInterval(()=>{const pool=[1,2,3,4,5,7,2,1,3,5];let i;
   do{i=Math.random()<.06?6:pool[Math.floor(Math.random()*pool.length)];}while(i===mouthLast);mouthLast=i;mouth(i);},115);mouth(2);return id;}
 function talkStop(id){clearInterval(id);mouthLast=0;mouth(0);backF(0);}
 /* Flávio: 12 Sprechframes (A1-A8, B1-B4), 0 = Schnabel zu */

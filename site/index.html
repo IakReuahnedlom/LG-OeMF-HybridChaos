@@ -386,8 +386,8 @@ const PROPS=[
  {id:'pfeife',art:'pfeifeS',sc:'sport',x:60.5,y:322,w:12,h:29.5,show:()=>!S.f.pfeife,glow:true},
  {id:'spiess',art:'spiessP',sc:'platz',x:1092,y:556,w:42,h:12,show:()=>!S.f.spiess},
  {id:'sbank',art:'sbankS',sc:'markt',x:1053.7,y:878.4,w:84.4,h:22.1,show:()=>!!S.f.sbank},
- {id:'schild',art:'schildS',sc:'laden',x:747,y:627,w:91,h:160,show:()=>!S.f.stock},
- {id:'pappe',art:'pappeS',sc:'laden',x:768,y:739,w:91,h:49.5,show:()=>!!S.f.stock},
+ {id:'schild',art:'schildS',sc:'laden',x:747,y:627,w:91,h:160,show:()=>!S.f.stock||!S.f.hundeweg},
+ {id:'pappe',art:'pappeS',sc:'laden',x:768,y:739,w:91,h:49.5,show:()=>!!S.f.stock&&!!S.f.hundeweg},
  {id:'kg',art:'kgS',sc:'markt',x:628,y:898,w:26,h:16,show:()=>!S.f.kaugummi},
  {id:'gitterL',art:'gitterLS',sc:'rathaus',x:1159.9,y:834.7,w:249.9,h:85,show:()=>!S.f.laub&&!S.f.coin},
  {id:'gitter',art:'gitterS',sc:'rathaus',x:1159.9,y:834.7,w:249.9,h:85,show:()=>!!S.f.laub&&!S.f.coin},
@@ -889,7 +889,7 @@ function mtbTick(){let d=200;
 setTimeout(mtbTick,500);
 const GH={cw:429,ch:429,ax:216,ay:414,fig:393,n:6,F:[-0.9,1.3,18.1,9.3,9.7,10.3]};
 async function hackAnim(){
-  await Promise.all([pre('gepard_hack.webp'),pre('dicke_hack.webp')]);
+  await Promise.all([hol('gepard_hack.webp'),hol('dicke_hack.webp')]);
   const el=$('mtb'),x=S.x,y=S.y,k=.35,cw=214.5,W2=cw*k,fx=MTB.x0,fy=MTB.y;mtbWalk=true;
   const pg=(i,dy=0,rot=0)=>Object.assign(el.style,{display:'block',width:W2+'px',height:W2+'px',left:(fx-(cw-116)*k)+'px',top:(fy+dy-200.5*k)+'px',
     backgroundImage:'url(dicke_hack.webp)',backgroundSize:'600% 100%',backgroundPosition:`${i/5*100}% 0`,transform:`scaleX(-1) rotate(${rot}deg)`,transformOrigin:'50% 90%',zIndex:12});
@@ -923,7 +923,7 @@ async function ruMove(i,a,b,ms,ease){const t0=performance.now();await new Promis
   ruF(typeof i==='function'?i(p):i,a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q);if(p<1)requestAnimationFrame(st);else r();};requestAnimationFrame(st);});}
 async function rutschen(){
   await say('me','Ich rutsch einmal. Rein wissenschaftlich.');
-  await pre('rutsche.webp');await walkRaw(986,503,'deep');facing=-1;place();
+  await hol('rutsche.webp');await walkRaw(986,503,'deep');facing=-1;place();
   hero.style.transition='opacity .35s';hero.style.opacity=0;await wait(450);hero.style.visibility='hidden';hero.style.opacity=1;hero.style.transition='';
   const L=$('lift');$('pfahlov').style.display=$('stammov').style.display='block';
   L.style.opacity=0;ruF(0,926,468);L.style.transition='opacity .3s';await wait(30);L.style.opacity=1;await wait(650);L.style.transition='';
@@ -946,7 +946,7 @@ function tbFly(t,x0,y0,s0,x1,y1,s1,T,flip,arc){const k0=t.k,el=$(t.id);el.style.
 async function tbAttack(){
   if(S.scene!=='platz')return;
   await walkTo(1070,830);facing=1;place();
-  const img=new Image();img.src='taubenangriff2.webp?v=2';try{await img.decode();}catch(e){await pre('taubenangriff2.webp?v=2');}
+  const img=new Image();img.src='taubenangriff2.webp?v=2';try{await img.decode();}catch(e){await hol('taubenangriff2.webp?v=2');}
   tbRun++;TB.forEach(t=>clearTimeout(t.tm));
   let x=S.x;const y=S.y,H=heroH(y),k=H*(482/484)/TA.fig;
   /* Zeichenfläche: harte Posenwechsel, kein Überblenden */
@@ -1256,10 +1256,9 @@ const HS=[
  {id:'sbank',sc:'markt',n:'Grillspieß',r:[1050,866,92,42],st:[1180,985,'front'],show:()=>!!S.f.sbank&&!!S.f.mtaube,ul:()=>'Nehmen',
   look:['Mein Grillspieß. Blitzblank. Die dicke Taube hat gründlich gearbeitet.'],
   use:async()=>{await walkTo(1180,985,'front');facing=-1;place();
-    /* solange die Dicke noch daneben sitzt, traut er sich nicht */
-    if(!S.f.mtweg)return [['me','Ich nehm den Spieß wieder mit. Sie guckt mich an, als hätte ich ihr den Teller weggezogen.']];
+    const da=!S.f.mtweg&&!mtbWalk;/* die Dicke sitzt noch daneben und guckt */
     await bankSpiess(false,()=>{S.f.sbank=false;S.inv.push('spiess');drawInv();drawProps();drawHS();});
-    return [['me','Mein Grillspieß. Blitzblank. Die dicke Taube hat gründlich gearbeitet.']];}},
+    return [['me',da?'Ich nehm den Spieß wieder mit. Sie guckt mich an, als hätte ich ihr den Teller weggezogen.':'Mein Grillspieß. Blitzblank. Die dicke Taube hat gründlich gearbeitet.']];}},
  {id:'kuebel',sc:'markt',n:'Blumenkübel',r:[1495,712,177,95],st:[1440,770],
   look:['Geranien. Im Kreis Heinsberg das offizielle Zeichen für: Hier hat sich jemand Mühe gegeben.']},
  /* Rathaus */
@@ -1292,17 +1291,17 @@ const HS=[
      return [['me','Langsam runter. Andrücken. Hoch.'],['me','Zwei Euro. Klebrig, aber gesetzliches Zahlungsmittel.'],['me','Sehr klebrig. Der Kaugummi gibt sie nicht mehr her.']];}}},
  /* Laufladen außen */
  {id:'lad2dol',sc:'laden',n:'Zum Eiscafé',to:'dol',r:[0,770,77,160],st:[90,850],exit:'left',go:()=>goScene('dol',1580,870)},
- {id:'lad2mk',sc:'laden',n:'Zum Marktplatz',to:'markt',r:[1595,770,77,160],st:[1590,850],exit:'right',go:()=>goScene('markt',90,775)},
+ {id:'lad2mk',sc:'laden',n:'Zum Marktplatz',to:'markt',r:[1595,672,77,160],st:[1590,850],exit:'right',go:()=>goScene('markt',90,775)},
  {id:'ladtuer',sc:'laden',n:'Eingang',r:[405,450,135,300],st:()=>dogBlock()?ladSide(S.x<480?0:999):[470,790],exit:'up',go:async()=>{if(dogBlock()){await run([['me','Ich will gerade rein, da knurrt die Bulldogge. Streikbrecher sind hier nicht gern gesehen.'],['me','Sieben Hunde gegen einen Geparden. Rein rechnerisch gewinne ich. Rein praktisch bleib ich draußen.']]);return;}return goScene('innen',550,900);}},
  {id:'ladschrift',sc:'laden',n:'Schriftzug',r:[410,190,760,135],st:[790,800],
   look:['Laufen ist fein. Sagt der Laden. Meine Waden sehen das heute anders.']},
  {id:'ladlif',sc:'laden',n:'Schild',r:[735,455,120,115],st:[790,800],
   look:['Laufen ist fein. Sagt der Laden. Meine Waden sehen das heute anders.']},
- {id:'protest',sc:'laden',n:'Protestschild',ul:()=>'Nehmen',r:[742,612,104,178],st:v=>dogBlock()?ladSide(999):v==='use'?[720,800]:[880,810],show:()=>!S.f.stock,
+ {id:'protest',sc:'laden',n:'Protestschild',ul:()=>'Nehmen',r:[742,612,104,178],st:v=>dogBlock()?ladSide(999):v==='use'?[720,800]:[880,810],show:()=>!S.f.stock||!S.f.hundeweg,/* alte Spielstände: Schild bleibt, solange gestreikt wird */
   look:()=>S.f.hundeweg?['„FIFFI ZURÜCK!“ Der Streik ist vorbei, das Schild hat frei.']:['„FIFFI ZURÜCK!“ Auf einem langen, angespitzten Stock. Falls die Verhandlungen scheitern.'],
   use:async()=>{if(!S.f.hundeweg)return [['me','Die Bulldogge guckt. Das Schild gehört der Bewegung.']];
     await schildStock();return [['me','Der Streik ist vorbei. Der Stock ist noch gut.']];}},
- {id:'pappe',sc:'laden',n:'Pappe',r:[764,734,100,56],st:[880,810],show:()=>!!S.f.stock,
+ {id:'pappe',sc:'laden',n:'Pappe',r:[764,734,100,56],st:[880,810],show:()=>!!S.f.stock&&!!S.f.hundeweg,
   look:['„FIFFI ZURÜCK!“, jetzt ohne Stock. Auf Augenhöhe mit der Zielgruppe.']},
  {id:'ladfenster',sc:'laden',n:'Schaufenster',r:[930,440,385,340],st:[1100,800],
   look:['Laufschuhe für 180 Euro. Damit läuft man nicht schneller, aber man sieht beim Langsamlaufen besser aus.']},
@@ -1406,7 +1405,7 @@ const hsName=h=>h.to&&!(S.seen&&S.seen[h.to])?'?':typeof h.n==='function'?h.n():
 /* Griff in die Chipschale auf der Theke, von hinten gesehen. Die Hand trifft die Schale nur vom Standpunkt 684/845 aus */
 const SCH={cw:500,ch:550,ax:200,ay:550,fig:550,n:8};
 async function schaleGreifen(half,grab){
-  await pre('gepard_schale.webp');const x=S.x,y=S.y;facing=1;place();
+  await hol('gepard_schale.webp');const x=S.x,y=S.y;facing=1;place();
   await vorab(()=>SPR('gepard_schale.webp',0,x,y,SCH));hero.style.visibility='hidden';
   for(const [i,ms] of [[0,220],[1,110],[2,110],[3,150],[4,280],[5,190],[6,130],[5,190],[6,110],[7,700],[1,140],[0,200]]){SPR('gepard_schale.webp',i,x,y,SCH);if(i===7&&grab)grab();await wait(ms);}
   sprOff();
@@ -1437,7 +1436,7 @@ async function bankSitzen(x,y,free,Hs,line,spaet,vor=0){
 /* Parkbank: eigene Sitz-Bilder, passgenau auf die schräge Bank gezeichnet (Bild liegt fest auf der Szene) */
 const PBS=[1521,636],PBB={l:1461.06,t:396.45,w:189.42,h:247.22,n:5};
 async function parkSitzen(){
-  await pre('gepard_parkbank.webp');const L=$('lift');sprLast=null;
+  await hol('gepard_parkbank.webp');const L=$('lift');sprLast=null;
   const f=i=>Object.assign(L.style,{left:PBB.l+'px',top:PBB.t+'px',width:PBB.w+'px',height:PBB.h+'px',display:'block',backgroundImage:'url(gepard_parkbank.webp)',backgroundSize:PBB.n*100+'% 100%',backgroundPosition:i/(PBB.n-1)*100+'% 0',transformOrigin:'31.8% 94.9%',transform:i?'':'scale('+(heroH(PBS[1])/201.7).toFixed(3)+')'});
   /* Erst unsichtbar vorzeichnen, damit das Bild schon dekodiert ist; dann im selben Bild umschalten (kein Flackern) */
   f(0);L.style.opacity='0.01';const raf=()=>new Promise(r=>requestAnimationFrame(r));for(let i=0;i<4;i++)await raf();
@@ -1448,7 +1447,7 @@ async function parkSitzen(){
   sitting=st;
 }
 async function sitDown(x,y,Hs,url='gepard_sitzen.webp?v=2',sb=SB,wig=WIG,vor=0){
-  await pre(url);const Hw=heroH(y),Hf=i=>i<4?Hw+(Hs-Hw)*i/3:Hs;
+  await hol(url);const Hw=heroH(y),Hf=i=>i<4?Hw+(Hs-Hw)*i/3:Hs;
   /* vor: er steht so weit vor der Bank und rutscht beim Hinsetzen nach hinten */
   const f=i=>{const Y=y-vor*([0,.12,.6][i]??1);SPR(url,i,x,Y,{...sb,fig:sb.fig*heroH(Y)/Hf(i)},false);};
   await vorab(()=>f(0));f(0);hero.style.visibility='hidden';
@@ -1459,7 +1458,7 @@ async function sitDown(x,y,Hs,url='gepard_sitzen.webp?v=2',sb=SB,wig=WIG,vor=0){
   sitting=st;
 }
 async function wedelTauben(){
-  await pre('gepard_wedeln.webp');const x=S.x,y=S.y;await vorab(()=>SPR('gepard_wedeln.webp',0,x,y,WK,false));hero.style.visibility='hidden';
+  await hol('gepard_wedeln.webp');const x=S.x,y=S.y;await vorab(()=>SPR('gepard_wedeln.webp',0,x,y,WK,false));hero.style.visibility='hidden';
   const f=i=>SPR('gepard_wedeln.webp',i,x,y,WK,false);
   f(0);await wait(350);
   let on=true,k=0;const sq=[1,2,3,2];
@@ -1474,7 +1473,7 @@ async function wedelTauben(){
 async function wakeHeinz(){
   if(S.f.awake)return [['heinz','Noch einmal, und die Pfeife verschwindet an einem Ort, an dem du sie nicht suchen willst.']];
   await walkTo(792,453,'back');facing=-1;place();
-  await pre('pfeifen.webp?v=2');const x=S.x,y=S.y,fl=facing<0;await vorab(()=>SPR('pfeifen.webp?v=2',0,x,y,PF,fl));hero.style.visibility='hidden';
+  await hol('pfeifen.webp?v=2');const x=S.x,y=S.y,fl=facing<0;await vorab(()=>SPR('pfeifen.webp?v=2',0,x,y,PF,fl));hero.style.visibility='hidden';
   for(const [i,ms] of [[0,350],[1,300],[2,450]]){SPR('pfeifen.webp?v=2',i,x,y,PF,fl);await wait(ms);}
   let on=true,k=0;const sq=[3,4,5,4,5,5,4,3];
   const loop=(async()=>{while(on){SPR('pfeifen.webp?v=2',sq[k++%sq.length],x,y,PF,fl);await wait(150);}})();
@@ -1619,7 +1618,7 @@ async function stochern(id,ox,oy,fang){
    ende(){dingWeg();sprOff();}};
 }
 async function bueck(half,grab){
-  await pre('bueck.webp');const x=S.x,y=S.y,fl=facing<0;await vorab(()=>SPR('bueck.webp',0,x,y,BK,fl));hero.style.visibility='hidden';
+  await hol('bueck.webp');const x=S.x,y=S.y,fl=facing<0;await vorab(()=>SPR('bueck.webp',0,x,y,BK,fl));hero.style.visibility='hidden';
   const seq=half?[[0,110],[1,650],[5,220],[7,380]]:[[0,100],[1,130],[2,150],[3,260],[4,380],[5,180],[6,150],[7,380]],tief=half?1:4;
   /* grab: im tiefsten Bild greifen, damit der Gegenstand verschwindet, solange er noch unten ist */
   for(const [i,ms] of seq){SPR('bueck.webp',i,x,y,BK,fl);if(i===tief&&grab){await wait(ms*.4);grab();await wait(ms*.6);}else await wait(ms);}
@@ -1650,7 +1649,7 @@ async function schildStock(){
 /* Kombinieren: startet direkt aus der Standfigur (wegdrehen), letztes Bild liegt deckungsgleich auf ihr */
 const KB3={cw:430,ch:602,ax:215,ay:592,fig:580,n:9,F:[0,0,0,0,0,0,0,0,1]};
 async function kombiAnim(){
-  await pre('kombi3.webp');{const im=new Image();im.src='kombi3.webp';try{await im.decode();}catch(e){}}
+  await hol('kombi3.webp');{const im=new Image();im.src='kombi3.webp';try{await im.decode();}catch(e){}}
   const y=S.y,x=S.x+27.4*heroH(y)/484,F=i=>SPR('kombi3.webp',i,x,y,KB3,false);
   await vorab(()=>F(0));F(0);hero.style.visibility='hidden';await wait(170);F(1);await wait(130);F(2);await wait(130);
   bastelSound();
@@ -1809,7 +1808,7 @@ async function pullSled(){
   if(S.f.sled)return [['me','Der Schlitten ist weg von der Tür. Mehr will ich von ihm nicht.']];
   const fett=!S.f.clean;
   if(!fett)await say('me','Tau dran, ab hinter die Linie. Sled Pull, Hand über Hand. Wie bei Hyrox, nur ohne Kampfrichter.');
-  await pre('sledpull2.webp');if(fett)await hol('gepard_flutsch.webp','bueck.webp');
+  await hol('sledpull2.webp');if(fett)await hol('gepard_flutsch.webp','bueck.webp');
   const ld=async src=>{const im=new Image();im.src=src;try{await im.decode();}catch(e){}return im;};
   await ld('sledpull2.webp');const tex=await ld('seil_tex.png'),gr=await ld('tau_boden2.webp');
   const P_=$('p-hsl'),cv=document.createElement('canvas');cv.width=1672;cv.height=941;
@@ -1847,7 +1846,7 @@ async function pullSled(){
     if(walking)requestAnimationFrame(trail);};
   trail();
   /* Bücken, unten an der Öse festknoten, wieder hoch */
-  {await pre('bueck.webp');const bx=S.x,by=S.y;await vorab(()=>SPR('bueck.webp',0,bx,by,BK,false));hero.style.visibility='hidden';
+  {await hol('bueck.webp');const bx=S.x,by=S.y;await vorab(()=>SPR('bueck.webp',0,bx,by,BK,false));hero.style.visibility='hidden';
    for(const [i,ms,t] of [[0,110],[1,140],[2,170],[3,320,1],[3,320],[4,200],[5,170],[6,150],[7,320]]){SPR('bueck.webp',i,bx,by,BK,false);await wait(ms);if(t)tied=true;}
    sprOff();}
   await walkTo(263,770);facing=1;place();await wait(120);walking=false;await wait(20);
@@ -1885,7 +1884,7 @@ const BR={cw:270,ch:612,ax:127,ay:606,fig:600,F:[10.2,14,13.7,12.2,15,11.8,12.6,
 /* Battle Rope: Figur mit leeren Fäusten, beide Seile kommen aus dem Code (gleiche Seiltextur wie beim Sled Pull).
    Die Welle läuft von den Händen zum Pfosten: jeder Seilpunkt folgt der Handhöhe von vor u·D Sekunden. */
 async function battleRope(){
-  await walkRaw(BRX,BRY);facing=1;place();await pre('battlerope2.webp');
+  await walkRaw(BRX,BRY);facing=1;place();await hol('battlerope2.webp');
   const ld=async src=>{const im=new Image();im.src=src;try{await im.decode();}catch(e){}return im;};
   await ld('battlerope2.webp');const tex=await ld('seil_tex.png'),kn=await ld('tau_knoten.webp');
   const cv=document.createElement('canvas');cv.width=1672;cv.height=941;
@@ -1960,7 +1959,7 @@ const WB={cw:480,ch:444,ax:230,ay:433,fig:420,F:[3.1,4.1,0.4,2.9,6.6,6.7,-0.1,-0
 async function ballCage(){
   if(S.f.pfeife)return [['me','Der Käfig hat genug durchgemacht.']];
   await say('me','Wall Ball. Tief in die Hocke, explodieren, Wurf. Wie im Training, nur mit Ziel.');
-  await walkTo(170,478,'back');facing=-1;place();await pre('wallball2.webp');
+  await walkTo(170,478,'back');facing=-1;place();await hol('wallball2.webp');
   const x=S.x,y=S.y;
   const h=heroH(y),k0=h/420,wl=x-270*k0,wt=y-508*k0;
   const W=i=>Object.assign($('lift').style,{left:wl+'px',top:wt+'px',width:580*k0+'px',height:520*k0+'px',display:'block',backgroundImage:'url(wallball2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});
@@ -2028,7 +2027,7 @@ async function eistauchen(){
   }finally{v.remove();dingWeg();sprOff();}
 }
 async function shakerFuellen(){
-  await walkTo(1219-.068*heroH(760),760);facing=1;place();await pre(SK);const bild=new Image();bild.src=SK;try{await bild.decode();}catch(e){}
+  await walkTo(1219-.068*heroH(760),760);facing=1;place();await hol(SK);const bild=new Image();bild.src=SK;try{await bild.decode();}catch(e){}
   const x=skX(false),y=S.y,cv=document.createElement('canvas');cv.width=1672;cv.height=941;
   Object.assign(cv.style,{position:'absolute',left:0,top:0,width:'1672px',height:'941px',pointerEvents:'none',zIndex:12});stage.appendChild(cv);const cx=cv.getContext('2d');
   const F=i=>SPR(SK,i,x,y,SKO,false),drops=[];await vorab(()=>F(0));F(0);hero.style.visibility='hidden';
@@ -2059,7 +2058,7 @@ async function scareTauben(){
   if(!(S.f.tb&&!S.f.tbweg))return [['me','Hier ist niemand mehr zum Erschrecken. Außer mir selbst, beim Blick ins Wasser.']];
   await walkTo(1070,830);facing=1;place();
   if(!S.inv.includes('klappeg')){S.f.schraub=true;drawHS();return [['me','Auf die Plätze. Fertig.'],['me','Klapper.'],['me','Das lose Brett schlackert nur rum. Das war kein Startsignal, das war ein Applaus für Mäuse.'],['me','Die dicke Taube hat nicht mal den Kopf gedreht.'],['me','Die Schrauben sind locker. Schlitzschrauben. Und mein Werkzeugkoffer ist zu Hause, weil ich zum Sport wollte.']];}
-  await pre('klappen.webp');const x=S.x,y=S.y,F=i=>SPR('klappen.webp',i,x,y,KL,false);await vorab(()=>F(0));hero.style.visibility='hidden';
+  await hol('klappen.webp');const x=S.x,y=S.y,F=i=>SPR('klappen.webp',i,x,y,KL,false);await vorab(()=>F(0));hero.style.visibility='hidden';
   F(0);const s1=say('me','Auf die Plätze. Fertig.');await wait(450);F(1);await wait(450);F(2);await s1;await wait(250);
   F(3);stage.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,3px)'},{transform:'translate(5px,-2px)'},{transform:'translate(0,0)'}],{duration:220});
   const fl=tbFlee(),s2=say('me','KLACK!');await wait(140);F(4);await wait(450);F(5);await s2;
@@ -2068,7 +2067,7 @@ async function scareTauben(){
   return [['me','Bester Start des Abends. Leider nicht von mir.'],['me','Die Klappe bring ich später zurück in die Tonne. Ordnung muss sein, sagt Heinz. Heinz sagt viel.']];
 }
 async function dryShaker(){
-  if(S.f.croc&&!S.f.fed){await walkTo(462-.072*heroH(880),880);facing=-1;place();await pre(SK);const x=skX(true),y=S.y;await vorab(()=>SPR(SK,0,x,y,SKO,true));
+  if(S.f.croc&&!S.f.fed){await walkTo(462-.072*heroH(880),880);facing=-1;place();await hol(SK);const x=skX(true),y=S.y;await vorab(()=>SPR(SK,0,x,y,SKO,true));
     for(const [f,ms] of [[0,260],[10,1500],[0,260]]){SPR(SK,f,x,y,SKO,true);hero.style.visibility='hidden';await wait(ms);}sprOff();}
   return S.f.croc&&!S.f.fed?[['me','Ich halt ihm den Shaker hin. Er schnuppert. Er schiebt ihn zurück.'],['me','Von einem Krokodil abgelehnt. Ein neuer Tiefpunkt. Und ich war mal auf einer Ü30-Party.']]:[['me','Den Shaker in den Gully? Das Ding gehört nicht in die Kanalisation. Es gehört in einen Bunker.']];
 }
@@ -2086,7 +2085,7 @@ const AN={
  wnk:{u:'gepard_winken.webp',cw:315,ch:414,ax:164,ay:410,fig:400,n:8,F:Z8}};
 const FX=27.3/484;
 /* seq: [Bild, ms, Anhebung in Figurhöhen] ; flip: spiegeln (Sheets schauen nach links bzw. nach vorn) */
-async function anim(k,seq,flip){const o=AN[k];await pre(o.u);const H=heroH(S.y),x=S.x+FX*H,y=S.y;
+async function anim(k,seq,flip){const o=AN[k];await hol(o.u);const H=heroH(S.y),x=S.x+FX*H,y=S.y;
   /* erstes Bild vorzeichnen, dann im selben Frame umschalten */
   const kalt=await warm([[o.u,seq[0][0],x,y,o,flip]]);hero.style.visibility='hidden';
   for(const [i,ms,up] of seq){const r=SPR(o.u,i,x,y,o,flip);if(up)$('lift').style.top=(r.t-up*H)+'px';await wait(ms);}
@@ -2103,7 +2102,7 @@ async function pushTaube(){await walkTo(528,958,'front');facing=1;place();await 
 async function waveSalva(){await anim('wnk',[[0,200],[1,200],[2,200],[3,200],[4,200],[5,200],[1,200],[2,200],[6,260],[7,300]],false);
   return [['me','Durchs Schaufenster winken? Er winkt zurück. Damit wäre das Gespräch auch schon erschöpft. Wenn ich was will, geh ich rein.']];}
 async function whistleCroc(){
-  facing=-1;place();await pre('pfeifen.webp?v=2');const x=S.x,y=S.y;await vorab(()=>SPR('pfeifen.webp?v=2',0,x,y,PF,true));hero.style.visibility='hidden';
+  facing=-1;place();await hol('pfeifen.webp?v=2');const x=S.x,y=S.y;await vorab(()=>SPR('pfeifen.webp?v=2',0,x,y,PF,true));hero.style.visibility='hidden';
   for(const [i,ms] of [[0,300],[1,280],[2,380]]){SPR('pfeifen.webp?v=2',i,x,y,PF,true);await wait(ms);}
   for(const i of [3,4,5,4,3]){SPR('pfeifen.webp?v=2',i,x,y,PF,true);await wait(150);}
   for(const [i,ms] of [[6,300],[7,350]]){SPR('pfeifen.webp?v=2',i,x,y,PF,true);await wait(ms);}
@@ -2123,7 +2122,7 @@ async function useGully(){
 }
 async function failLift(){
   await say('me',S.f.tried?'Zweiter Versuch. Diesmal mit Überzeugung.':'Na gut, Deckel. Du und ich.');
-  facing=-1;place();await pre('deckel-fail2.webp');
+  facing=-1;place();await hol('deckel-fail2.webp');
   /* 19 Bilder, 10 je Reihe; Gelenkpuppe und Zwischenbilder: gully_fehlversuch/ */
   const h=heroH(S.y)*380/373.5,w=h*460/380,L=$('lift');
   const Z0=()=>Object.assign(L.style,{left:S.x-w*177.18/460+'px',top:S.y-h*378.15/380+'px',width:w+'px',height:h+'px',display:'block',backgroundImage:'url(deckel-fail2.webp)',backgroundSize:'1000% 200%',backgroundPosition:'0% 0%'});await vorab(Z0);Z0();
@@ -2139,7 +2138,7 @@ async function failLift(){
 }
 async function liftCover(){
   await say('me','So, Deckel. 12.849 Klimmzüge gegen dich. Revanche.');
-  facing=-1;place();await Promise.all([pre('deckel-lift2.webp'),pre('deckel-flug.webp'),pre('gully-offen.webp')]);
+  facing=-1;place();await Promise.all([hol('deckel-lift2.webp'),hol('deckel-flug.webp'),hol('gully-offen.webp')]);
   /* Bogen 6x2, Zelle 560x460, stehend 349, Anker 285/455 */
   const k=heroH(S.y)/349,L=$('lift'),lx=S.x-285*k,ly=S.y-455*k;
   const Z0=()=>Object.assign(L.style,{left:lx+'px',top:ly+'px',width:560*k+'px',height:460*k+'px',display:'block',backgroundImage:'url(deckel-lift2.webp)',backgroundSize:'600% 200%',backgroundPosition:'0% 0%'});await vorab(Z0);Z0();
@@ -2169,7 +2168,7 @@ function hop(x,y,ms){const sx=S.x,sy=S.y;return new Promise(r=>{let t0=null;
 /* Arm im Schacht: alles unterhalb der vorderen Lochkante verdeckt der Rand (l/t = Ecke des Bogens auf der Bühne) */
 const LOCH=(l,t)=>'polygon('+[[-300,300],[900,300],[900,1000],[258,1000],[258,783],[286,783],[286,745],[281,755],[270,764],[258,771],[240,776],[226,780],[212,783],[194,786],[170,789],[140,793],[100,795],[60,792],[20,780],[-300,780]].map(p=>`${p[0]-l}px ${p[1]-t}px`).join()+')';
 async function keyUp(){
-  facing=-1;place();await Promise.all([pre('knien2.webp'),pre('schluessel2.webp')]);
+  facing=-1;place();await Promise.all([hol('knien2.webp'),hol('schluessel2.webp')]);
   await walkRaw(308,812,'deep');facing=-1;place();
   const L=$('lift'),x=S.x,y=S.y,k=heroH(y)/411;
   const K=(img,n,r,i,tief)=>Object.assign(L.style,{left:(x-281*k)+'px',top:(y-452*k)+'px',width:560*k+'px',height:500*k+'px',display:'block',backgroundImage:`url(${img})`,backgroundSize:`${n*100}% ${r*100}%`,backgroundPosition:`${i%n/(n-1)*100}% ${i>=n?100:0}%`,clipPath:tief?LOCH(x-281*k,y-452*k):''});
@@ -2184,7 +2183,7 @@ async function keyUp(){
 }
 async function crocUp(){
   await say('me','Ich greif da jetzt rein. Was soll in einem dunklen Loch in Erkelenz schon lauern?');
-  facing=-1;place();await Promise.all([pre('kroko2.webp'),pre('knien2.webp')]);
+  facing=-1;place();await Promise.all([hol('kroko2.webp'),hol('knien2.webp')]);
   /* Bogen 6x2, Zelle 560x500, stehend 411, Anker 281/452 */
   const L=$('lift'),KN=(i,x,y,lift=0,tief)=>{const k=heroH(y)/411;
     Object.assign(L.style,{left:(x-281*k)+'px',top:(y-452*k-lift)+'px',width:560*k+'px',height:500*k+'px',display:'block',backgroundImage:'url(knien2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`,clipPath:tief?LOCH(x-281*k,y-452*k):''});};
@@ -2216,7 +2215,7 @@ async function feedCroc(){
   await say('me','Bitte schön. Vanille, Jahrgang vor drei Wochen, mit einem Hauch Brunnen.');
   clearTimeout(crocT);crocT=null;
   /* Shaker hinstrecken, das Krokodil schnappt ihn sich */
-  await walkTo(462-.072*heroH(880),880);facing=-1;place();await Promise.all([pre(SK),pre(IG)]);
+  await walkTo(462-.072*heroH(880),880);facing=-1;place();await Promise.all([hol(SK),hol(IG)]);
   {const x=skX(true),y=S.y,F=i=>SPR(SK,i,x,y,SKO,true);await vorab(()=>F(8));F(8);hero.style.visibility='hidden';KF(5);await wait(300);F(9);await wait(340);
    /* ducken, Maul auf, zuschnappen */
    for(const [i,ms] of [[16,150],[2,130]]){KF(i);await wait(ms);}
@@ -2249,7 +2248,7 @@ async function pullups(){
   const P=$('pull'),R=$('rep'),T=$('ctext'),Lt=$('later'),PF=$('pfosten');
   const F=i=>P.style.backgroundPosition=`${i%7/6*100}% ${i>6?100:0}%`;
   const count=n=>{R.textContent=n;R.classList.remove('pop');void R.offsetWidth;R.classList.add('pop');};
-  await Promise.all([pre('klimmzug2.webp'),pre('pfosten2.webp')]);PF.style.display='block';
+  await Promise.all([hol('klimmzug2.webp'),hol('pfosten2.webp')]);PF.style.display='block';
   await walkTo(780,606,true);
   F(0);P.style.opacity=.01;P.style.display='block';await frisch('klimmzug2.webp');await zweiBilder();await zweiBilder();P.style.opacity='';hero.style.visibility='hidden';T.textContent='';R.textContent='';
   /* 0 Hocke, 1 Sprung, 2 Hang, 3-6 hoch, 7 Kinn drüber, 8 platt, 9 Kampf, 10 Fall, 11 Landung, 12 Fäuste */
@@ -2378,7 +2377,7 @@ const talkPudel=()=>{if(S.f.rezept)return [['pudel','Jetzt fehlt nur noch das Ei
   ['Mach’s gut.',[['x','Wir gehen hier nicht weg. Der Mops würde es auch gar nicht schaffen.']],'end']]);};
 const BIN=[['klappe','klappe','eine Startklappe mit einem schlackernden Brett'],['rosette','rosette','eine Siegerrosette für den ersten Platz'],['glas','gurke','ein leeres Gurkenglas']];
 async function binDive(){document.querySelectorAll('#amb .wsp').forEach(e=>e.remove());clearTimeout(wsT);wsT=setTimeout(wespeT,rndF(20,40)*1000);
-  await Promise.all([pre('tonne2.webp'),pre('tonne_offen.webp'),pre('tonne_muell.webp')]);
+  await Promise.all([hol('tonne2.webp'),hol('tonne_offen.webp'),hol('tonne_muell.webp')]);
   await walkRaw(690,760,'back');
   const L=$('lift'),D=$('tdeckel'),F=(i,h=0)=>Object.assign(L.style,{left:'470px',top:185-h+'px',width:'440px',height:'610px',display:'block',backgroundImage:'url(tonne2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});
   /* Müll fliegt im Bogen aus der Tonne (n 0 Papier, 1 Bananenschale) */
@@ -2420,7 +2419,7 @@ async function givePudel(){
   return [];
 }
 /* B6: Pudel zieht das Rezept aus dem Rückenfell und wirft es über die Schulter (hund_pudel_rezept.webp, 8 Bilder) */
-async function pudelRezept(){const e=$('dog-pudel');if(!e)return;await pre('hund_pudel_rezept.webp');
+async function pudelRezept(){const e=$('dog-pudel');if(!e)return;await hol('hund_pudel_rezept.webp');
   const f=i=>e.style.backgroundPosition=`${i/7*100}% 0`;f(0);e.classList.add('rezept');
   for(const [i,ms] of [[0,150],[1,450],[2,600],[3,750],[4,220]]){f(i);await wait(ms);}
   f(5);const p=document.createElement('img');p.src='i_rezept.webp';p.alt='';p.style.cssText='position:absolute;left:0;top:0;width:34px;z-index:12;pointer-events:none';e.parentNode.appendChild(p);
@@ -2434,7 +2433,7 @@ let salvaRun=0;const salvaF=i=>{$('salva').style.backgroundPosition=`${i/7*100}%
 /* den anderen Bogen erst fast unsichtbar malen; bleibt danach noch kurz stehen, damit er beim Wechsel fertig ist */
 async function salvaVor(u,b){const c=document.createElement('i');c.style.cssText=`position:absolute;left:749px;top:310px;width:${b}px;height:470px;background:url(${u}) 0 0/800% 100% no-repeat;opacity:.01;pointer-events:none;z-index:3`;await frisch(u);$('salva').after(c);await zweiBilder();await zweiBilder();setTimeout(()=>c.remove(),900);}
 async function salvaShock(on){const e=$('salva');if(!e)return;const id=++salvaRun;
-  if(on){await pre('santi_entsetzt.webp');if(!e.classList.contains('ent'))await salvaVor('santi_entsetzt.webp',262.4);if(id!==salvaRun)return;const war=e.classList.contains('ent');
+  if(on){await hol('santi_entsetzt.webp');if(!e.classList.contains('ent'))await salvaVor('santi_entsetzt.webp',262.4);if(id!==salvaRun)return;const war=e.classList.contains('ent');
     e.classList.remove('entsetzt');void e.offsetWidth;e.classList.add('entsetzt','ent');
     for(const i of war?[2,3]:[0,1,2,3]){salvaF(i);await wait(war?90:120);if(id!==salvaRun)return;}}
   else{if(!e.classList.contains('ent'))return;salvaF(7);await Promise.all([wait(550),salvaVor('santi_spricht.webp',186.5)]);if(id!==salvaRun)return;e.classList.remove('entsetzt','ent');salvaF(0);}}
@@ -2477,7 +2476,7 @@ const GEBEN={2:[675,364],3:[699,250],4:[706,164],5:[703,156]},GEBENI={glasok:[80
 const GEBENV={2:[370,217],3:[388,234],4:[403,245],5:[399,245]},GEBENVI={rosette:[66,2,40,0],shaker:[62,0,-6,0],wurst:[58,0,-30,0]};
 async function geben(item,vorne){
   const F=vorne?'gepard_geben_vorne.webp?v=2':'gepard_geben_hinten.webp',FW=vorne?440:800,FH=vorne?484:1100,P=vorne?GEBENV:GEBEN;
-  await pre(F);const g=$(vorne?'gebenV':'geben'),gi=$('gebenI'),[sz,dx,dy,rot]=(vorne?GEBENVI:GEBENI)[item]||[170,0,-40,0];
+  await hol(F);const g=$(vorne?'gebenV':'geben'),gi=$('gebenI'),[sz,dx,dy,rot]=(vorne?GEBENVI:GEBENI)[item]||[170,0,-40,0];
   hero.classList.toggle('vorne',!!vorne);gi.style.zIndex=vorne?1:'';
   gi.src=(ART[item].match(/src="([^"]+)"/)||[])[1]||'';gi.style.width=sz/FH*100+'%';gi.style.transform=`translate(-50%,-50%) rotate(${rot}deg)`;
   facing=1;place();hero.classList.remove('walking','running');hero.classList.add('geben');
@@ -2488,7 +2487,7 @@ async function geben(item,vorne){
   gi.style.display='none';hero.classList.remove('geben','vorne');gi.style.zIndex='';place();
 }
 async function hinhalten(item,flip){
-  const F='gepard_geben_vorne.webp?v=2',FW=440,FH=484,P=GEBENV;await pre(F);
+  const F='gepard_geben_vorne.webp?v=2',FW=440,FH=484,P=GEBENV;await hol(F);
   const g=$('gebenV'),gi=$('gebenI'),[sz,dx,dy,rot]=GEBENVI[item]||[60,0,-20,0];
   hero.classList.add('vorne');hero.classList.toggle('flip',!!flip);gi.style.zIndex=item==='shaker'?'2':'';
   gi.src=(ART[item].match(/src="([^"]+)"/)||[])[1]||'';gi.style.width=sz/FH*100+'%';gi.style.transform=`translate(-50%,-50%) rotate(${rot}deg)`;
@@ -2504,7 +2503,7 @@ async function salvaKette(){
   if(hr&&hw){await geben('rezept');await geben('wurst');
     await run([['me','Fiffis Rezept. Und die Leberwurst.'],['salva','Leberwurst-Eis.'],['salva','Das ist kein Eis. Das ist eine Beleidigung.'],['me','Für Hunde.'],['salva','Für Hunde? ...'],['salva','Gib her.']]);
     /* B5: Santi macht die Probe (santi_probe.webp, 8 Bilder); Abtauchen hinter die Theke per Hintergrund-Verschiebung */
-    await pre('santi_probe.webp');const sp=$('salvaP');let fi=0,dy=0;const pos=()=>sp.style.backgroundPosition=`${fi/7*100}% ${dy}px`;
+    await hol('santi_probe.webp');const sp=$('salvaP');let fi=0,dy=0;const pos=()=>sp.style.backgroundPosition=`${fi/7*100}% ${dy}px`;
     const fr=async l=>{for(const [i,ms] of l){fi=i;pos();await wait(ms);}};
     const tauch=async(a,b)=>{for(let k=1;k<=12;k++){const t=k/12;dy=a+(b-a)*t*t*(3-2*t);pos();await wait(30);}};
     fi=0;dy=0;pos();sp.style.display='block';$('salva').style.visibility='hidden';
@@ -2527,7 +2526,7 @@ async function metzSpiess(){
 }
 async function metzGlas(){
   if(!S.f.spRk)return [['metz','Schönes Glas. Abfüllen kostet vier fuffzig.']];
-  await geben('glasok');await pre('metzgerin_fuellen.webp');
+  await geben('glasok');await hol('metzgerin_fuellen.webp');
   /* B4: Metzgerin füllt ab (metzgerin_fuellen.webp, 8 Bilder) */
   const mf=$('metzF'),fr=async l=>{for(const [i,ms] of l){mf.style.backgroundPosition=`${i/7*100}% 0`;await wait(ms);}};
   fr([[0,0]]);mf.style.display='block';$('metz').style.visibility='hidden';
@@ -2661,7 +2660,7 @@ async function payHape(){
   if(S.f.paid)return [];
   S.f.paid=true;
   await say('me','Hier sind zwei Euro.');
-  await Promise.all([pre('gepard_muenze.webp?v=3'),pre('hape_muenze.webp')]);
+  await Promise.all([hol('gepard_muenze.webp?v=3'),hol('hape_muenze.webp')]);
   facing=1;place();const x=S.x,y=S.y,mz=$('mzc');await vorab(()=>SPR('gepard_muenze.webp?v=3',0,x,y,GM,false));hero.style.visibility='hidden';
   const G=i=>SPR('gepard_muenze.webp?v=3',i,x,y,GM,false);
   for(const [i,ms] of [[0,250],[1,850],[2,450]]){G(i);await wait(ms);}
@@ -2698,7 +2697,7 @@ async function klappHape(){
   if(!S.f.wette)return [['hape','Ich bin hier das Maskottchen. Maskottchen erschrecken nicht. Wir werden erschreckt, aber nur gegen Bezahlung und auf Firmenfeiern.']];
   if(!S.inv.includes('klappeg'))return [['me','Auf die Plätze. Fertig.'],['me','Klapper.']];
   await walkTo(790,870);facing=1;place();
-  await pre('klappen.webp');const x=S.x,y=S.y,F=i=>SPR('klappen.webp',i,x,y,KL,false);await vorab(()=>F(0));hero.style.visibility='hidden';
+  await hol('klappen.webp');const x=S.x,y=S.y,F=i=>SPR('klappen.webp',i,x,y,KL,false);await vorab(()=>F(0));hero.style.visibility='hidden';
   F(0);const s1=say('me','Auf die Plätze. Fertig.');await wait(450);F(1);await wait(450);F(2);await s1;await wait(250);
   F(3);stage.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,3px)'},{transform:'translate(5px,-2px)'},{transform:'translate(0,0)'}],{duration:220});
   const s2=say('me','KLACK!');await wait(140);F(4);const hr=hapeRun();await wait(450);F(5);await s2;
@@ -2976,10 +2975,28 @@ function hapeTalk(long){let last=0,hold=0,g=null,gi=0;const pool=[1,2,4,7,9,11,0
     let i;do{i=pool[Math.floor(Math.random()*pool.length)];}while(i===last);last=i;hpF(i);},120);
   hpF(1);return id;}
 function hapeStop(id){clearInterval(id);hpF(0);}
-/* Sicherheitsnetz: tatsächliche Größe nachmessen (Schrift kann später laden) und die Blase ganz im Bild halten */
-function blaseRein(bx){let n=0;const f=()=>{if(!bubble.classList.contains('on'))return;stage.scrollLeft=stage.scrollTop=0;
-  const w=bubble.offsetWidth,h=bubble.offsetHeight,x=parseFloat(bubble.style.left),y=parseFloat(bubble.style.top),cx=Math.max(w/2+20,Math.min(W-w/2-20,x)),cy=Math.min(H-30,Math.max(h+20,y));
-  if(Math.abs(cx-x)>1||Math.abs(cy-y)>1){bubble.style.left=cx+'px';bubble.style.top=cy+'px';bubble.style.setProperty('--tx',Math.max(6,Math.min(94,50+(bx-cx)/w*100))+'%');}
+/* Rechte Kante des belegten Inventars, 0 = leer */
+const hudR=()=>S.inv.length?10+S.inv.length*124:0,HUDU=148;
+/* Sprechblase setzen. Liegt sie unter dem Inventar, rückt sie daneben oder darunter; geht beides nur auf Kosten des Gesichts, liegt sie so lange davor */
+let blaseM='';
+function blaseSetz(bx,by){
+  const st=bubble.style,mess=m=>{st.left='0px';st.maxWidth=m;return [bubble.offsetWidth||600,bubble.offsetHeight];},mitte=w=>Math.max(w/2+20,Math.min(W-w/2-20,bx)),hr=hudR();
+  let m='',[w,h]=mess(m);
+  /* Blase würde nach unten über das Gesicht rutschen: dann breiter und flacher */
+  if(h+40>by)[w,h]=mess(m='940px');
+  let x=mitte(w),y=Math.max(by,h+40),z='';
+  if(hr&&x-w/2<hr+8&&y-h<HUDU){let best=null;
+    const opt=(m,w,h,x,y)=>{const p=Math.max(0,y-by)*1.5+Math.max(0,x-w*.44-bx);if(!best||p<best.p)best={p,m,w,h,x,y};};
+    for(const b of [620,780,940,460]){const m=b+'px',[w,h]=mess(m),l=Math.max(hr+14,mitte(w)-w/2),y=Math.max(by,h+40);
+      if(l+w<=(y-h<HUDU?1462:W-20))opt(m,w,h,l+w/2,y);
+      opt(m,w,h,mitte(w),Math.max(by,h+HUDU));}
+    if(best.p<=60)({m,w,h,x,y}=best);else z=31;}
+  st.maxWidth=m;st.zIndex=z;st.left=x+'px';st.top=Math.min(H-30,y)+'px';
+  st.setProperty('--tx',Math.max(6,Math.min(94,50+(bx-x)/w*100))+'%');blaseM=bubble.offsetWidth+'x'+bubble.offsetHeight;
+}
+/* Sicherheitsnetz: tatsächliche Größe nachmessen, die Schrift kann später laden */
+function blaseRein(bx,by){let n=0;const f=()=>{if(!bubble.classList.contains('on'))return;stage.scrollLeft=stage.scrollTop=0;
+  if(bubble.offsetWidth+'x'+bubble.offsetHeight!==blaseM)blaseSetz(bx,by);
   if(n++<4)setTimeout(f,150);};f();}
 function say(who,text){
   return new Promise(res=>{
@@ -2992,14 +3009,8 @@ function say(who,text){
     else if(who==='pudel'){const e=$('dog-pudel')||$('ds-pudel'),r=e.getBoundingClientRect(),st=stage.getBoundingClientRect(),k=st.width/W;bx=(r.left+r.width/2-st.left)/k;by=(r.top-st.top)/k-6;name='Pudel';}
     else if(SC[S.scene].nohero){bx=836;by=760;}
     else{const h=heroH(S.y);bx=S.x;by=Math.max(S.y-h*1.02-Math.max(0,35-h*.22)+(SC[S.scene].yo||0),10);}
-    bubble.style.left='0px';bubble.style.maxWidth='';bubble.innerHTML=(name?`<b>${name}</b>`:'')+text;
-    /* Blase würde nach unten über das Gesicht rutschen: dann breiter und flacher */
-    if(bubble.offsetHeight+40>by)bubble.style.maxWidth='940px';
-    const bw=Math.min(940,bubble.offsetWidth||600);
-    const cx=Math.max(bw/2+20,Math.min(W-bw/2-20,bx));
-    bubble.style.left=cx+'px';bubble.style.top=Math.max(by,bubble.offsetHeight+40)+'px';
-    bubble.style.setProperty('--tx',Math.max(6,Math.min(94,50+(bx-cx)/bw*100))+'%');
-    bubble.classList.add('on');blaseRein(bx);
+    bubble.innerHTML=(name?`<b>${name}</b>`:'')+text;blaseSetz(bx,by);
+    bubble.classList.add('on');blaseRein(bx,by);
     let t,au=null,mt=null,ht=null,st=null,fin=false;const nt=$({salva:'salva',metz:'metz',pudel:$('dog-pudel')?'dog-pudel':'ds-pudel'}[who]||'x');
     /* Mund erst bewegen, wenn der Ton wirklich anfängt */
     const anim=async()=>{if(nt&&nt.id!=='ds-pudel')await pre({salva:$('salva').classList.contains('ent')?'santi_entsetzt.webp':'santi_spricht.webp',metz:'metzgerin_spricht.webp',pudel:'hund_pudel_spricht.webp'}[who]);if(fin)return;if(nt)nt.classList.add('npctalk');if(who==='salva')st=salvaMund(text);else if(who==='pudel'&&nt&&nt.id==='dog-pudel')st=pudelMund(nt);else if(who==='metz'&&nt)st=metzMund(nt,text);mt=who==='me'&&!SC[S.scene].nohero?talkStart():null;ht=who==='hape'?hapeTalk(text.length>45):null;};
@@ -3096,6 +3107,8 @@ let hover=null;
 function updLabel(){
   if(sel)label.textContent=`Benutze ${ITEM[sel].n} mit ${hover?hsName(hover):'...'}`;
   else label.textContent=hover?hsName(hover):'';
+  const tief=!!label.textContent&&(W-label.offsetWidth)/2<hudR()+8;/* volles Inventar: Zeile darunter, aber hinter der Sprechblase */
+  label.style.top=tief?HUDU+4+'px':'';label.style.zIndex=tief?19:'';
 }
 
 /* ---------- Hotspots zeigen ---------- */
@@ -3156,7 +3169,7 @@ $('start').addEventListener('click',async()=>{
   unlock();musikStart();busy=true;await chapter(1,'Tabata ist nur Rumliegen mit Ansage');S.started=true;
   await run([['me','Dienstagabend. Alles im Plan.'],['me','Bis auf die Kleinigkeit, dass meine Stoppuhr weg ist. Ohne Stoppuhr ist Tabata nur Rumliegen mit Ansage.']]);busy=false;
 });
-$('again').addEventListener('click',()=>{$('end').classList.remove('on');boot({S:{started:true}});});
+$('again').addEventListener('click',()=>{$('end').classList.remove('on');for(const k in GUCK)delete GUCK[k];boot({S:{started:true,seen:{}}});});
 
 window.claude?.hot?.snapshot?.(()=>JSON.parse(stand()||'null')||{S});
 /* Spielstand zusätzlich im Browser speichern (GitHub-Seite, Home-Bildschirm-App) */

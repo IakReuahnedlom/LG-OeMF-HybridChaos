@@ -1962,16 +1962,21 @@ async function ballCage(){
   await walkTo(170,478,'back');facing=-1;place();await hol('wallball2.webp');
   const x=S.x,y=S.y;
   const h=heroH(y),k0=h/420,wl=x-270*k0,wt=y-508*k0;
-  const W=i=>Object.assign($('lift').style,{left:wl+'px',top:wt+'px',width:580*k0+'px',height:520*k0+'px',display:'block',backgroundImage:'url(wallball2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});
+  /* WX: Bogenpixel, um die jedes Bild rückt, damit die Füße stehen bleiben. up: Höhe im Sprung, WS: so weit schweben die Füße schon im Bogen */
+  const WX=[0,7,13,8,17,17,9,6,9,0,-1],WS=[0,0,0,0,0,7,27,0,0,0,0];let oben=0;
+  const W=(i,up=WS[i])=>Object.assign($('lift').style,{left:wl+WX[i]*k0+'px',top:wt-(oben=up-WS[i])*k0+'px',width:580*k0+'px',height:520*k0+'px',display:'block',backgroundImage:'url(wallball2.webp)',backgroundSize:'600% 200%',backgroundPosition:`${i%6*20}% ${i>5?100:0}%`});
   await vorab(()=>W(0));drop('ball');hero.style.visibility='hidden';
-  for(const [i,ms] of [[0,420],[1,130],[2,430],[3,110],[4,90],[5,100]]){W(i);await wait(ms);}
-  W(6);const bs=101*k0,b=document.createElement('div');b.className='prop';b.innerHTML=ART.ball;
-  const bx=wl+192*k0-bs/2,by=wt+92*k0-bs/2;
+  for(const [i,ms] of [[0,420],[1,130],[2,430],[3,110],[4,90]]){W(i);await wait(ms);}
+  /* Absprung bis Landung in einer Parabel, oben lässt er los */
+  const T0=performance.now(),TF=340,flug=new Promise(res=>{const st=()=>{const p=Math.min(1,(performance.now()-T0)/TF);W(p<.35?5:6,170*p*(1-p));if(p<1)requestAnimationFrame(st);else res();};requestAnimationFrame(st);});
+  while(performance.now()-T0<TF*.42)await new Promise(requestAnimationFrame);
+  const bs=101*k0,b=document.createElement('div');b.className='prop';b.innerHTML=ART.ball;
+  const bx=wl+(192+WX[6])*k0-bs/2,by=wt+(92-oben)*k0-bs/2;
   Object.assign(b.style,{left:bx+'px',top:by+'px',width:bs+'px',height:bs+'px',zIndex:12});stage.appendChild(b);
   const tx=66-bs/2-bx,ty=343-bs/2-by;
   /* Wurfparabel: der höchste Punkt liegt genau an der Pfeife */
   const fl=b.animate([0,.125,.25,.375,.5,.625,.75,.875,1].map(t=>({transform:`translate(${tx*t}px,${ty*(1-(1-t)**2)}px) rotate(${-320*t}deg)`})),{duration:750,easing:'linear',fill:'forwards'}).finished;
-  await wait(190);W(7);await wait(120);W(8);await wait(210);W(7);await wait(110);W(9);
+  await flug;W(7);await wait(120);W(8);await wait(320);W(9);
   await fl;
   const k=$('p-pfeife');$('pblink')?.remove();
   /* Pfeife fällt mit, außen am Netz, nicht im Käfig */
@@ -2090,8 +2095,20 @@ async function anim(k,seq,flip){const o=AN[k];await hol(o.u);const H=heroH(S.y),
   const kalt=await warm([[o.u,seq[0][0],x,y,o,flip]]);hero.style.visibility='hidden';
   for(const [i,ms,up] of seq){const r=SPR(o.u,i,x,y,o,flip);if(up)$('lift').style.top=(r.t-up*H)+'px';await wait(ms);}
   kalt();sprOff();place();}
-async function leanAnim(){await anim('anl',[[0,180],[1,260],[2,420],[3,500],[4,700],[5,900],[4,600],[6,320],[7,260]],false);}
-async function jumpCage(){facing=-1;place();await anim('spr',[[0,200],[1,260],[2,170,.2],[3,330,.3],[2,150,.14],[4,650],[5,250]],true);}
+/* Anlehnen: zwischen Stand und Lehne kippt er um die Füße, statt in einem Bild umzuspringen. [Bild, ms, Winkel von, Winkel bis] */
+async function leanAnim(){const o=AN.anl;await hol(o.u);const x=S.x+FX*heroH(S.y),y=S.y,L=$('lift');
+  const kalt=await warm([[o.u,0,x,y,o,false]]);hero.style.visibility='hidden';L.style.transformOrigin=`${o.ax/o.cw*100}% ${o.ay/o.ch*100}%`;let k=null;
+  for(const [i,ms,v=0,n=v] of [[0,180],[1,200],[1,190,0,-3.3],[2,230,3.3,0],[2,230],[3,500],[4,700],[5,900],[4,600],[3,320],[2,220],[2,190,0,3.3],[1,210,-3.3,0],[1,120],[0,260]]){
+    SPR(o.u,i,x,y,o,false);k?.cancel();k=v||n?L.animate([{transform:`rotate(${v}deg)`},{transform:`rotate(${n}deg)`}],{duration:ms,easing:v?'ease-out':'ease-in',fill:'forwards'}):null;await wait(ms);}
+  k?.cancel();L.style.transformOrigin='';kalt();sprOff();place();}
+/* Hochspringen: Füße bleiben beim Hocken und Landen auf ihrer Stelle (dx in Bogenpixeln), der Sprung ist eine Wurfparabel. sohle = so weit schweben die Füße schon im Bogen */
+async function jumpCage(){facing=-1;place();const o=AN.spr;await hol(o.u);const H=heroH(S.y),x=S.x+FX*H,y=S.y,dx=[0,-16,-10,0,-1],sohle=[0,0,13,29,5];
+  const F=(i,up=0)=>{const g=SPR(o.u,i,x-dx[i]*H/o.fig,y,o,true);$('lift').style.top=(g.t-(up-sohle[i]/o.fig)*H)+'px';};
+  const kalt=await warm([[o.u,1,x,y,o,true]]);await wait(200);hero.style.visibility='hidden';
+  F(1);await wait(300);
+  await new Promise(res=>{const T=640,t0=performance.now(),st=()=>{const p=Math.min(1,(performance.now()-t0)/T);F(p<.3?2:3,1.36*p*(1-p));if(p<1)requestAnimationFrame(st);else res();};requestAnimationFrame(st);});
+  F(4);await wait(620);/* kein gespiegeltes Standbild: der Schwanz spränge auf die andere Seite */
+  kalt();sprOff();place();}
 async function stepUps(){
   await walkTo(1000,531);if(S.scene!=='sport')return [];
   const q=[[0,220]];for(let r=0;r<3;r++)q.push([1,300],[2,240],[r%2?5:3,300],[4,240]);q.push([6,250],[7,250]);

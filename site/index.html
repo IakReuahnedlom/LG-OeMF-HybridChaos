@@ -122,6 +122,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #dlg.on{display:flex}
 #dlg .btn{font:600 26px/1.2 Fredoka,sans-serif;letter-spacing:0;text-align:left;padding:10px 22px;border-width:4px;border-radius:16px}
 #dlg .btn:hover{background:#ffe2c8}
+#dlg .btn.alt{background:#d6d7da;color:#63666c;border-color:#7d8087;box-shadow:0 6px 0 rgba(0,0,0,.15)}#dlg .btn.alt:hover{background:#e2e3e5}
 #tdeckel{position:absolute;left:505px;top:345px;width:340px;height:145px;background:url(tonne_offen.webp) 0 0/100% 100% no-repeat;display:none;pointer-events:none;z-index:10}#lift{position:absolute;display:none;background:url(deckel-lift.webp) 0 0/800% 100% no-repeat;pointer-events:none;z-index:11;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
 .flug{position:absolute;pointer-events:none;z-index:12}
 .spark{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;background:#fff6b0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px #ffd84a);pointer-events:none;animation:glint 1.8s infinite;z-index:7}
@@ -2374,7 +2375,11 @@ async function openDoor(){
 }
 
 /* ---------- Kapitel 2: Flávio, Dialoge, Finale ---------- */
-function choose(opts){return new Promise(r=>{const d=$('dlg');d.innerHTML=opts.map((o,i)=>`<button class="btn" data-i="${i}">${o}</button>`).join('');d.classList.add('on');
+/* Schon gestellte Fragen sind ausgegraut, bleiben aber antippbar. S.gefragt wird mitgespeichert. Verabschiedungen werden nie grau,
+   und die saubere Münze zählt nicht als dieselbe Antwort wie die klebrige, obwohl der Satz gleich ist */
+const frageKey=(who,o)=>who+':'+o[0]+(o[1]===payHape?'#sauber':'');
+async function frage(who,O){const Q=S.gefragt||(S.gefragt={}),i=await choose(O.map(o=>o[0]),O.map(o=>o[2]!=='end'&&!!Q[frageKey(who,o)]));if(O[i][2]!=='end')Q[frageKey(who,O[i])]=1;return i;}
+function choose(opts,alt=[]){return new Promise(r=>{const d=$('dlg');d.innerHTML=opts.map((o,i)=>`<button class="btn${alt[i]?' alt':''}" data-i="${i}">${o}</button>`).join('');d.classList.add('on');
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();d.classList.remove('on');d.onclick=null;d.innerHTML='';r(+b.dataset.i);};});}
 /* ---------- Hundeprotest vor dem Laufladen ---------- */
 const DOGS=[{"id": "pudel", "n": "Pudel", "x": 330, "y": 800, "w": 114, "h": 152, "seq": [[0, 30], [1, 20], [0, 10], [2, 12], [3, 18]], "look": "Ein Königspudel. Auf dem Schild: „FIFFI ZURÜCK!“ Er guckt mich an, als hätte ich ihm persönlich das Eiscafé weggenommen.", "talk": "Ich sag Hallo. Der Pudel dreht den Kopf weg. Ich bin offenbar unter seiner Würde. Und unter seiner Nase."}, {"id": "basset", "n": "Basset", "x": 455, "y": 826, "w": 117, "h": 109, "seq": [[0, 30], [1, 8], [2, 20], [3, 15]], "look": "„FRÜHER WAR MEHR EIS“. Der Basset sagt das so, wie andere „Früher war mehr Lametta“ sagen.", "talk": "Der Basset seufzt so tief, dass im Rathaus die Akten wackeln."}, {"id": "bulldogge", "n": "Bulldogge", "x": 585, "y": 812, "w": 99, "h": 97, "seq": [[0, 25], [1, 8], [2, 6], [1, 4], [3, 15]], "look": "„BESETZT“. Die Bulldogge steht da wie ein Türsteher. Mit mehr Kinn.", "talk": "Die Bulldogge knurrt. Ich übersetze das mal mit „Termine nur über das Sekretariat“."}, {"id": "mops", "n": "Mops", "x": 660, "y": 845, "w": 76, "h": 87, "seq": [[0, 30], [1, 5], [2, 8], [3, 25]], "look": "„WIR BLEIBEN. ICH SITZ EH.“ Der Mops nimmt das Konzept Sitzstreik sehr wörtlich.", "talk": "Der Mops schnauft. Für ihn war das ein abendfüllendes Gespräch."}, {"id": "dackel", "n": "Dackel", "x": 380, "y": 880, "w": 87, "h": 81, "seq": [[0, 25], [1, 6], [2, 8], [1, 5], [3, 20]], "look": "„SCHNAUZE VOLL“. Ein Rauhaardackel. Der hat schon gegen Sachen protestiert, die es noch gar nicht gab.", "talk": "Der Dackel guckt mich an wie ein Schiedsrichter, der die Rote Karte schon in der Hand hat."}, {"id": "corgi", "n": "Corgi", "x": 510, "y": 893, "w": 79, "h": 98, "seq": [[0, 15], [1, 6], [2, 4], [3, 12]], "look": "„LEBERWURST STATT LAUFSCHUH“. Der Corgi ist der Einzige hier, der beim Protestieren gute Laune hat.", "talk": "Der Corgi wedelt. Mit dem ganzen Hintern. Er mag mich. Den Laden mag er trotzdem nicht."}, {"id": "chihuahua", "n": "Chihuahua", "x": 615, "y": 905, "w": 51, "h": 71, "seq": [[0, 6], [1, 3], [2, 3], [3, 3], [1, 3], [0, 8]], "look": "„KLEIN ABER SAUER“. Das Schild ist fast größer als der Hund. Die Wut auch.", "talk": "Er kläfft mich an. Ich verstehe kein Wort, aber ich glaube, meine Mutter kam darin vor."}];
@@ -2634,7 +2639,7 @@ setInterval(()=>{if(!dogOn()&&!dsOn())return;DOGS.forEach(d=>{const de=$('dog-'+
 
 async function talkNpc(who,flag,intro,opts){
   if(!S.f[flag]){S.f[flag]=true;await run(intro);}
-  for(;;){const O=typeof opts==='function'?opts():opts;const i=await choose(O.map(x=>x[0]));const [t,f,end]=O[i];
+  for(;;){const O=typeof opts==='function'?opts():opts;const i=await frage(who,O);const [t,f,end]=O[i];
     await say('me',t);const ff=typeof f==='function'?f():f;if(ff&&ff.length)await run(ff.map(l=>[l[0]==='me'?'me':who,l[1]]));if(end)return [];}
 }
 const talkSalva=()=>talkNpc('salva','slMet',[['salva','Ciao! Willkommen im Dolomice. Was darf’s sein?'],['me','Du bist Santi?'],['salva','Seit meiner Geburt. Der Laden ist älter. Den gibt’s seit 1955, ich bin die dritte Generation. Von meinem Vater übernommen, samt Eismaschine und seinen Meinungen über Waffeln.']],[
@@ -2666,7 +2671,7 @@ async function talkHape(){
     o.push(['Seit wann stehst du auf einem Bein?',[['hape','Seit der Eröffnung. Das andere Bein spare ich mir für einen besonderen Anlass.']]]);
     o.push(['Bist du selbst schon mal gelaufen?',()=>{S.f.hpLauf=true;return [['hape','Früher. Kreismeister im Stelzenlauf. Heute berate ich. Berater laufen nicht, Berater wissen, wie es geht.']];}]);
     o.push(['Bis gleich.',null,'end']);
-    const i=await choose(o.map(x=>x[0]));const [t,f,end]=o[i];
+    const i=await frage('hape',o);const [t,f,end]=o[i];
     if(f!==payHape&&f!==klebt)await say('me',t);
     if(f){const r=typeof f==='function'?await f():f;if(r&&r.length)await run(r);}
     if(end)return [];

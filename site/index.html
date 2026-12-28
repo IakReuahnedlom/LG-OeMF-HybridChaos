@@ -195,6 +195,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #menu .btn{font-size:28px;padding:18px 22px 12px}
 .ov{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;gap:40px;background:rgba(15,15,15,.72)}
 .ov.on{display:flex}
+#end{background:#000;z-index:71;flex-direction:column;gap:70px}#tbc{margin:0;color:#fff;font:400 108px/1 "Luckiest Guy",sans-serif;letter-spacing:2px;opacity:0}#end .btn{opacity:0}#end.on #tbc{animation:tbc 1.4s .9s ease-out forwards}#end.on .btn{animation:tbc .8s 3s ease-out forwards}@keyframes tbc{to{opacity:1}}
 .pcard{text-align:center;min-width:560px}.pbtns{display:flex;flex-direction:column;gap:18px;margin-top:26px;align-items:stretch}.pbtns .btn{text-align:center}
 .laut{display:flex;align-items:center;gap:18px;margin-top:22px;font:400 34px/1 "Luckiest Guy",sans-serif;letter-spacing:1px}.laut b{font-weight:400;width:116px;text-align:left;padding-top:6px}
 .laut .btn{width:104px;height:104px;padding:10px 0 0;font-size:72px;flex:none;touch-action:manipulation}.laut .btn:disabled{opacity:.35;cursor:default}
@@ -264,15 +265,7 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
         <div id="pfrage" style="display:none"><h1>Neu starten?</h1><p>Dein Spielstand geht dabei verloren.</p><div class="pbtns"><button class="btn o" id="pja">Ja, neu starten</button><button class="btn" id="pnein">Abbrechen</button></div></div>
       </div>
     </div>
-    <div class="ov" id="end">
-      <img src="cheetah-uhr5.webp" alt="Der Gepard sitzt auf der Stoppuhr">
-      <div class="card">
-        <h1>Gefunden!</h1>
-        <p>Dienstag, 20:00 Uhr. Die Stoppuhr ist zurück, die Crew darf leiden.</p>
-        <p id="stats"></p>
-        <button class="btn o" id="again">Nochmal spielen</button>
-        <small>Ende der Alpha</small>
-      </div>
+    <div class="ov" id="end"><p id="tbc">To be continued...</p><button class="btn o" id="again">Nochmal spielen</button></div>
     </div>
   </div>
   <div id="rot">Tipp: Handy quer halten, dann wird's größer.</div>
@@ -879,7 +872,7 @@ async function mtbFlee(){
   await new Promise(res=>{const st=now=>{if(S.scene!=='markt')return res();const p=Math.min(1,(now-t0)/T),e=p*p*1.1;
     const i=p<.1?2:p>.75?5:(Math.floor((now-t0)/150)%2?3:4);
     f(i,x0+(x1-x0)*Math.min(1,e),y0+(y1-y0)*Math.min(1,p*(2-p))-Math.sin(p*30)*4);if(p<1)requestAnimationFrame(st);else res();};requestAnimationFrame(st);});
-  S.f.mtweg=true;mtbWalk=false;el.style.display='none';el.style.backgroundImage='';drawHS();
+  S.f.mtweg=true;ambUpd();mtbWalk=false;el.style.display='none';el.style.backgroundImage='';drawHS();
 }
 function mtbTick(){let d=200;
   if(S&&S.scene==='markt'&&!mtbWalk){
@@ -1006,7 +999,7 @@ async function tbAttack(){
 /* Tauben fliegen auf (Startklappe) */
 function tbFlee(){
   if(S.scene!=='platz'||S.f.tbweg)return Promise.resolve();
-  S.f.tbweg=true;const run=++tbRun;TB.forEach(t=>clearTimeout(t.tm));
+  S.f.tbweg=true;ambUpd();const run=++tbRun;TB.forEach(t=>clearTimeout(t.tm));
   const fset=(t,i,x,y,flip)=>{const el=$(t.id+'f'),w=TBW*t.k,h=TBH*t.k;$(t.id).style.display='none';
     Object.assign(el.style,{display:'block',visibility:'visible',width:w+'px',height:h+'px',left:(x-w*TBAX)+'px',top:(y-h*TBAY)+'px',backgroundImage:`url(taubeF${t.id[2]}.webp)`,backgroundSize:'600% 100%',backgroundPosition:`${i/5*100}% 0`,transform:flip?'scaleX(-1)':''});};
   const feather=(x,y,i,dl)=>setTimeout(()=>{const f=document.createElement('div'),sz=20+Math.random()*8;
@@ -2292,14 +2285,15 @@ async function pullups(){
 }
 /* Zwischensequenz: Video läuft stumm (darf es auf dem iPhone ohne Antippen), der Ton kommt getrennt über den schon freigeschalteten AudioContext */
 let cutBuf=null;
-function cutLaden(){const v=$('cut').querySelector('video');if(!v.src){v.preload='auto';v.src='cutscene_stadt.mp4';v.load();}
-  if(!cutBuf)cutBuf=fetch('cutscene_stadt.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).catch(()=>null);}
-async function cutscene(){cutLaden();const c=$('cut'),v=c.querySelector('video');const buf=await Promise.race([cutBuf,wait(5000).then(()=>null)]);
+let cutName='';
+function cutLaden(n='cutscene_stadt'){const v=$('cut').querySelector('video');if(cutName!==n){cutName=n;cutBuf=null;v.preload='auto';v.src=n+'.mp4';v.load();}
+  if(!cutBuf)cutBuf=fetch(n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).catch(()=>null);}
+async function cutscene(n){cutLaden(n);const c=$('cut'),v=c.querySelector('video');const buf=await Promise.race([cutBuf,wait(5000).then(()=>null)]);
   let src=null,fertig;const ende=new Promise(r=>fertig=r);
   c.style.display='block';await wait(30);c.classList.add('on');musikDuck(true);
   try{v.currentTime=0;await v.play();}catch(e){c.classList.remove('on');c.style.display='none';musikDuck(false);return;}
   if(buf){if(AC.state!=='running')AC.resume().catch(()=>{});src=AC.createBufferSource();src.buffer=buf;src.connect(TONOUT);src.start();}
-  const t=setTimeout(()=>fertig(),12000);v.onended=()=>fertig();skip=()=>fertig();
+  const t=setTimeout(()=>fertig(),18000);v.onended=()=>fertig();skip=()=>fertig();
   await ende;skip=null;clearTimeout(t);v.onended=null;
   if(src){try{src.stop();}catch(e){}}v.pause();musikDuck(false);}
 function cutWeg(){const c=$('cut');c.classList.remove('on');c.style.display='none';}
@@ -2734,11 +2728,12 @@ async function klappHape(){
 function piep(){try{const t=AC.currentTime+.05;[0,.18].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=3100;
   g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.06,t+d+.01);g.gain.setValueAtTime(.06,t+d+.09);g.gain.linearRampToValueAtTime(0,t+d+.1);
   o.connect(g).connect(TONOUT);o.start(t+d);o.stop(t+d+.12);});}catch(e){}}
-async function finale(){
+/* Übergang zu Kapitel 3: Stoppuhr spielt verrückt, der Taubenschwarm geht auf ihn nieder, dann schwarz. Musik ab dem Schwarm aus */
+async function finale(){cutLaden('uebergang');
   await kombiAnim();S.inv=S.inv.filter(i=>i!=='batterie').map(i=>i==='uhr'?'uhrok':i);drawInv();
   await say('me','Batterie rein, Deckel drauf.');piep();await wait(500);
   await run([['me','Piep.'],['me','Null Komma null null. Läuft.'],['me','Noch zwanzig Minuten bis zum Training. Für einen Geparden eine Ewigkeit. Für einen Geparden nach 12.849 Klimmzügen eher sportlich.']]);
-  finish();return [];
+  await wait(300);const mt=setTimeout(()=>{musAus=true;musikDuck(true);},8200);await cutscene('uebergang');clearTimeout(mt);musAus=true;musikDuck(true);finish();await wait(80);cutWeg();return [];
 }
 
 function drawHS(){
@@ -2917,13 +2912,16 @@ function musikStart(){ambStart();if(musEl)return;try{
   musEl=new Audio('musik.mp3');musEl.loop=true;musEl.preload='auto';
   musGain=AC.createGain();musGain.gain.value=0;AC.createMediaElementSource(musEl).connect(musGain).connect(MUSOUT);
   musGain.gain.setTargetAtTime(MUS_VOL,AC.currentTime,1.2);const r=musEl.play();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
-function musikDuck(on){if(musGain)musGain.gain.setTargetAtTime(on?MUS_DUCK:MUS_VOL,AC.currentTime,on?.12:.6);if(amb){amb.duck=on;ambUpd();}}
+var musAus=false;
+function musikDuck(on){if(musGain)musGain.gain.setTargetAtTime(musAus?0:on?MUS_DUCK:MUS_VOL,AC.currentTime,on?.12:.6);if(amb){amb.duck=on;ambUpd();}}
 /* Umgebungsgeräusche je Szene: Brunnen auf dem Mühlenplatz, Vögel im Park */
 const AMB={platz:['brunnen.mp3',.35],park:['voegel.mp3',.15],laden:['hunde.mp3',.07],roesken:['kuehltheke.mp3',.12],dolinnen:['milchschaum.mp3',.16]};/* Hunde vor dem LIF: leise, nur ab und zu (hundTick) *//* Brunnen läuft durch, Vögel kommen nur gelegentlich (vogelTick) */
 var amb=null;
 function ambStart(){if(amb)return;amb={duck:false,pq:false,g:{}};
   fetch('glocke.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{amb.glBuf=buf;}).catch(()=>{});
   fetch('laufen.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{amb.laufBuf=buf;}).catch(()=>{});
+  amb.tg=AC.createGain();amb.tg.gain.value=0;amb.tg.connect(TONOUT);
+  fetch('tauben.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{amb.tbBuf=buf;gurrTick(3);ambUpd();}).catch(()=>{});
   for(const [sc,[f]] of Object.entries(AMB)){const g=AC.createGain();g.gain.value=0;g.connect(TONOUT);amb.g[sc]=g;
     fetch(f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{
       if(sc==='park'){amb.vogelBuf=buf;vogelTick(4);ambUpd();return;}
@@ -2933,6 +2931,15 @@ function ambStart(){if(amb)return;amb={duck:false,pq:false,g:{}};
 /* Eiscafé: die Kaffeemaschine schäumt ab und zu Milch auf */
 function kaffeeTick(warte){setTimeout(()=>{if(S.scene==='dolinnen'&&!document.hidden&&AC.state==='running'){const s=AC.createBufferSource();s.buffer=amb.kaffeeBuf;s.playbackRate.value=.94+Math.random()*.1;s.connect(amb.g.dolinnen);s.start();}
   kaffeeTick(14+Math.random()*18);},warte*1000);}
+/* Tauben gurren leise, solange welche da sind: die drei auf dem Mühlstein, die Dicke (tiefer) auf dem Markt. Ein- oder zweimal, dann 7–19 s Ruhe */
+const GURR=[[0.0,1.28],[1.53,1.36],[3.14,1.44],[4.83,1.4],[6.48,1.34],[8.07,1.36],[9.68,1.32],[11.25,1.3]],GURR_VOL=.11;
+const gurrDa=()=>S.scene==='platz'?!S.f.tbweg:S.scene==='markt'&&!S.f.mtweg;
+function gurrTick(warte){setTimeout(()=>{let len=0;
+  if(gurrDa()&&!amb.duck&&!document.hidden&&AC.state==='running'&&!$('intro').classList.contains('on')){
+    const rate=S.scene==='markt'?.8:[1,1.1,1.2][Math.floor(Math.random()*3)],n=Math.random()<.45?2:1;let t=AC.currentTime+.05;
+    for(let i=0;i<n;i++){const [a,d]=GURR[Math.floor(Math.random()*GURR.length)],src=AC.createBufferSource(),g=AC.createGain();src.buffer=amb.tbBuf;src.playbackRate.value=rate;g.gain.value=.75+Math.random()*.35;
+      src.connect(g).connect(amb.tg);src.start(t,a,d);t+=d/rate+.25;len+=d/rate+.25;}}
+  gurrTick(len+7+Math.random()*12);},warte*1000);}
 /* Vögel: nur ab und zu ein kurzer Ausschnitt (4–9 s) an zufälliger Stelle, dazwischen 10–30 s Ruhe */
 function vogelTick(wartezeit){setTimeout(()=>{let len=0;const buf=amb.vogelBuf;
   if(S.scene==='park'&&!document.hidden&&AC.state==='running'){len=4+Math.random()*5;const off=Math.random()*(buf.duration-len-.1),t=AC.currentTime+.05;
@@ -2941,6 +2948,7 @@ function vogelTick(wartezeit){setTimeout(()=>{let len=0;const buf=amb.vogelBuf;
     src.connect(g).connect(amb.g.park);src.start(t,off,len);}
   vogelTick(len+10+Math.random()*20);},wartezeit*1000);}
 function ambUpd(){if(!amb)return;
+  if(amb.tg)amb.tg.gain.setTargetAtTime(gurrDa()?GURR_VOL*(amb.duck?.5:1):0,AC.currentTime,.3);
   for(const [sc,[,vol]] of Object.entries(AMB)){const an=S.scene===sc&&!(sc==='laden'&&(S.f.hundeweg||amb.pq));
     amb.g[sc].gain.setTargetAtTime(an?vol*(amb.duck?.5:1):0,AC.currentTime,sc==='laden'&&S.scene==='laden'?(amb.pq?1:1.5):.4);}}
 /* Hunde vor dem LIF: kurze Ausschnitte (2–5 s), dazwischen 5–14 s Ruhe; still, solange man mit dem Pudel redet */
@@ -3165,7 +3173,6 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target===docume
 
 /* ---------- Start / Ende ---------- */
 function finish(){
-  $('stats').textContent=`Geschafft mit ${S.clicks} Klicks.`;
   $('end').classList.add('on');S.done=true;
 }
 function boot(d){
@@ -3196,7 +3203,7 @@ $('start').addEventListener('click',async()=>{
   unlock();musikStart();busy=true;await chapter(1,'Tabata ist nur Rumliegen mit Ansage');S.started=true;
   await run([['me','Dienstagabend. Alles im Plan.'],['me','Bis auf die Kleinigkeit, dass meine Stoppuhr weg ist. Ohne Stoppuhr ist Tabata nur Rumliegen mit Ansage.']]);busy=false;
 });
-$('again').addEventListener('click',()=>{$('end').classList.remove('on');for(const k in GUCK)delete GUCK[k];boot({S:{started:true,seen:{}}});});
+$('again').addEventListener('click',()=>{musAus=false;musikDuck(false);$('end').classList.remove('on');for(const k in GUCK)delete GUCK[k];boot({S:{started:true,seen:{}}});});
 
 window.claude?.hot?.snapshot?.(()=>JSON.parse(stand()||'null')||{S});
 /* Spielstand zusätzlich im Browser speichern (GitHub-Seite, Home-Bildschirm-App) */

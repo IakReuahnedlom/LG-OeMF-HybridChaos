@@ -142,7 +142,8 @@ html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:Fredo
 #hero{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none;will-change:transform}
 #hero img{position:absolute;bottom:0;left:50%;height:100%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
 #run{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:277/300;transform:translateX(-50%);background:url(lauf.webp) 0 0/800% 100% no-repeat}
-#stand{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:244/484;transform:translateX(-50%);transform-origin:50% 100%;animation:atem 4.4s ease-in-out infinite;background:url(sprechen.webp?v=2) 0 0/800% 100% no-repeat;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
+/* Mittig über left statt translateX(-50%): Safari rechnet Prozent im transform während der Atem-Animation mit der alten Figurgröße weiter. Vom Rasen an den Käfig stand er dadurch fast eine Figurbreite zu weit links. #hero ist so breit wie hoch, 24.793 % = (1 - 244/484) / 2 */
+#stand{position:absolute;bottom:0;left:24.793%;height:100%;aspect-ratio:244/484;transform-origin:50% 100%;animation:atem 4.4s ease-in-out infinite;background:url(sprechen.webp?v=2) 0 0/800% 100% no-repeat;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25))}
 #idle{position:absolute;bottom:0;left:50%;height:calc(100% * 540 / 484);aspect-ratio:488/540;transform:translateX(-50%);background:url(idle.webp?v=2) 0 0/800% 100% no-repeat;filter:drop-shadow(0 10px 6px rgba(0,0,0,.25));opacity:0;pointer-events:none}
 #hero.idlevor #idle{opacity:.01}#hero.idle #stand{opacity:.01}#hero.idle #idle{opacity:1}
 /* Standfigur und Laufbilder bleiben (Regeln weiter unten) während einer Animation fast unsichtbar gemalt, damit sie danach ohne Lücke wieder da ist */
@@ -1192,7 +1193,9 @@ const HS=[
    shaker:[['me','Ich halt ihm das nicht unter die Nase. Ich will ihn wecken, nicht obduzieren lassen.']],
    shake:[['me','Ich halt ihm das nicht unter die Nase. Ich will ihn wecken, nicht obduzieren lassen.']]}},
  {id:'toheim',sc:'sport',n:'Zum Vereinsheim',to:'heim',r:[1040,378,150,58],st:[1100,545],exit:'up',go:async()=>{await goScene('heim',-110,795);await walkRaw(190,795);return [];}},
- {id:'cage',sc:'sport',n:'Hammerwurfkäfig',r:[0,312,124,156],st:()=>S.f.pfeife?[129,468,'back']:[170,478,'back'],
+ {id:'cage',sc:'sport',n:'Hammerwurfkäfig',r:[0,312,124,156],
+  /* zum Springen direkt an den Absprungpunkt, nicht erst auf den Rasen daneben; zum Ansehen bleibt er stehen, wenn er schon da ist */
+  st:(v,it)=>S.f.pfeife?[129,468,'back']:v==='use'&&!it?[88,470,'back']:!it&&S.x<200&&S.y<490&&S.y>456?[S.x,S.y,'back']:[170,478,'back'],
   look:()=>S.f.pfeife?['Der Hammerwurfkäfig. Netz kaputt, Würde intakt. Bei mir ist es genau andersrum.']:['Oben im Netz hängt eine Trillerpfeife. Drei Meter hoch. Ich bin schnell, aber nicht hoch. Ein bekanntes Problem.'],
   use:async()=>{if(S.f.pfeife){await walkTo(129,468,'back');facing=-1;place();await leanAnim();return ['Ich lehn mich an. Das zählt als Cool-down.'];}
     await walkTo(88,470,'back');await jumpCage();S.f.sprung=true;return ['Ich springe. Ich verfehle. Ich tu so, als hätte ich mich nur gedehnt.','Normalerweise fliegt hier ein Hammer ins Netz. Dann wackelt oben alles. Heute ist natürlich keiner da.'];},
@@ -2102,7 +2105,7 @@ async function leanAnim(){const o=AN.anl;await hol(o.u);const x=S.x+FX*heroH(S.y
     SPR(o.u,i,x,y,o,false);k?.cancel();k=v||n?L.animate([{transform:`rotate(${v}deg)`},{transform:`rotate(${n}deg)`}],{duration:ms,easing:v?'ease-out':'ease-in',fill:'forwards'}):null;await wait(ms);}
   k?.cancel();L.style.transformOrigin='';kalt();sprOff();place();}
 /* Hochspringen: Füße bleiben beim Hocken und Landen auf ihrer Stelle (dx in Bogenpixeln), der Sprung ist eine Wurfparabel. sohle = so weit schweben die Füße schon im Bogen */
-async function jumpCage(){facing=-1;place();const o=AN.spr;await hol(o.u);const H=heroH(S.y),x=S.x+FX*H,y=S.y,dx=[0,-16,-10,0,-1],sohle=[0,0,13,29,5];
+async function jumpCage(){facing=-1;place();const o=AN.spr;await hol(o.u);const H=heroH(S.y),x=S.x+FX*H,y=S.y,dx=[0,-16,-2,8,-1],sohle=[0,0,13,29,5];
   const F=(i,up=0)=>{const g=SPR(o.u,i,x-dx[i]*H/o.fig,y,o,true);$('lift').style.top=(g.t-(up-sohle[i]/o.fig)*H)+'px';};
   const kalt=await warm([[o.u,1,x,y,o,true]]);await wait(200);hero.style.visibility='hidden';
   F(1);await wait(300);
@@ -2761,7 +2764,9 @@ function place(){
   hero.style.transform=`translate(${S.x-w/2}px,${S.y-h+(SC[S.scene].yo||0)}px)`;if(S.scene==='laden')DOGS.forEach(d=>{const e=$('dog-'+d.id);if(e)e.style.zIndex=d.y>S.y?11:9;});
   hero.classList.toggle('gh',running&&sicht==='h');hero.classList.toggle('gv',running&&sicht==='v');
   if(running&&sicht!=='s'){const n=sicht==='h'?8:6,el=sicht==='h'?gangH:gangV;el.style.backgroundPosition=`${Math.floor(bob)%n/(n-1)*100}% 0`;}
-  else if(running){const f=Math.floor(bob)%8,el=fastWalk?runEl:walkEl;hero.classList.toggle('nachlinks',facing<0&&GANG['gehen2l.webp'].ok);el.style.backgroundPosition=`${f/7*100}% 0`;el.style.transform=`translateX(-50%) scaleX(${facing})`;}
+  else if(running){const f=Math.floor(bob)%8,el=fastWalk?runEl:walkEl;hero.classList.toggle('nachlinks',facing<0&&GANG['gehen2l.webp'].ok);el.style.backgroundPosition=`${f/7*100}% 0`;/* Hinten am Käfig das Gehbild weich an die Stelle der Standfigur rücken, sonst hüpft er dort beim Anhalten und Losgehen zur Seite */
+    const kn=S.scene==='sport'?Math.max(0,Math.min(1,(530-S.y)/40)):0;
+    el.style.transform=`translateX(calc(-50% + ${(kn*(fastWalk?.056-.115*facing:.053-.1*facing)*h).toFixed(1)}px)) scaleX(${facing})`;}
 }
 let walking=null;
 /* Markt: Punkt an der Bank auf der Seite, auf der der Gepard gerade steht (vorne oder hinten), möglichst nah an ihm */

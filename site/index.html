@@ -2363,7 +2363,7 @@ async function openDoor(){
   await say('me','Ab in die Stadt, bevor die Läden zumachen. Bestzeit wär drin. Nur ohne Beweis.');
   await wait(300);await cutscene();
   /* Kapitel 2 beginnt dort, wo die Cutscene endet: auf dem Markt (Szenenwechsel unter dem Video) */
-  await goScene('markt',1240,705);const ch=chapter(2,'Fiffi, Flávio und die Fleischfachverkäuferin');await wait(120);cutWeg();await ch;
+  await goScene('markt',1240,705);const ch=chapter(2,'Vier Pfoten für eine Knopfzelle');await wait(120);cutWeg();await ch;
   if(!S.f.mk){S.f.mk=true;await run([['me','Der Markt. Kirche, Rathaus und eine Bank, die länger ist als die Warteschlange im Bürgerbüro.']]);}
   return [];
 }
@@ -3206,7 +3206,7 @@ function boot(d){
 async function chapter(n,title){const c=$('chap');c.querySelector('b').textContent='Kapitel '+n;c.querySelector('span').textContent=title;
   c.classList.add('on');await wait(60);$('intro').classList.remove('on');await wait(3200);c.classList.remove('on');await wait(900);}
 $('start').addEventListener('click',async()=>{
-  unlock();musikStart();busy=true;await chapter(1,'Tabata ist nur Rumliegen mit Ansage');S.started=true;
+  unlock();musikStart();busy=true;await chapter(1,'Jäger der verlorenen Stoppuhr');S.started=true;
   await run([['me','Dienstagabend. Alles im Plan.'],['me','Bis auf die Kleinigkeit, dass meine Stoppuhr weg ist. Ohne Stoppuhr ist Tabata nur Rumliegen mit Ansage.']]);busy=false;
 });
 $('again').addEventListener('click',()=>{musAus=false;musikDuck(false);$('end').classList.remove('on');for(const k in GUCK)delete GUCK[k];boot({S:{started:true,seen:{}}});});

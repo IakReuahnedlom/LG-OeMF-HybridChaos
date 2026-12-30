@@ -2286,7 +2286,7 @@ async function pullups(){
 /* Zwischensequenz: Video läuft stumm (darf es auf dem iPhone ohne Antippen), der Ton kommt getrennt über den schon freigeschalteten AudioContext */
 let cutBuf=null;
 let cutName='';
-function cutLaden(n='cutscene_stadt'){const v=$('cut').querySelector('video');if(cutName!==n){cutName=n;cutBuf=null;v.preload='auto';v.src=n+'.mp4';v.load();}
+function cutLaden(n='cutscene_stadt'){const v=$('cut').querySelector('video');if(cutName!==n){cutName=n;cutBuf=null;v.preload='auto';v.src=(n==='uebergang'?'uebergang2':n)+'.mp4';v.load();}
   if(!cutBuf)cutBuf=fetch(n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).catch(()=>null);}
 async function cutscene(n){cutLaden(n);const c=$('cut'),v=c.querySelector('video');const buf=await Promise.race([cutBuf,wait(5000).then(()=>null)]);
   let src=null,fertig;const ende=new Promise(r=>fertig=r);
